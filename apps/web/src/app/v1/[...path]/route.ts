@@ -14,7 +14,7 @@ async function proxy(request: Request) {
       if (value) headers.set(key, value);
     }
     const cookies = request.headers.get("cookie")?.split(/; */)
-      .filter((item) => /^__Host-cc-(access|refresh|staff)=/.test(item)).join("; ");
+      .filter((item) => /^__Host-cc-(access|refresh|staff|google)=/.test(item)).join("; ");
     if (cookies) headers.set("cookie", cookies);
   }
   const origin = process.env.CC_API_ORIGIN;
@@ -38,11 +38,12 @@ async function proxy(request: Request) {
         "Content-Type": upstream.headers.get("Content-Type") ?? "application/octet-stream",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
       },
     });
     if (site) {
       for (const cookie of upstream.headers.getSetCookie())
-        if (/^__Host-cc-(access|refresh|staff)=/.test(cookie))
+        if (/^__Host-cc-(access|refresh|staff|google)=/.test(cookie))
           response.headers.append("Set-Cookie", cookie);
       for (const name of ["content-disposition", "retry-after"]) {
         const value = upstream.headers.get(name);

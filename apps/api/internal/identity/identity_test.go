@@ -524,3 +524,45 @@ func TestGoogleThirdPartyEmail(t *testing.T) {
 		t.Fatal("untrusted email created account")
 	}
 }
+
+func TestGoogleNewRegistration(t *testing.T) {
+	f := newFixture(t)
+	r := httpapi.New(slog.New(slog.DiscardHandler), nil)
+	addr := strings.ToLower(token()) + "@gmail.com"
+	sub := token()
+	f.google = fakeGoogle{claims{Subject: sub, Address: addr, Verified: true}}
+	r.Post("/v1/auth/google", f.googleStart)
+	r.Get("/v1/auth/google/callback", f.googleCallback)
+	f.handler = r
+	flow := func(want int) object {
+		start := f.call("POST", "auth/google", object{}, nil)
+		u, err := url.Parse(f.check(start, 200)["url"].(string))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.check(f.call("GET", "auth/google/callback?code=test&"+u.RawQuery, nil, start.Result().Cookies()), want)
+	}
+	f.enabled[modules.Signup] = false
+	flow(403)
+	f.enabled[modules.Signup] = true
+	account := flow(200)["account_id"]
+	if account == nil || flow(200)["account_id"] != account {
+		t.Fatal("returning user changed identity")
+	}
+	f.google = fakeGoogle{claims{Subject: token(), Address: addr, Verified: true}}
+	flow(409)
+}
+
+func TestResendMessage(t *testing.T) {
+	raw, err := resendBody("security@example.test", []byte(`{"target":"test@example.test","event":"login","code":"081234"}`))
+	var out struct {
+		Subject, Text string
+		To            []string
+	}
+	if err != nil || json.Unmarshal(raw, &out) != nil || len(out.To) != 1 || out.To[0] != "test@example.test" || strings.Contains(out.Subject, "081234") || !strings.Contains(out.Text, "081234") {
+		t.Fatal("invalid code email")
+	}
+	if _, err = resendBody("security@example.test", []byte(`{"target":"+23412345678"}`)); err == nil {
+		t.Fatal("accepted phone")
+	}
+}

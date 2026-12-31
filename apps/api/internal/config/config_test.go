@@ -110,3 +110,27 @@ func TestDemoIsolation(t *testing.T) {
 		env[k] = old
 	}
 }
+
+func TestRegistrationSecrets(t *testing.T) {
+	env := map[string]string{"CC_MODULES": "identity.delivery,identity.email", "DATABASE_URL": "local", "CC_IDENTITY_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "RESEND_API_KEY": "test"}
+	get := func(k string) string { return env[k] }
+	if _, err := Load(Worker, get); err == nil {
+		t.Fatal("missing sender")
+	}
+	env["CC_EMAIL_FROM"] = "security@example.test"
+	if cfg, err := Load(Worker, get); err != nil || cfg.Identity.Gateway != "https://api.resend.com/emails" {
+		t.Fatal("invalid gateway")
+	}
+	env["CC_MODULES"] = "identity.google"
+	env["CC_GOOGLE_CLIENT_ID"] = "local"
+	env["CC_GOOGLE_CLIENT_SECRET"] = "test"
+	env["CC_WEB_ORIGIN"] = "https://web.example.test"
+	env["CC_GOOGLE_CALLBACK"] = "https://api.example.test/v1/auth/google/callback"
+	if _, err := Load(Server, get); err == nil {
+		t.Fatal("wrong callback host")
+	}
+	env["CC_GOOGLE_CALLBACK"] = env["CC_WEB_ORIGIN"] + "/v1/auth/google/callback"
+	if _, err := Load(Server, get); err != nil {
+		t.Fatal(err)
+	}
+}

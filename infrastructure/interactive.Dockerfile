@@ -8,7 +8,7 @@ RUN CGO_ENABLED=0 go build -mod=readonly -tags timetzdata -trimpath -o /out/ ./c
 FROM alpine:3.22
 RUN apk add --no-cache openssl ca-certificates
 COPY --from=build /out/ /app/
-COPY infrastructure/interactive.sh infrastructure/demo.env /app/
+COPY infrastructure/verified.sh infrastructure/verified.env infrastructure/interactive.sh infrastructure/demo.env /app/
 USER 65532:65532
 EXPOSE 8080
 CMD ["sh","/app/interactive.sh"]

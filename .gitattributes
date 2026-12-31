@@ -1,2 +1,3 @@
 infrastructure/*.sh text eol=lf
 infrastructure/demo.env text eol=lf
+infrastructure/verified.env text eol=lf

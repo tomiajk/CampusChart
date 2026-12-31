@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/base64"
 	"errors"
+	"net/mail"
 	"net/url"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 type Identity struct {
 	Demo                             bool
 	Key                              []byte
+	EmailFrom                        string
 	Gateway, GatewayToken            string
 	GoogleID, GoogleSecret, Callback string
 }
@@ -29,6 +31,16 @@ func (c *Config) loadIdentity(role Role, get func(string) string) error {
 	if role == Worker {
 		c.Identity.Gateway = get("CC_DELIVERY_URL")
 		c.Identity.GatewayToken = get("CC_DELIVERY_TOKEN")
+		if key := strings.TrimSpace(get("RESEND_API_KEY")); key != "" {
+			from := strings.TrimSpace(get("CC_EMAIL_FROM"))
+			addr, err := mail.ParseAddress(from)
+			if err != nil || addr.Address != from || strings.ContainsAny(from, "\r\n") || c.Modules[modules.Phone] || c.Identity.Gateway != "" || c.Identity.GatewayToken != "" {
+				return errors.New("Resend requires a single verified CC_EMAIL_FROM address and email-only delivery")
+			}
+			c.Identity.Gateway = "https://api.resend.com/emails"
+			c.Identity.GatewayToken = key
+			c.Identity.EmailFrom = from
+		}
 		if !https(c.Identity.Gateway) || strings.TrimSpace(c.Identity.GatewayToken) == "" {
 			return errors.New("identity.delivery requires HTTPS CC_DELIVERY_URL and CC_DELIVERY_TOKEN")
 		}
@@ -37,7 +49,7 @@ func (c *Config) loadIdentity(role Role, get func(string) string) error {
 		c.Identity.GoogleID = get("CC_GOOGLE_CLIENT_ID")
 		c.Identity.GoogleSecret = get("CC_GOOGLE_CLIENT_SECRET")
 		c.Identity.Callback = get("CC_GOOGLE_CALLBACK")
-		if c.Identity.GoogleID == "" || c.Identity.GoogleSecret == "" || !https(c.Identity.Callback) || !strings.HasSuffix(c.Identity.Callback, "/v1/auth/google/callback") {
+		if c.Identity.GoogleID == "" || c.Identity.GoogleSecret == "" || !https(c.Identity.Callback) || !strings.HasSuffix(c.Identity.Callback, "/v1/auth/google/callback") || (get("CC_WEB_ORIGIN") != "" && c.Identity.Callback != get("CC_WEB_ORIGIN")+"/v1/auth/google/callback") {
 			return errors.New("configure Google client ID, secret and HTTPS callback")
 		}
 	}

@@ -22,6 +22,20 @@ services:
         value: "8080"
       - key: CC_LISTEN
         value: "0.0.0.0:8080"
+      - key: ACCOUNT_SESSION_SEED
+        generateValue: true
+      - key: ACCOUNT_API_PASSWORD
+        fromService:
+          name: campuschart-tomiajk-migrate
+          type: web
+          envVarKey: ACCOUNT_API_PASSWORD
+      - key: ACCOUNT_WORKER_PASSWORD
+        fromService:
+          name: campuschart-tomiajk-migrate
+          type: web
+          envVarKey: ACCOUNT_WORKER_PASSWORD
+      - key: CC_WEB_ORIGIN
+        value: https://campuschart-tomiajk-deha.onrender.com
       - key: SESSION_SEED
         generateValue: true
       - key: DEMO_API_PASSWORD

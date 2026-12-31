@@ -6,3 +6,5 @@
 !apps/api/migrations/**
 !infrastructure/interactive.sh
 !infrastructure/demo.env
+!infrastructure/verified.sh
+!infrastructure/verified.env

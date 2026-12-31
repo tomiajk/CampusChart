@@ -1,6 +1,13 @@
 #!/bin/sh
 # One sequential batch per minute while the free web instance is awake.
 set -eu
+case "${CC_ACCOUNT_MODE:-demo}" in
+  verified) exec sh /app/verified.sh ;;
+  demo) ;;
+  *) exit 1 ;;
+esac
+unset ACCOUNT_SESSION_SEED ACCOUNT_API_PASSWORD ACCOUNT_WORKER_PASSWORD
+unset CC_GOOGLE_CLIENT_ID CC_GOOGLE_CLIENT_SECRET RESEND_API_KEY CC_EMAIL_FROM CC_DELIVERY_URL CC_DELIVERY_TOKEN
 . /app/demo.env
 export CC_STAFF_ENVIRONMENT=staging CC_DEMO=synthetic PGHOST="$DB_HOST"
 test -n "$DEMO_API_PASSWORD" && test -n "$DEMO_WORKER_PASSWORD" && test -n "$SESSION_SEED" || exit 1

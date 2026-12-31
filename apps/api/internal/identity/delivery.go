@@ -86,12 +86,21 @@ func Deliver(ctx context.Context, pool *pgxpool.Pool, c config.Identity, enabled
 		if e != nil {
 			return e
 		}
+		if c.EmailFrom != "" {
+			body, e = resendBody(c.EmailFrom, body)
+			if e != nil {
+				return e
+			}
+		}
 		req, e := http.NewRequestWithContext(ctx, "POST", c.Gateway, bytes.NewReader(body))
 		if e != nil {
 			return e
 		}
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer "+c.GatewayToken)
+		if c.EmailFrom != "" {
+			id = "campuschart-identity-" + id
+		}
 		req.Header.Set("Idempotency-Key", id)
 		resp, e := client.Do(req)
 		if e != nil {
@@ -111,4 +120,28 @@ func Deliver(ctx context.Context, pool *pgxpool.Pool, c config.Identity, enabled
 		return errors.New("identity delivery incomplete")
 	}
 	return nil
+}
+
+// resendBody keeps OTPs out of subjects and ignores user-supplied template text.
+func resendBody(from string, raw []byte) ([]byte, error) {
+	var m message
+	if json.Unmarshal(raw, &m) != nil || email(m.Target) == "" {
+		return nil, errors.New("invalid email delivery")
+	}
+	subject := "CampusCharts account activity"
+	text := "There was activity on your CampusCharts account. If this wasn't you, review your sessions and security settings."
+	if m.Code != "" {
+		subject = "Your CampusCharts verification code"
+		text = "Your CampusCharts code is " + m.Code + ". It expires in five minutes. Never share it. If you did not request this code, ignore this message."
+	} else {
+		switch m.Event {
+		case "new_device":
+			text = "A new device signed in to CampusCharts. If this wasn't you, revoke the session in your account settings."
+		case "google_linked":
+			text = "Google sign-in was linked to your CampusCharts account."
+		case "google_unlinked":
+			text = "Google sign-in was removed from your CampusCharts account."
+		}
+	}
+	return json.Marshal(map[string]any{"from": from, "to": []string{m.Target}, "subject": subject, "text": text})
 }
