@@ -11,6 +11,7 @@ import (
 
 // Identity contains secrets. Only the delivery worker receives gateway credentials.
 type Identity struct {
+	Demo                             bool
 	Key                              []byte
 	Gateway, GatewayToken            string
 	GoogleID, GoogleSecret, Callback string

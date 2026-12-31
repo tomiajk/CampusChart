@@ -1,0 +1,8 @@
+**
+!apps/api/go.mod
+!apps/api/go.sum
+!apps/api/cmd/**
+!apps/api/internal/**
+!apps/api/migrations/**
+!infrastructure/interactive.sh
+!infrastructure/demo.env

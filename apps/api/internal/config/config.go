@@ -112,13 +112,19 @@ func Load(role Role, getenv func(string) string) (Config, error) {
 	default:
 		return c, errors.New("unknown application role")
 	}
+	if mode := getenv("CC_DEMO"); mode != "" {
+		if mode != "synthetic" || getenv("CC_STAFF_ENVIRONMENT") != "staging" || c.StaffEnvironment != "staging" || enabled[modules.Email] || enabled[modules.Google] || enabled[modules.Phone] || enabled[modules.Recovery] || enabled[modules.Delivery] || enabled[modules.Connections] || role == Server && !enabled[modules.Sessions] {
+			return c, errors.New("synthetic sessions require isolated staging without external identity")
+		}
+		c.Identity.Demo = true
+	}
 	if err := c.loadProviders(role, getenv); err != nil {
 		return c, err
 	}
 	if err := c.loadIdentity(role, getenv); err != nil {
 		return c, err
 	}
-	if enabled[modules.Artwork] || enabled[modules.Media] && (role == Server || enabled[modules.Cleanup]) {
+	if !c.Identity.Demo && (enabled[modules.Artwork] || enabled[modules.Media] && (role == Server || enabled[modules.Cleanup])) {
 		c.Storage = storage.R2{Bucket: getenv("CC_R2_BUCKET_URL"), Access: getenv("CC_R2_ACCESS_KEY"), Secret: getenv("CC_R2_SECRET_KEY")}
 		u, e := url.Parse(c.Storage.Bucket)
 		if e != nil || !https(c.Storage.Bucket) || !strings.HasSuffix(u.Hostname(), ".r2.cloudflarestorage.com") || len(u.Path) < 2 || strings.Contains(u.Path[1:], "/") || c.Storage.Access == "" || c.Storage.Secret == "" {

@@ -35,6 +35,9 @@ func runWorker(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		return err
 	}
 	defer db.Close()
+	if cfg.Identity.Demo {
+		cfg.Storage.Demo = db
+	}
 	// Never run even the first job against an older or divergent schema.
 	if err := preflight(db, cfg.StaffEnvironment)(ctx); err != nil {
 		return errors.Join(ctx.Err(), errors.New("worker database preflight failed"))

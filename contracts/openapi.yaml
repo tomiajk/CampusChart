@@ -65,7 +65,7 @@ paths:
                   capabilities:
                     type: array
                     uniqueItems: true
-                    items: {type: string, enum: [badges.catalogue, identity.email, identity.google, identity.phone, identity.recovery, identity.signup, profiles.fan, profiles.artist, profiles.media, institutions.directory, institutions.membership, music.public, music.drafts, music.submissions, music.scheduling, music.artwork, integrations.profile_links, integrations.song_links, integrations.account_connections, integrations.imports, integrations.analytics, integrations.manual_refresh, integrations.youtube, integrations.apple, integrations.spotify, integrations.soundcloud, integrations.audiomack, engagement.artist_follows, engagement.institution_follows, engagement.genre_follows, engagement.artist_likes, engagement.song_likes, engagement.saves, engagement.favourites, engagement.shares, engagement.views, engagement.outbound_clicks, engagement.history, engagement.recap, engagement.blocks, engagement.mutes, engagement.recommendations, charts.current, charts.history, badges.collections, discovery.institutions, discovery.search, discovery.suggestions, discovery.genres, discovery.filters, discovery.releases, discovery.rising, discovery.emerging, discovery.following, discovery.recommendations, discovery.history, discovery.editorial, discovery.trends, notifications.inbox, notifications.preferences, analytics.reports, analytics.songs, analytics.audience, analytics.referrals, analytics.releases, analytics.export, analytics.providers, moderation.reports, moderation.appeals, moderation.evidence, moderation.rights]}
+                    items: {type: string, enum: [badges.catalogue, identity.demo, identity.email, identity.google, identity.phone, identity.recovery, identity.signup, profiles.fan, profiles.artist, profiles.media, institutions.directory, institutions.membership, music.public, music.drafts, music.submissions, music.scheduling, music.artwork, integrations.profile_links, integrations.song_links, integrations.account_connections, integrations.imports, integrations.analytics, integrations.manual_refresh, integrations.youtube, integrations.apple, integrations.spotify, integrations.soundcloud, integrations.audiomack, engagement.artist_follows, engagement.institution_follows, engagement.genre_follows, engagement.artist_likes, engagement.song_likes, engagement.saves, engagement.favourites, engagement.shares, engagement.views, engagement.outbound_clicks, engagement.history, engagement.recap, engagement.blocks, engagement.mutes, engagement.recommendations, charts.current, charts.history, badges.collections, discovery.institutions, discovery.search, discovery.suggestions, discovery.genres, discovery.filters, discovery.releases, discovery.rising, discovery.emerging, discovery.following, discovery.recommendations, discovery.history, discovery.editorial, discovery.trends, notifications.inbox, notifications.preferences, analytics.reports, analytics.songs, analytics.audience, analytics.referrals, analytics.releases, analytics.export, analytics.providers, moderation.reports, moderation.appeals, moderation.evidence, moderation.rights]}
               example: {capabilities: [badges.catalogue]}
         "500": {$ref: '#/components/responses/InternalError'}
   /v1/badges:
@@ -108,6 +108,17 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+  /v1/auth/demo:
+    post:
+      operationId: startSyntheticSession
+      summary: Create a fresh synthetic account in disposable staging only
+      tags: [Identity]
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/Mutation'}
+      responses:
+        "200": {$ref: '#/components/responses/Signed'}
+        default: {$ref: '#/components/responses/IdentityError'}
   /v1/auth/challenges:
     post:
       operationId: requestChallenge

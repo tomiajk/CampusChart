@@ -26,7 +26,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { chromium } from "../../apps/web/node_modules/playwright-core/index.mjs";
 
-const rehearsal = process.argv.includes("--public-rehearsal");
+const interactive = process.argv.includes("--interactive");
+const rehearsal = interactive || process.argv.includes("--public-rehearsal");
 const test = rehearsal || process.argv.includes("--test");
 const host = "127.0.0.1";
 let origin;
@@ -230,8 +231,9 @@ async function main() {
     MIGRATION_DATABASE_URL: url("postgres", password),
   });
   if (rehearsal) {
-    const { rehearse } = await import("./public-rehearsal.mjs");
+    const { rehearse } = await import(interactive ? "./interactive.mjs" : "./public-rehearsal.mjs");
     return rehearse({
+      setupProfile,
       run,
       launch,
       ready,
@@ -702,8 +704,8 @@ async function setupProfile(page, role, call) {
     .click();
   await submit();
   await form.locator("input[name=name]").fill(name);
-  await form.locator("input[type=search]").fill("LTU");
-  await form.getByRole("button", { name: /Local Test University/ }).click();
+  await form.locator("input[type=search]").fill(interactive ? "LDU" : "LTU");
+  await form.getByRole("button", { name: interactive ? /Lagoon Demo University/ : /Local Test University/ }).click();
   if (role === "artist") await form.locator("input[name=genre]").fill("Soul");
   await submit();
   if (role === "artist")

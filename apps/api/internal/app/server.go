@@ -94,7 +94,12 @@ func serve(ctx context.Context, server *http.Server, listener net.Listener, grac
 
 func router(cfg config.Config, db *pgxpool.Pool, log *slog.Logger) http.Handler {
 	enabled := cfg.Modules
-	r := httpapi.New(log, enabled.Public())
+	capabilities := enabled.Public()
+	if cfg.Identity.Demo {
+		capabilities = append(capabilities, "identity.demo")
+		cfg.Storage.Demo = db
+	}
+	r := httpapi.New(log, capabilities)
 	r.Get("/health/ready", readiness(enabled.ServerDatabase(), db, cfg.StaffEnvironment))
 	var guard identity.Guard
 	if enabled.Identity() {

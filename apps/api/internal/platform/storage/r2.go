@@ -11,12 +11,16 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 )
 
 // R2 addresses one fixed bucket. Callers supply database-generated IDs only.
 type R2 struct {
+	// Demo is set only in the isolated synthetic staging profile.
+	Demo   *pgxpool.Pool
 	Bucket string
 	Access string
 	Secret string
@@ -32,6 +36,22 @@ func (s R2) MusicObject(ctx context.Context, method, key string, data []byte) ([
 	return s.object(ctx, method, "/music/"+key, data)
 }
 func (s R2) object(ctx context.Context, method, path string, data []byte) ([]byte, error) {
+	if s.Demo != nil {
+		switch method {
+		case "GET":
+			var b []byte
+			err := s.Demo.QueryRow(ctx, "SELECT content FROM cc_demo.object WHERE path=$1", path).Scan(&b)
+			return b, err
+		case "DELETE":
+			_, err := s.Demo.Exec(ctx, "DELETE FROM cc_demo.object WHERE path=$1", path)
+			return nil, err
+		case "PUT":
+			_, err := s.Demo.Exec(ctx, "INSERT INTO cc_demo.object(path,content) VALUES($1,$2) ON CONFLICT(path) DO UPDATE SET content=excluded.content", path, data)
+			return nil, err
+		default:
+			return nil, errors.New("unsupported object method")
+		}
+	}
 	req, e := http.NewRequestWithContext(ctx, method, s.Bucket+path, bytes.NewReader(data))
 	if e != nil {
 		return nil, e

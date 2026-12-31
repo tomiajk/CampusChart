@@ -46,7 +46,7 @@ func TestContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	h := router(config.Config{Modules: flags}, db, slog.New(slog.DiscardHandler))
+	h := router(config.Config{Modules: flags, Identity: config.Identity{Demo: true}}, db, slog.New(slog.DiscardHandler))
 	ids := map[string]bool{}
 	err = chi.Walk(h.(chi.Routes), func(method, path string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
 		key := strings.ToLower(method)

@@ -46,6 +46,14 @@ export default async function Layout({
         </header>
         <RegisterWorker />
         <main className="wrap" id="content" tabIndex={-1}>
+          {process.env.CC_WEB_ORIGIN && process.env.CC_DEMO === "synthetic" && (
+            <aside className="my-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <strong>Staging demo</strong> · Fictional charts. Use sample data only.{" "}
+              <Link className="underline" href={session ? "/account" : "/sign-up"}>
+                {session ? "My account" : "Try a demo account"}
+              </Link>
+            </aside>
+          )}
           {children}
         </main>
       </body>

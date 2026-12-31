@@ -180,6 +180,9 @@ func Register(router chi.Router, pool *pgxpool.Pool, c config.Identity, enabled 
 				next.ServeHTTP(w, r)
 			})
 		})
+		if c.Demo {
+			r.Post("/v1/auth/demo", s.endpoint(false, newDemo))
+		}
 		// Reauthentication remains available when optional sign-in paths are paused.
 		r.Post("/v1/auth/challenges", s.challenge)
 		if enabled[modules.Recovery] {

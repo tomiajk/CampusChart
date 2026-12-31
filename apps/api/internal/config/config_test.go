@@ -94,3 +94,19 @@ func TestIdentitySettings(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestDemoIsolation(t *testing.T) {
+	env := map[string]string{"CC_MODULES": "staff.access,identity.sessions,profiles.media", "CC_STAFF_ENVIRONMENT": "staging", "CC_DEMO": "synthetic", "DATABASE_URL": "local", "CC_IDENTITY_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+	get := func(k string) string { return env[k] }
+	if cfg, e := Load(Server, get); e != nil || !cfg.Identity.Demo {
+		t.Fatal(e)
+	}
+	for k, v := range map[string]string{"CC_STAFF_ENVIRONMENT": "production", "CC_MODULES": "staff.access,identity.sessions,identity.email", "CC_DEMO": "true"} {
+		old := env[k]
+		env[k] = v
+		if _, e := Load(Server, get); e == nil {
+			t.Fatal(k)
+		}
+		env[k] = old
+	}
+}

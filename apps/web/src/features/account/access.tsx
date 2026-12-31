@@ -259,6 +259,24 @@ export function Access({
   }
   if (stage === "recovery")
     return <Recovery sample={sample} cancel={() => move("contact")} />;
+  if (stage === "contact" && enabled("demo") && !sample)
+    return (
+      <section className="joinForm">
+        <h1>Try CampusCharts</h1>
+        <p>Explore with a new fan or artist profile. Use fictional details and sample artwork only.</p>
+        <p>This staging account is temporary. Signing out ends access.</p>
+        <button type="button" className="primary" disabled={busy} onClick={async () => {
+          setBusy(true);
+          try {
+            continueLogin(await request("auth/demo", "POST", {}));
+          } catch (e) {
+            warn(e instanceof AccountError ? e.message : "Could not start a demo.");
+            setBusy(false);
+          }
+        }}>Start a demo</button>
+        {error && <p role="alert">{error} <Link href="/account">Open account</Link></p>}
+      </section>
+    );
   if (stage === "setup")
     return (
       <Setup
