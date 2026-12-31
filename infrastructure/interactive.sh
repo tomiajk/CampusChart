@@ -8,7 +8,9 @@ unset READER_PASSWORD
 (
   unset DEMO_API_PASSWORD SESSION_SEED
   export CC_MODULES="$WORKER_MODULES" PGPASSWORD="$DEMO_WORKER_PASSWORD"
-  export DATABASE_URL="dbname=campuschart user=cc_worker port=5432 pool_max_conns=4"
+  # Avoid compilation overhead on the small staging notification outbox.
+  export CC_WORKER_TIMEOUT=120s
+  export DATABASE_URL="dbname=campuschart user=cc_worker port=5432 pool_max_conns=4 jit=off"
   unset DEMO_WORKER_PASSWORD
   while true; do
     /app/worker || echo "Staging batch failed, retrying next minute" >&2
@@ -17,6 +19,6 @@ unset READER_PASSWORD
 ) &
 CC_IDENTITY_KEY=$(printf %s "$SESSION_SEED" | openssl dgst -sha256 -binary | openssl base64 -A)
 export CC_IDENTITY_KEY CC_MODULES="$API_MODULES" PGPASSWORD="$DEMO_API_PASSWORD"
-export DATABASE_URL="dbname=campuschart user=cc_api port=5432 pool_max_conns=8"
+export DATABASE_URL="dbname=campuschart user=cc_api port=5432 pool_max_conns=8 jit=off"
 unset DEMO_WORKER_PASSWORD DEMO_API_PASSWORD SESSION_SEED
 exec /app/server
