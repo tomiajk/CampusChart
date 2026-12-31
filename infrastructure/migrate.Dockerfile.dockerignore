@@ -6,3 +6,5 @@
 !apps/api/migrations/**
 !infrastructure/public-reader.sql
 !infrastructure/bootstrap.sh
+
+!infrastructure/demo*.sql

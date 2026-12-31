@@ -39,6 +39,12 @@ services:
     autoDeployTrigger: "off"
     dockerfilePath: ./infrastructure/migrate.Dockerfile
     envVars:
+      - key: CC_DEMO
+        value: synthetic
+      - key: DEMO_API_PASSWORD
+        generateValue: true
+      - key: DEMO_WORKER_PASSWORD
+        generateValue: true
       - key: MIGRATION_DATABASE_URL
         fromDatabase:
           name: campuschart-staging-db

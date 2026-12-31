@@ -13,7 +13,25 @@ ALTER ROLE campuscharts_reader PASSWORD :'secret';
 \i /app/public-reader.sql
 COMMIT;
 SQL
-unset MIGRATION_DATABASE_URL READER_PASSWORD
+if [ "${CC_DEMO:-}" = synthetic ]; then
+  test -n "$DEMO_API_PASSWORD" && test -n "$DEMO_WORKER_PASSWORD" || exit 1
+  psql -X -q -v ON_ERROR_STOP=1 "$MIGRATION_DATABASE_URL" <<'SQL'
+BEGIN;
+\getenv api DEMO_API_PASSWORD
+\getenv worker DEMO_WORKER_PASSWORD
+SELECT 'CREATE ROLE cc_api LOGIN NOINHERIT' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='cc_api')
+\gexec
+SELECT 'CREATE ROLE cc_worker LOGIN NOINHERIT' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='cc_worker')
+\gexec
+ALTER ROLE cc_api PASSWORD :'api';
+ALTER ROLE cc_worker PASSWORD :'worker';
+\i /app/demo-grants.sql
+\i /app/demo.sql
+COMMIT;
+SQL
+  echo "Synthetic catalogue and role grants committed"
+fi
+unset MIGRATION_DATABASE_URL READER_PASSWORD DEMO_API_PASSWORD DEMO_WORKER_PASSWORD
 echo "Reader grants committed"
 # Free web instances require a listener. Suspend after verifying the ledger.
 exec busybox-extras httpd -f -p "${PORT:-10000}" -h /empty
