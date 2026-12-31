@@ -1,5 +1,19 @@
 # Public staging rehearsal
 
+## Render deployment
+
+Use [the staging Blueprint](../../infrastructure/render.yaml) with manual
+sync against reviewed main commits. Check the assigned API hostname against
+CC_API_ORIGIN before deploying the web service. Keep database external
+access disabled. The migration service runs the embedded plan and reader
+grants at startup, then serves an empty directory. Suspend it after success.
+Resume only for planned schema work with traffic drained. Check API readiness
+and the connected web chart directory before releasing traffic. Free Postgres
+expires after 30 days. Keep all data disposable. Free web services share the
+workspace quota and can sleep. Never use this profile for production data.
+
+## Local rehearsal
+
 Use a fresh isolated PostgreSQL 17 cluster with synthetic data. Never point
 tests at a shared deployment. Run commands from the repository root. This
 Compose file runs independently of the development stack. It serves the

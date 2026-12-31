@@ -1246,3 +1246,12 @@ A preview response alone cannot establish API connectivity. Keep migration
 ownership, public reads and worker heartbeat writes on separate roles.
 Verify loss and recovery of ledger access in a disposable cluster under
 [Phase 20.1](testing/phase-20-1.md). Hosting and domain selection remain open.
+
+### 31 December 2026 - Render staging
+
+Use Render HTTPS hostnames for the disposable published-data deployment
+to allow remote review without a purchased domain. Limit the Next.js proxy
+to anonymous reads. Require a valid chart directory for web readiness and
+a matching migration ledger for API readiness. Verify isolated reader grants,
+absence of forwarded credentials and failure on disconnected upstreams.
+See the [staging guide](guides/staging.md) for deployment constraints.

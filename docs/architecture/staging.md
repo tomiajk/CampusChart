@@ -1,5 +1,21 @@
 # Staging architecture
 
+## Render staging · 31 December 2026
+
+The [Blueprint](../../infrastructure/render.yaml) deploys the public read
+profile separately from Compose. Render terminates HTTPS for both services.
+
+```mermaid
+flowchart LR
+    Browser -->|HTTPS| Next
+    Next -->|Anonymous GET and SSR over HTTPS| API
+    API -->|Reader| DB[(PostgreSQL 17)]
+    Bootstrap -->|Migration owner| DB
+```
+
+The web readiness route validates the chart directory. The API readiness
+route checks the migration ledger. The optional staff worker is excluded.
+
 ## Phase 20.1 public deployment profile
 
 The Compose services below are defined in the repository. The external
