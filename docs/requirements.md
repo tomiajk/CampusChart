@@ -1255,3 +1255,18 @@ to anonymous reads. Require a valid chart directory for web readiness and
 a matching migration ledger for API readiness. Verify isolated reader grants,
 absence of forwarded credentials and failure on disconnected upstreams.
 See the [staging guide](guides/staging.md) for deployment constraints.
+
+### 31 December 2026 - Phase 20.2 interactive staging
+
+Allow temporary synthetic accounts on the isolated Render staging deployment
+so reviewers can exercise onboarding without sending messages to real addresses.
+Supersede the anonymous-only proxy decision for this deployment. Require the
+configured browser origin and mutation header, forward only named session
+cookies, and keep responses uncached. No demo session may claim an existing
+identity or receive staff privileges. Disable external identity and provider
+connections. Reserve the staging catalogue for fictional releases and chart
+fixtures. Do not import demo history into live rankings.
+
+Verify signup isolation, profile writes, fan follows, media, refresh, logout,
+worker progress and repeatable seeding on a disposable cluster. See the
+[interactive runbook](guides/staging.md) and [acceptance record](testing/phase-20-2.md).

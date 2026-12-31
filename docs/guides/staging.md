@@ -1,6 +1,32 @@
 # Public staging rehearsal
 
-## Render deployment
+## Interactive Render deployment
+
+Open /sign-up and choose **Start a demo**. Select fan or artist and search
+for LDU (Lagoon Demo University). Use a unique fictional name. Try a different
+browser profile for a second account. Signing out ends access. Staff approvals
+are separate and no staff credentials are seeded.
+
+Build apps/web and run `node stack.mjs --interactive` from infrastructure/local
+against the bundled temporary cluster before rollout. Keep tests off Render.
+Review [the staging data model](../database/staging-demo.md) before changes.
+
+1. Check the Blueprint plan against the existing staging resources. Deploy
+   the migration image first, with generated API and worker passwords. Verify
+   the synthetic catalogue commit log and suspend the migration service.
+2. Keep SESSION_SEED generated on the API and the two database passwords
+   referenced from the migration service. The API image runs the server and
+   a sequential worker loop with distinct logins. Sleeping pauses processing.
+   Look for worker process completion after the award log. An award log alone
+   does not confirm notification delivery or the staff heartbeat.
+3. Match CC_WEB_ORIGIN and CC_API_ORIGIN to the assigned HTTPS hosts without
+   trailing slashes. Deploy the web build and confirm Render readiness.
+4. To withdraw the demo, restore the Phase 20.1 API reader image and command,
+   its three module flags and the anonymous web build. Remove CC_WEB_ORIGIN
+   and CC_DEMO from web. Existing synthetic rows remain. For clean data use
+   a separately provisioned database and keep real accounts isolated.
+
+## Original read-only Render deployment
 
 Use [the staging Blueprint](../../infrastructure/render.yaml) with manual
 sync against reviewed main commits. Check the assigned API hostname against

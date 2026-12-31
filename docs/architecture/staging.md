@@ -390,3 +390,29 @@ sequenceDiagram
         W-->>W: Return error before processing
     end
 ```
+
+## Phase 20.2 on Render
+
+The public read diagram above describes Phase 20.1. The current interactive
+profile uses [these module lists](../../infrastructure/demo.env).
+The web and API are independently deployed. Worker batches share the API
+instance to avoid a separate paid service. They stop when the instance sleeps.
+A dedicated worker and R2 remain the intended durable deployment.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as Next.js
+    participant A as Go API
+    participant D as Staging PostgreSQL
+    participant J as Go batch worker
+    B->>W: POST /v1/auth/demo with origin and mutation header
+    W->>A: Forward to fixed HTTPS API
+    A->>D: Check staging label and quota, create new account and session
+    A-->>W: Secure host-only cookies
+    W-->>B: Set cookies on web origin
+    B->>W: Profile or library update
+    W->>A: Named cookies and mutation header
+    A->>D: Authorize and commit domain change
+    J->>D: Consume pending work and record heartbeat
+```

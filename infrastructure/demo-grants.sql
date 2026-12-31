@@ -133,3 +133,5 @@ GRANT INSERT ON ranking.status,notifications.notice TO cc_api;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA ranking,notifications TO cc_api;
 GRANT SELECT,DELETE ON identity.challenge,identity.attempt,identity.proof,identity.delivery TO cc_worker;
 GRANT UPDATE ON identity.delivery,identity.challenge TO cc_worker;
+GRANT SELECT ON engagement.annual TO cc_api;
+GRANT DELETE ON music.song TO cc_worker;
