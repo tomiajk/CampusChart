@@ -1,0 +1,8 @@
+**
+!apps/api/go.mod
+!apps/api/go.sum
+!apps/api/cmd/migrate/**
+!apps/api/internal/**
+!apps/api/migrations/**
+!infrastructure/public-reader.sql
+!infrastructure/bootstrap.sh

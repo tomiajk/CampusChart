@@ -1,0 +1,64 @@
+databases:
+  - name: campuschart-staging-db
+    databaseName: campuschart
+    postgresMajorVersion: "17"
+    plan: free
+    region: oregon
+    ipAllowList: []
+services:
+  - type: web
+    name: campuschart-tomiajk-api
+    runtime: docker
+    region: oregon
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    dockerContext: ./apps/api
+    dockerfilePath: ./infrastructure/api.Dockerfile
+    dockerCommand: /bin/sh -ec 'export DATABASE_URL="postgres://campuscharts_reader:$READER_PASSWORD@$DB_HOST:5432/campuschart"; exec /app/server'
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: CC_LISTEN
+        value: "0.0.0.0:8080"
+      - key: CC_MODULES
+        value: badges.catalogue,charts.current,charts.history
+      - key: READER_PASSWORD
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: campuschart-staging-db
+          property: host
+  - type: web
+    name: campuschart-tomiajk-migrate
+    runtime: docker
+    region: oregon
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    dockerfilePath: ./infrastructure/migrate.Dockerfile
+    envVars:
+      - key: MIGRATION_DATABASE_URL
+        fromDatabase:
+          name: campuschart-staging-db
+          property: connectionString
+      - key: READER_PASSWORD
+        fromService:
+          type: web
+          name: campuschart-tomiajk-api
+          envVarKey: READER_PASSWORD
+  - type: web
+    name: campuschart-tomiajk
+    runtime: docker
+    region: oregon
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    dockerfilePath: ./infrastructure/web.Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: CC_API_ORIGIN
+        value: https://campuschart-tomiajk-api.onrender.com

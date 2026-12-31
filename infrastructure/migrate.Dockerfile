@@ -1,0 +1,13 @@
+FROM golang:1.25.5-alpine AS build
+WORKDIR /src
+COPY apps/api/go.mod apps/api/go.sum ./
+RUN go mod download && go mod verify
+COPY apps/api/ ./
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /migrate ./cmd/migrate
+
+FROM alpine:3.22
+RUN apk add --no-cache postgresql17-client && mkdir /empty
+COPY --from=build /migrate /app/migrate
+COPY infrastructure/public-reader.sql infrastructure/bootstrap.sh /app/
+USER 65532:65532
+CMD ["sh", "/app/bootstrap.sh"]
