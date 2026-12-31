@@ -1,0 +1,544 @@
+/* Profile layout and hero portrait */
+main:has(article) {
+  padding-top: 10px;
+}
+.return {
+  margin: 0 0 10px;
+  color: #5e5a55;
+  font-size: 14px;
+}
+.profileGrid {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 6%;
+}
+.profilepic .caption {
+  bottom: 7%;
+}
+.profilepic .caption span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.profilepic h1 {
+  margin: 3px 0 6px;
+  line-height: 1.04;
+  font-size: clamp(34px, 4vw, 51px);
+}
+.profilepic:before {
+  background: linear-gradient(transparent 21%, rgba(10, 5, 0, 0.89));
+}
+
+/* Follow and reaction controls */
+.fanbuttons {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.fanbuttons button {
+  padding: 0 17px;
+}
+.fanbuttons button:first-child {
+  flex: 1;
+}
+.fanbuttons .outline[aria-pressed="true"] {
+  background: #ffe7dc;
+  border-color: #ffc7b1;
+  color: #a13408;
+}
+.fanbuttons svg {
+  width: 18px;
+}
+.dislike svg {
+  transform: rotate(180deg);
+}
+.bio {
+  line-height: 1.6;
+  color: #47443e;
+  font-size: 15px;
+}
+.fans {
+  font-size: 14px;
+  color: #191815;
+  font-weight: 700;
+  margin: 10px 0;
+}
+.features {
+  min-width: 0;
+}
+article h2 {
+  letter-spacing: -0.8px;
+  font-size: 23px;
+}
+article h2 small {
+  font-size: 15px;
+  color: #7d766c;
+  margin-left: 4px;
+}
+
+/* Medal previews, award detail and full collection */
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 9px;
+}
+.medals button {
+  background: #f2efe9;
+  border-radius: 17px;
+  padding: 16px 6px;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.medals span {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.medal {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 3px 3px #60350720);
+}
+.award-detail {
+  text-align: center;
+  padding: 14px 0;
+}
+.award-detail .medal {
+  width: 130px;
+  height: 130px;
+  margin-bottom: 16px;
+}
+.collection {
+  max-width: 680px;
+  margin: auto;
+}
+.collection .awards,
+.features section + section {
+  margin-top: 28px;
+}
+
+/* Track lists, artwork variants and streaming links */
+.songs h2 {
+  margin-bottom: 6px;
+}
+.songs .row {
+  min-height: 68px;
+  gap: 14px;
+}
+.row svg,
+.platforms a svg:last-child {
+  color: #716d64;
+  width: 16px;
+}
+.c1 {
+  filter: grayscale(1);
+}
+.c2 {
+  filter: hue-rotate(-60deg);
+}
+.platforms a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+  gap: 9px;
+  border: 1px solid #d9d6cf;
+  border-radius: 14px;
+  padding: 14px 6px;
+  font-weight: bold;
+  font-size: 14px;
+}
+.platforms a:hover {
+  background: #eeece6;
+}
+.platforms .flex {
+  margin-top: 13px;
+}
+.platforms svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* Stack profile columns on small screens */
+@media (max-width: 760px) {
+  .profileGrid {
+    display: block;
+  }
+  main:has(article) {
+    padding-top: 2px;
+  }
+  .return {
+    margin: 0 0 2px;
+  }
+  .profilepic {
+    aspect-ratio: 1.48;
+  }
+  .fanbuttons {
+    margin: 14px 0;
+  }
+  .fanbuttons button {
+    padding: 0 13px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .bio {
+    font-size: 14px;
+  }
+  .fans {
+    font-size: 13px;
+  }
+  .features {
+    margin-top: 19px;
+  }
+  .medals {
+    gap: 7px;
+    margin-top: 4px;
+  }
+  .medals button {
+    padding: 12px 4px;
+    border-radius: 13px;
+    gap: 7px;
+  }
+  .medals span {
+    font-size: 12px;
+    max-width: 85px;
+  }
+  .medal {
+    width: 60px;
+    height: 60px;
+  }
+  article h2 {
+    font-size: 21px;
+  }
+  .features section + section {
+    margin-top: 23px;
+  }
+  .platforms a {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+
+/* Song reactions and account avatar */
+.song-actions button {
+  flex: 1;
+}
+.song-actions button span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.avatar {
+  overflow: hidden;
+  padding: 0;
+}
+.avatar .photo {
+  width: 44px;
+  border-radius: 50%;
+}
+
+/* Account dashboard and narrow settings screens */
+.account {
+  max-width: 970px;
+  margin: auto;
+}
+.narrow {
+  max-width: 520px;
+}
+.accountbar {
+  height: 60px;
+  margin-bottom: 20px;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.accountbar > *:not(strong) {
+  width: 44px;
+  border-radius: 50%;
+}
+.accountbar button {
+  background: #eeede8;
+}
+.accountgrid {
+  display: grid;
+  grid-template-columns: 39% 54%;
+  justify-content: space-between;
+}
+.accountgrid > *,
+.accounthead > div {
+  min-width: 0;
+}
+.accounthead,
+.roleview,
+.pref {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.accounthead h1 {
+  font-size: 32px;
+  overflow-wrap: anywhere;
+}
+.accounthead .photo,
+.monogram {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  flex: none;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  letter-spacing: -2px;
+  background: #ffdbc7;
+  color: #952d06;
+  font-weight: 900;
+}
+.identity .bio {
+  margin: 17px 0;
+  overflow-wrap: anywhere;
+}
+.accountactions button,
+.cardview .flex button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 14px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.roleview,
+.pref {
+  justify-content: space-between;
+}
+.roleview {
+  margin: 20px 0;
+  border-block: 1px solid #e4e1db;
+  padding: 12px 0;
+}
+.roleview small {
+  font-size: 13px;
+}
+.roleview button {
+  min-height: 32px;
+}
+.account section + section {
+  margin-top: 26px;
+}
+.account .row {
+  min-height: 64px;
+  gap: 13px;
+}
+.account .row svg {
+  width: 20px;
+  color: #272521;
+}
+.account .name {
+  font-size: 15px;
+}
+.account .reset,
+.sharelink {
+  font-size: 14px;
+}
+.sharelink {
+  width: 100%;
+  margin-top: 10px;
+  color: #a1360c;
+  background: #ffebdf;
+  border-radius: 13px;
+}
+.sharelink svg {
+  width: 17px;
+}
+
+/* Performance selector, metric tiles and trend chart */
+#stats select {
+  font-size: 13px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 8px;
+}
+.metrics {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0;
+}
+.metrics button {
+  border-radius: 13px;
+  padding: 14px 2px;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  background: #efede8;
+}
+.metrics strong {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+.metrics button[aria-pressed="true"] {
+  background: #191815;
+  color: white;
+}
+.trend {
+  background: white;
+  border: 1px solid #ede9e1;
+  border-radius: 18px;
+  padding: 16px;
+  font-size: 14px;
+}
+.trend svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 8px 0 0;
+}
+.trend .up {
+  font-weight: bold;
+}
+
+/* Linked services, preferences and profile forms */
+.service {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 9px;
+  font-size: 20px;
+}
+.s0 {
+  background: #1ed760;
+  color: #111;
+  border-radius: 50%;
+  font-size: 26px;
+}
+.s1 {
+  background: #fc3559;
+}
+.s2 {
+  background: #e50010;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.s3 {
+  background: #f60;
+}
+.s4 {
+  background: black;
+  color: #ffac00;
+}
+.linkstate {
+  color: #a1360c;
+  font-size: 14px;
+}
+.pref {
+  padding: 16px 0;
+  border-bottom: 1px solid #e2ded6;
+}
+.pref input {
+  margin: 0;
+  width: 21px;
+  height: 21px;
+  accent-color: #c53c0b;
+}
+#edituser label,
+#connection label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 18px;
+}
+#edituser input,
+#edituser select,
+#edituser textarea,
+#connection input {
+  font: 400 16px Arial;
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  border: 1px solid #dfdcd4;
+  border-radius: 13px;
+  background: white;
+  padding: 12px;
+  color: #171615;
+}
+#edituser .dark,
+.unlink {
+  width: 100%;
+  margin-top: 20px;
+}
+.unlink {
+  color: #963214;
+}
+
+/* Share preview scales independently of PNG export resolution */
+.cardview {
+  text-align: center;
+  max-width: 370px;
+  margin: auto;
+}
+#shareart {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.cardview .periods {
+  margin: 16px 0;
+}
+
+/* Account motion preference applied to the document body */
+.reduced * {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Mobile account layout */
+@media (max-width: 760px) {
+  .accountgrid {
+    display: block;
+  }
+  .accountbar {
+    margin: 4px 0 14px;
+  }
+  .accounthead .photo,
+  .monogram {
+    width: 70px;
+    height: 70px;
+  }
+  .accounthead h1 {
+    font-size: 28px;
+  }
+  .accountactions button {
+    font-size: 13px;
+  }
+  .metrics button {
+    font-size: 11px;
+  }
+  .account .row {
+    min-height: 60px;
+  }
+}
+
+/* Direct artist links override the shared platform button layout */
+.platforms a.direct {
+  margin-top: 10px;
+  justify-content: flex-start;
+  padding: 9px 14px;
+}
+.direct svg {
+  margin-left: auto;
+}
+.account .bio,
+.caption h1 {
+  overflow-wrap: anywhere;
+}
+
+.account .logout {
+  margin-top: 28px;
+  width: 100%;
+  color: #a33300;
+  border-color: #e5c8b9;
+}

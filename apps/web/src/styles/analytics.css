@@ -1,0 +1,431 @@
+.analyticsEntry {
+  margin: 12px 0;
+  width: 100%;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #ffe8da;
+  color: #9b350d;
+}
+.analyticsEntry span {
+  margin-left: auto;
+}
+.analysisPage {
+  padding-top: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.reportTop {
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.reportTop > a:first-child {
+  width: 44px;
+  border-radius: 50%;
+  background: #edeae4;
+  flex: none;
+}
+.reportTop strong {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.reportTop .outline {
+  margin-left: auto;
+  padding: 0 15px;
+  font-size: 14px;
+}
+.reportTop button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.reportHero {
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.reportHero h1 {
+  font-size: clamp(35px, 5vw, 58px);
+  margin-top: 6px;
+}
+.reportHero small {
+  letter-spacing: 1.7px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ad3d12;
+}
+.reportHero .periods button {
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.analysisPage p,
+.analysisPage small {
+  color: #645f58;
+  font-size: 14px;
+}
+.analysisPage .reportHero small {
+  color: #a13810;
+  font-size: 11px;
+}
+.insightTiles {
+  display: flex;
+  gap: 10px;
+}
+.insightTiles button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 1px solid #ebe7df;
+  border-radius: 17px;
+  padding: 17px;
+  font-size: 14px;
+  text-align: left;
+}
+.insightTiles button[aria-pressed="true"] {
+  background: #191815;
+  color: white;
+  border-color: #191815;
+}
+.insightTiles button[aria-pressed="true"] small {
+  color: #ffab81;
+}
+.insightTiles strong {
+  font-size: clamp(24px, 3vw, 33px);
+  letter-spacing: -1px;
+}
+.insightTiles small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.analysisPage .compareNote {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.insightGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+}
+.insightCard {
+  background: white;
+  border: 1px solid #eae6df;
+  border-radius: 21px;
+  padding: 22px;
+  min-width: 0;
+}
+.insightPlot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+.insightPlot text {
+  font-size: 14px;
+  fill: #625b54;
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 14px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 17px;
+  border-top: 3px solid #db4a13;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.legend span + span:before {
+  border-top: 3px dashed #20786f;
+}
+.analysisPage summary {
+  cursor: pointer;
+  color: #a4360b;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 12px 0;
+}
+.reportTable {
+  max-height: 260px;
+  overflow: auto;
+}
+.reportTable table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.reportTable td,
+.reportTable th {
+  padding: 9px 4px;
+  border-bottom: 1px solid #eee;
+}
+.insightBar {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.insightBar > div + div {
+  height: 8px;
+  border-radius: 12px;
+  background: #f3f0ed;
+  margin-top: 8px;
+}
+.insightBar i {
+  display: block;
+  background: #328078;
+  border-radius: 12px;
+  height: 100%;
+}
+.insightBar:first-of-type i {
+  background: #ff631f;
+}
+.songStats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.65fr repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  text-align: right;
+  border-bottom: 1px solid #eee;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.songStats > *:first-child {
+  text-align: left;
+}
+.songStats small {
+  font-size: 13px;
+}
+a.songStats:hover {
+  background: #fff7f0;
+  opacity: 1;
+}
+.reportNotes {
+  padding-bottom: 20px;
+}
+@media (max-width: 760px) {
+  .insightGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .reportHero .periods {
+    width: 100%;
+  }
+  .reportHero .periods button {
+    padding: 0 8px;
+  }
+  .insightTiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .insightTiles button {
+    padding: 12px;
+    gap: 4px;
+  }
+  .insightTiles button:last-child:nth-child(odd) {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .insightCard {
+    padding: 16px;
+  }
+  .reportTop strong {
+    font-size: 16px;
+  }
+  .reportTop .outline {
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .reportTop {
+    gap: 8px;
+  }
+  .songStats {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .songStats small {
+    font-size: 12px;
+  }
+  .insightPlot text {
+    font-size: 18px;
+  }
+}
+@media (max-width: 380px) {
+  .reportTop .outline svg {
+    display: none;
+  }
+  .insightCard {
+    padding: 13px;
+  }
+  .legend {
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+.audienceSplit {
+  border-top: 1px solid #ece8df;
+  padding-top: 14px;
+  margin-top: 22px;
+  font-size: 14px;
+}
+.audienceSplit div {
+  margin-top: 9px;
+}
+
+.analyticsEntry,
+.reportRow,
+.reportTop,
+.reportTop > a,
+.reportTop button,
+.analysisPage .periods {
+  display: flex;
+  align-items: center;
+}
+.analyticsEntry,
+.reportTop > a,
+.reportTop button,
+.analysisPage button {
+  min-height: 44px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.reportRow {
+  justify-content: space-between;
+  gap: 10px;
+}
+.analysisPage h2 {
+  font-size: 22px;
+  letter-spacing: -0.7px;
+  font-weight: 800;
+}
+.analysisPage p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.reportTop > a,
+.reportTop button {
+  justify-content: center;
+  gap: 6px;
+}
+.reportTop button {
+  outline: none;
+  border-radius: 26px;
+  border: 1px solid #d7d4cb;
+  white-space: nowrap;
+}
+.analysisPage :focus-visible,
+.analyticsEntry:focus-visible {
+  outline: 3px solid #bb501e;
+  outline-offset: 2px;
+}
+.analysisPage .periods {
+  padding: 4px;
+  background: #edeae4;
+  border-radius: 25px;
+}
+.analysisPage .periods button {
+  border-radius: 22px;
+  flex: 1;
+  font-size: 14px;
+}
+.analysisPage .periods button[aria-pressed="true"] {
+  background: #191815;
+  color: white;
+}
+.analysisPage .reportRow > a {
+  font-weight: bold;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.analysisPage .insightCard,
+.analysisPage .insightTiles button {
+  overflow-wrap: anywhere;
+}
+.analysisPage [role="alert"] {
+  color: #a4360b;
+}
+.analysisPage {
+  padding-bottom: 80px;
+}
+.analysisPage .insightTiles {
+  margin-top: 16px;
+}
+.analysisPage .reportHero > div {
+  min-width: 0;
+}
+.analysisPage .songStats > * {
+  min-width: 0;
+}
+.analysisPage .songStats {
+  align-items: center;
+}
+@media (max-width: 380px) {
+  .reportTop strong {
+    font-size: 14px;
+  }
+  .reportTop .outline {
+    padding: 0 8px;
+  }
+  .analysisPage .periods button {
+    font-size: 13px;
+  }
+  .analysisPage .songStats {
+    font-size: 12px;
+  }
+}
+
+/* The chart board's default buttons and five-column summaries do not apply here. */
+.analysisPage .insightTiles button[aria-pressed="false"],
+.analysisPage .periods button[aria-pressed="false"],
+.analysisPage .reportTop button {
+  color: #191815;
+  background: transparent;
+}
+.analysisPage .insightTiles button[aria-pressed="false"] {
+  background: white;
+}
+.analysisPage .insightTiles button[aria-pressed="true"] {
+  color: white;
+  background: #191815;
+}
+.analysisPage summary {
+  display: block;
+  min-height: 44px;
+  border: 0;
+}
+.analysisPage summary::after {
+  content: " ＋";
+}
+.analysisPage details[open] summary::after {
+  content: " −";
+}
+.analysisPage .insightTiles small {
+  margin: 0;
+}
+.analysisPage .reportTable table {
+  table-layout: fixed;
+}
+.analysisPage .reportTable th:nth-child(3) {
+  width: 30%;
+}
+.analysisPage .reportTable th,
+.analysisPage .reportTable td {
+  overflow-wrap: anywhere;
+}
+.analysisPage .compareSongs {
+  font-size: 14px;
+  background: #ffe8da;
+  color: #9b350d;
+  margin-top: 10px;
+}

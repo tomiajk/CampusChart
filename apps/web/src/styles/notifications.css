@@ -1,0 +1,547 @@
+/* Keep the badge inside the bell's tap target, including at 320px. */
+.headerActions {
+  gap: 8px;
+}
+.noticeBell {
+  position: relative;
+  width: 44px;
+  border-radius: 50%;
+}
+.noticeBell:hover,
+.headerActions:has(.noticeBell:focus-visible) .noticeBell {
+  background: #efede8;
+}
+.noticeBell svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.9;
+}
+.noticeBell b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #ca3b06;
+  color: white;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid #faf9f6;
+  border-radius: 20px;
+  font-size: 11px;
+  line-height: 16px;
+}
+.caughtUp button,
+.alertPrefs button {
+  margin: 20px auto;
+}
+.alertPrefs .pref {
+  font-weight: 600;
+}
+.alertPrefs small {
+  font-weight: 400;
+  margin-top: 4px;
+}
+.alertPrefs .pref input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  border-radius: 20px;
+  background: #dad7d0;
+  padding: 3px;
+  cursor: pointer;
+}
+.alertPrefs .pref input:checked {
+  background: #191815;
+}
+.alertPrefs .pref input:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.alertPrefs .pref input:checked:before {
+  transform: translateX(18px);
+  background: #ff691f;
+}
+/* Keep the timeline readable in the wider desktop account shell. */
+.account:has(.inbox) {
+  max-width: 680px;
+}
+.inbox {
+  padding: 20px 0 36px;
+  color: #211e1b;
+}
+.inbox button:hover {
+  opacity: 1;
+}
+.inboxHead {
+  gap: 16px;
+}
+.inboxHead h1 {
+  font-size: 34px;
+  letter-spacing: -1.55px;
+  line-height: 1.1;
+}
+.inboxHead p {
+  font-size: 13px;
+  margin: 4px 0 0;
+  color: #706b65;
+}
+.inboxHead a {
+  width: 44px;
+  border: 1px solid #e6e3dd;
+  border-radius: 50%;
+  background: white;
+  flex: none;
+}
+.inboxHead a:last-child,
+.markAll {
+  margin-left: auto;
+}
+.inboxHead a:hover,
+.readDot:hover {
+  background: #f0eee9;
+}
+.inboxTabs {
+  gap: 24px;
+  border-bottom: 1px solid #dfddd6;
+  margin-top: 20px;
+}
+.inboxTabs button {
+  color: #68635e;
+  min-height: 48px;
+  gap: 7px;
+  padding: 0 4px;
+}
+.inboxTabs [aria-pressed="true"] {
+  color: #181714;
+  box-shadow: inset 0 -3px #ff551a;
+}
+.inboxTabs b {
+  padding: 2px 7px;
+  min-width: 22px;
+  line-height: 18px;
+  border-radius: 14px;
+  background: #ffe6d8;
+  color: #9b340d;
+  font-size: 12px;
+}
+.inboxTabs .markAll {
+  color: #ac380b;
+  font-size: 14px;
+  padding: 0;
+}
+.inboxTabs .markAll:disabled {
+  color: #78746f;
+  cursor: default;
+}
+.inbox h3 {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+  margin: 22px 0 10px;
+}
+.noticeList {
+  background: #fff;
+  border: 1px solid #e8e5de;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px #28100004;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+}
+.notice + .notice {
+  border-top: 1px solid #eeeae4;
+}
+.notice.fresh {
+  background: #fffbf7;
+}
+.notice:has(.noticeOpen:hover) {
+  background: #f7f6f2;
+}
+.noticeOpen {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  padding: 19px 8px 19px 20px;
+  overflow-wrap: anywhere;
+}
+.noticeOpen:focus-visible {
+  outline-offset: -3px;
+}
+.noticeCopy strong,
+.noticeCopy > span {
+  display: block;
+}
+.noticeCopy strong {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.noticeCopy > span {
+  font-size: 14px;
+  margin-top: 3px;
+  color: #55504c;
+}
+.noticeCopy small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  color: #716b64;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.noticeCopy time:before {
+  content: "·";
+  margin-right: 8px;
+}
+.fresh strong:after {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: 0 0 2px 9px;
+  border-radius: 50%;
+  background: #e44a10;
+}
+.noticeIcon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: #ffebdf;
+  color: #bb3e0c;
+}
+.noticeIcon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.9;
+}
+.noticeIcon[data-topic="charts"] {
+  color: #4b51c7;
+  background: #eaebff;
+}
+.noticeIcon[data-topic="medals"],
+.noticeIcon[data-topic="leaders"] {
+  color: #985b05;
+  background: #fff0c6;
+}
+.noticeIcon[data-topic="student"] {
+  color: #087555;
+  background: #daf6eb;
+}
+.noticeIcon[data-topic="releases"] {
+  color: #aa3779;
+  background: #ffe6f2;
+}
+.noticeIcon[data-topic="campus"] {
+  color: #1368af;
+  background: #e2f2ff;
+}
+.noticeIcon[data-topic="review"] {
+  color: #6c40b3;
+  background: #f0e7ff;
+}
+.readDot {
+  width: 44px;
+  color: #817b73;
+  border-radius: 50%;
+  flex: none;
+}
+.readDot svg,
+.inboxHead svg,
+.markAll svg {
+  stroke-width: 1.8;
+}
+.fresh .readDot {
+  color: #ae3a0f;
+}
+.caughtUp {
+  text-align: center;
+  padding: 64px 0;
+}
+.caughtUp svg {
+  width: 42px;
+  height: 42px;
+  color: #b53c10;
+  margin-bottom: 12px;
+  stroke-width: 1.5;
+}
+@media (max-width: 540px) {
+  .inbox {
+    padding-top: 16px;
+  }
+  .inboxHead {
+    gap: 10px;
+  }
+  .inboxHead h1 {
+    font-size: 26px;
+    letter-spacing: -1px;
+  }
+  .inboxHead p {
+    font-size: 12px;
+  }
+  .inboxTabs {
+    gap: 13px;
+    margin-top: 14px;
+  }
+  .inboxTabs .markAll {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .inboxTabs button {
+    font-size: 14px;
+    padding: 0;
+  }
+  .noticeOpen {
+    gap: 11px;
+    padding: 16px 0 16px 12px;
+  }
+  .noticeCopy strong {
+    font-size: 15px;
+  }
+  .noticeCopy > span {
+    font-size: 13px;
+  }
+  .notice {
+    padding-right: 2px;
+  }
+  .noticeIcon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .noticeIcon svg {
+    width: 21px;
+    height: 21px;
+  }
+  .noticeList {
+    border-radius: 16px;
+  }
+  .readDot svg {
+    width: 17px;
+  }
+}
+@media (max-width: 400px) {
+  .headerActions {
+    gap: 2px;
+  }
+}
+@media (max-width: 360px) {
+  .inboxHead p {
+    font-size: 11px;
+  }
+  .inboxHead h1 {
+    font-size: 23px;
+  }
+  .markAll svg {
+    display: none;
+  }
+  .noticeOpen {
+    gap: 8px;
+    padding-left: 9px;
+  }
+  .noticeIcon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.accountEntry .noticeBell,
+.inboxHead a,
+.inbox button,
+.alertPrefs .pref,
+.inboxHead,
+.inboxTabs {
+  display: flex;
+  align-items: center;
+}
+.accountEntry .noticeBell,
+.inboxHead a,
+.inbox button {
+  justify-content: center;
+  min-height: 44px;
+}
+.accountEntry .noticeBell {
+  height: 44px;
+  flex: none;
+}
+.inbox {
+  max-width: 680px;
+  margin: auto;
+  padding-bottom: 92px;
+}
+.inbox p {
+  margin: 8px 0;
+}
+.inbox h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+.inbox h3 {
+  font-weight: bold;
+}
+.inbox .inboxHead a {
+  height: 44px;
+}
+.inbox .inboxHead p {
+  margin: 4px 0 0;
+}
+.inbox button {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.inbox button:disabled {
+  cursor: default;
+}
+.inbox .noticeOpen {
+  color: #211e1b;
+  align-items: flex-start;
+  justify-content: flex-start;
+  border-radius: 0;
+  padding: 19px 8px 19px 20px;
+}
+.inbox .noticeCopy {
+  min-width: 0;
+}
+.inbox .readDot {
+  color: #817b73;
+}
+.inbox .fresh .readDot,
+.inbox .inboxTabs .markAll,
+.inbox .switchInbox {
+  color: #ac380b;
+}
+.inbox .inboxTabs button {
+  padding: 0 4px;
+  color: #68635e;
+}
+.inbox .inboxTabs [aria-pressed="true"] {
+  color: #181714;
+}
+.inbox .inboxTabs button:disabled {
+  color: #78746f;
+}
+.noticeGroup + .noticeGroup {
+  border-top: 1px solid #eeeae4;
+}
+.inbox .dashButton {
+  padding: 8px 16px;
+  margin: 18px auto;
+}
+.inbox .caughtUp svg {
+  margin: 0 auto 12px;
+}
+.inbox .switchInbox {
+  margin-left: auto;
+  font-size: 14px;
+}
+.alertPrefs {
+  max-width: 530px;
+}
+.alertPrefs .pref {
+  padding: 16px 0;
+  gap: 14px;
+  justify-content: space-between;
+  border-bottom: 1px solid #e4e1db;
+  cursor: pointer;
+}
+.alertPrefs .pref input {
+  margin: 0;
+}
+.alertPrefs .pref input:disabled {
+  opacity: 0.6;
+}
+.alertPrefs .noticeList {
+  padding: 0 18px 18px;
+}
+.alertPrefs .noticeList button {
+  justify-content: space-between;
+  margin: 0;
+  border-radius: 0;
+}
+.alertPrefs p {
+  font-size: 14px;
+  color: #645f57;
+  line-height: 1.5;
+}
+.inbox [role="alert"] {
+  color: #a4360b;
+}
+@media (max-width: 540px) {
+  .inbox .noticeOpen {
+    padding: 16px 0 16px 12px;
+  }
+  .inboxTabs {
+    gap: 10px;
+  }
+  .inbox .inboxTabs button {
+    padding: 0;
+  }
+  .inboxTabs .markAll {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .inbox .noticeOpen {
+    padding-left: 9px;
+  }
+  .inboxTabs {
+    gap: 8px;
+  }
+  .inbox .inboxTabs button {
+    font-size: 13px;
+  }
+  .accountEntry:has(.noticeBell) {
+    column-gap: 0;
+  }
+  .inboxHead {
+    gap: 7px;
+  }
+}
+.inbox .inboxTabs button {
+  border-radius: 0;
+  min-width: 44px;
+  min-height: 48px;
+}
+.inbox .inboxTabs .markAll {
+  min-width: 0;
+}
+.inbox .inboxHead a:hover,
+.inbox .readDot:hover {
+  background: #f0eee9;
+}
+.inbox button:focus-visible,
+.inbox a:focus-visible,
+.inbox input:focus-visible,
+.accountEntry .noticeBell:focus-visible {
+  outline: 3px solid #ad3d12;
+  outline-offset: -3px;
+}
+.inbox .inboxTabs b {
+  white-space: nowrap;
+}
+.inbox .noticeCopy small {
+  font-weight: 400;
+}
+.inbox .inboxTabs {
+  flex-wrap: wrap;
+}
+.inbox .alertPrefs button {
+  cursor: pointer;
+}

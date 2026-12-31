@@ -1,0 +1,61 @@
+name: Backend checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MIGRATION_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix ../../contracts/checks --ignore-scripts --no-audit --no-fund
+      - run: node ../../contracts/checks/check.cjs
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go run ./cmd/migrate
+      # Replaying a deployment must validate history without rerunning DDL.
+      - run: go run ./cmd/migrate
+      - run: go test -race -count=1 -timeout 5m ./...
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/postgres?sslmode=disable
+      # Rehearse the image with a separate, non-owner runtime login. No
+      # migration URL, account key or delivery secret enters the container.
+      - name: Public staging rehearsal
+        working-directory: .
+        run: |
+          set -euo pipefail
+          docker compose -f compose.staging.yaml --profile deployment --profile jobs config --quiet
+          docker build -t campuscharts-web-check -f infrastructure/web.Dockerfile .
+          docker build -t campuscharts-check -f infrastructure/api.Dockerfile apps/api
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE campuscharts_reader LOGIN PASSWORD 'reader-ci-only'"
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/public-reader.sql
+          docker run -d --name cc-rehearsal --network host --read-only --cap-drop ALL --security-opt no-new-privileges \
+            -e CC_LISTEN=127.0.0.1:8080 -e CC_MODULES=badges.catalogue,charts.current,charts.history \
+            -e DATABASE_URL='postgres://campuscharts_reader:reader-ci-only@127.0.0.1:5432/postgres?sslmode=disable' campuscharts-check
+          trap 'docker stop cc-rehearsal' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health/ready
+          node contracts/checks/check.cjs http://127.0.0.1:8080
+          docker run -d --name cc-web --network host --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp --tmpfs /app/.next/cache:uid=1000,gid=1000 \
+            -e CC_API_ORIGIN=http://127.0.0.1:8080 campuscharts-web-check
+          trap 'docker stop cc-web cc-rehearsal' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ -o /dev/null
+          docker exec cc-web node ready.mjs

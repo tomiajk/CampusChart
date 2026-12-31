@@ -1,0 +1,332 @@
+/* Replace the chart navigation with a compact exit while setup is active. */
+.joining header {
+  display: none;
+}
+.joining main {
+  padding: 0 0 32px;
+}
+.joinBar,
+.joinProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+}
+.joinBar button,
+.joinProgress button {
+  font-size: 14px;
+}
+.joinGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 9%;
+  min-height: calc(100svh - 130px);
+}
+/* Use the same portrait crops as the charts, without loading another image. */
+.sleeve {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.sleeve .photo {
+  border-radius: 10%;
+  width: 100%;
+}
+.sleeve b {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(12deg);
+  display: grid;
+  place-items: center;
+  background: #191815;
+  color: #ff591b;
+  border-radius: 50%;
+  width: 21%;
+  aspect-ratio: 1;
+  font-size: clamp(40px, 6vw, 82px);
+}
+#join {
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  margin: auto;
+}
+.joinProgress {
+  justify-content: flex-start;
+  gap: 14px;
+  height: 44px;
+  color: #645e57;
+  font-size: 13px;
+  font-weight: bold;
+}
+.joinProgress button {
+  color: #191815;
+  margin-right: auto;
+}
+.joinProgress progress {
+  width: 90px;
+  height: 5px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e7e4dd;
+  accent-color: #ff5416;
+}
+.joinProgress progress::-webkit-progress-bar {
+  background: #e7e4dd;
+}
+.joinProgress progress::-webkit-progress-value {
+  background: #ff5416;
+}
+#join h1 {
+  font-size: clamp(38px, 4vw, 54px);
+  line-height: 1.02;
+  margin-top: 12px;
+  outline: none;
+}
+#join p {
+  margin: 12px 0 26px;
+  color: #625e57;
+  font-size: 16px;
+}
+#join label {
+  display: block;
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+#join :is(input, select, textarea) {
+  display: block;
+  font: 16px Arial;
+  width: 100%;
+  margin: 7px 0 0;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #d8d6cf;
+  background: white;
+  height: auto;
+}
+#join textarea {
+  resize: vertical;
+}
+#join .identityChoice {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #d8d6cf;
+  border-radius: 20px;
+  background: white;
+  padding: 18px;
+  cursor: pointer;
+}
+#join .identityChoice:has(:checked) {
+  background: #fff0e7;
+  border-color: #eb521a;
+  box-shadow: 0 0 0 1px #eb521a;
+}
+#join .identityChoice span {
+  width: 46px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: #faf7f1;
+}
+#join .identityChoice:has(:checked) span {
+  background-color: #ff591b;
+}
+#join strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+#join small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: #625e57;
+  margin-top: 3px;
+}
+#join .identityChoice input {
+  margin: 0 0 0 auto;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: #ca410c;
+  cursor: pointer;
+}
+#join .dark {
+  width: 100%;
+  margin-top: 26px;
+  min-height: 56px;
+  font-size: 16px;
+}
+#join .dark span {
+  font-size: 22px;
+}
+@media (max-width: 760px) {
+  .joinBar {
+    height: 66px;
+  }
+  .joinGrid {
+    display: block;
+    min-height: 0;
+    max-width: 420px;
+    margin: auto;
+  }
+  .sleeve {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    margin: 12px 0;
+  }
+  .sleeve b {
+    display: none;
+  }
+  .joinGrid:has(.joinProgress button) .sleeve {
+    display: none;
+  }
+  #join .identityChoice {
+    padding: 14px;
+    gap: 10px;
+  }
+  #join h1 {
+    margin-top: 6px;
+  }
+  #join p {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .joinBar .logo {
+    font-size: 17px;
+  }
+  .joinBar button {
+    font-size: 12px;
+  }
+}
+
+#join .signup {
+  width: 100%;
+  min-height: 54px;
+  margin: 12px 0 20px;
+}
+
+/* Access controls share the onboarding layout and chart accent colors. */
+#join .google {
+  width: 100%;
+  min-height: 52px;
+  background: white;
+}
+.google b {
+  font-size: 23px;
+  font-weight: 900;
+  background: conic-gradient(
+    from 40deg,
+    #4285f4 0 25%,
+    #34a853 25% 50%,
+    #fbbc05 50% 65%,
+    #ea4335 65%
+  );
+  background-clip: text;
+  color: transparent;
+}
+#join .swap {
+  margin: 10px auto;
+  color: #a33300;
+  font-size: 14px;
+}
+#join p {
+  overflow-wrap: anywhere;
+}
+.divider,
+.demoCode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.divider {
+  margin: 14px 0;
+  color: #726e66;
+}
+.divider:before,
+.divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #ddd9d1;
+}
+.demoCode {
+  background: #ffeadf;
+  padding: 16px;
+  border-radius: 14px;
+  justify-content: space-between;
+}
+.demoCode b {
+  letter-spacing: 3px;
+  font-size: 19px;
+}
+#accessError:not(:empty) {
+  color: #a33300;
+  margin: 12px 0;
+}
+.campusField {
+  margin-top: 16px;
+  font-weight: bold;
+  font-size: 14px;
+}
+#join .campusField input[type="hidden"],
+#edituser .campusField input[type="hidden"] {
+  display: none;
+}
+#campusTrigger,
+#campusMenu {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #d8d6cf;
+  margin-top: 7px;
+  width: 100%;
+  padding: 14px;
+}
+#campusTrigger {
+  font-weight: 400;
+  font-size: 16px;
+  justify-content: space-between;
+}
+#campusTrigger[aria-expanded="true"] {
+  border-color: #ed5014;
+}
+#campusMenu {
+  padding: 8px;
+  box-shadow: 0 8px 24px #1918150d;
+}
+#join #campusMenu input,
+#edituser #campusMenu input {
+  margin: 0 0 6px;
+  background: #f5f3ee;
+  border: 0;
+  font-size: 16px;
+}
+#campusResults {
+  max-height: 195px;
+  overflow: auto;
+}
+#campusResults button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border-radius: 10px;
+  padding: 10px;
+}
+#campusResults small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+}
+#campusResults button:hover,
+#campusResults button[aria-pressed="true"] {
+  background: #ffeadf;
+  color: #a33300;
+  opacity: 1;
+}

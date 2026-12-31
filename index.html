@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CampusCharts • Weekly rankings</title>
+    <link rel="stylesheet" href="charts.css" />
+    <link rel="stylesheet" href="profiles.css" />
+    <link rel="stylesheet" href="onboarding.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="history.css" />
+    <link rel="stylesheet" href="notifications.css" />
+    <link rel="stylesheet" href="campuses.css" />
+    <link rel="stylesheet" href="explore.css" />
+    <link rel="stylesheet" href="fans.css" />
+    <link rel="stylesheet" href="analytics.css" />
+    <link rel="stylesheet" href="manage.css" />
+  </head>
+  <body>
+    <header>
+      <button class="logo" onclick="go(0)"><i></i>CampusCharts</button>
+      <nav></nav>
+      <div class="flex headerActions">
+        <button
+          id="bell"
+          aria-label="Notifications"
+          onclick="navigate('#me/notifications')"
+        ></button>
+        <button
+          class="avatar"
+          aria-label="My profile"
+          onclick="profile()"
+        ></button>
+      </div>
+    </header>
+    <!-- The router replaces main and reuses the same dialog across screens. -->
+    <main></main>
+    <dialog></dialog>
+    <!-- Classic scripts share bindings with inline controls. Start the router last. -->
+    <script src="js/charts.js"></script>
+    <script src="js/profiles.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/sharing.js"></script>
+    <script src="js/onboarding.js"></script>
+    <script src="js/access.js"></script>
+    <script src="js/studio.js"></script>
+    <script src="js/releases.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/campuses.js"></script>
+    <script src="js/explore.js"></script>
+    <script src="js/fans.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/manage.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

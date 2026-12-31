@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c6fa51" />
+    <meta name="robots" content="noindex" />
+    <title>Offline charts · CampusCharts</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 680px;
+        margin: auto;
+        padding: 24px 4%;
+        font:
+          16px/1.45 Arial,
+          sans-serif;
+        background: #faf9f6;
+        color: #191815;
+        overflow-wrap: anywhere;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      strong {
+        font-size: 22px;
+        letter-spacing: -1px;
+      }
+      header span {
+        padding: 5px 12px;
+        background: #c6fa51;
+        border-radius: 24px;
+        font-weight: bold;
+      }
+      h1 {
+        font-size: clamp(32px, 7vw, 50px);
+        letter-spacing: -0.05em;
+        margin: 24px 0 0;
+      }
+      p,
+      small {
+        color: #514f47;
+      }
+      label,
+      select {
+        display: block;
+        width: 100%;
+        font-weight: bold;
+      }
+      select,
+      button,
+      a {
+        min-height: 44px;
+        border-radius: 18px;
+        font: inherit;
+        padding: 10px 12px;
+        border: 1px solid #706f68;
+        background: white;
+        color: inherit;
+      }
+      select {
+        margin: 6px 0 12px;
+      }
+      a {
+        display: inline-block;
+        background: #191815;
+        color: white;
+        text-decoration: none;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #174da3;
+        outline-offset: 3px;
+      }
+      table {
+        width: 100%;
+        table-layout: fixed;
+        border-spacing: 0;
+        background: white;
+        border-radius: 18px;
+        margin: 18px 0;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 12px 5px;
+        border-bottom: 1px solid #eae7df;
+      }
+      th {
+        font-size: 13px;
+        color: #514f47;
+      }
+      td:first-child,
+      th:first-child {
+        width: 15%;
+        padding-left: 10px;
+        font-weight: bold;
+      }
+      td:nth-child(2),
+      th:nth-child(2) {
+        width: 17%;
+      }
+      td:last-child,
+      th:last-child {
+        width: 23%;
+        text-align: right;
+        padding-right: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header><strong>CampusCharts</strong><span>Saved copies</span></header>
+    <main>
+      <h1>Offline charts</h1>
+      <p id="notice">
+        These read-only charts may have changed since you last opened them.
+      </p>
+      <div id="collection" hidden>
+        <label>Choose a chart<select id="charts"></select></label>
+        <div aria-live="polite">
+          <b id="title"></b><br /><small id="stamp"></small>
+        </div>
+        <table aria-labelledby="title">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Move</th>
+              <th>Name</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="message" role="status"></p>
+      <footer>
+        <a href="/">Try live charts</a
+        ><button hidden>Clear offline charts</button>
+      </footer>
+    </main>
+    <script>
+      const key = "cc.offline.charts.v1";
+      const select = document.querySelector("select");
+      const clear = document.querySelector("button");
+      const message = document.querySelector("#message");
+      const collection = document.querySelector("#collection");
+      let charts = [];
+      function render() {
+        const chart = charts[select.selectedIndex];
+        document.querySelector("#title").textContent = chart.title;
+        document.querySelector("#stamp").textContent =
+          "Saved " + new Date(chart.saved).toLocaleString();
+        const body = document.querySelector("tbody");
+        body.replaceChildren();
+        for (const values of chart.rows) {
+          const row = body.insertRow();
+          for (const value of values) row.insertCell().textContent = value;
+        }
+      }
+      function load() {
+        const now = Date.now();
+        try {
+          const raw = localStorage.getItem(key);
+          clear.hidden = !raw;
+          if (raw)
+            charts = JSON.parse(raw)
+              .filter(
+                (chart) =>
+                  chart &&
+                  typeof chart.title === "string" &&
+                  Number.isFinite(chart.saved) &&
+                  chart.saved > now - 7 * 86400000 &&
+                  chart.saved <= now &&
+                  Array.isArray(chart.rows) &&
+                  chart.rows.length &&
+                  chart.rows.length <= 100 &&
+                  chart.rows.every(
+                    (row) =>
+                      Array.isArray(row) &&
+                      row.length === 4 &&
+                      row.every((value) => typeof value === "string"),
+                  ),
+              )
+              .slice(0, 5);
+          if (raw) localStorage.setItem(key, JSON.stringify(charts));
+        } catch {
+          message.textContent =
+            "Could not read saved charts. Open a chart online to save a fresh copy.";
+          return;
+        }
+        if (!charts.length) {
+          message.textContent =
+            "No recent charts saved. Open a chart online first.";
+          return;
+        }
+        const path = location.pathname.startsWith("/editions/")
+          ? location.pathname.replace(/\/$/, "")
+          : location.pathname + location.search;
+        const index = charts.findIndex((chart) => chart.path === path);
+        if (index < 0 && path !== "/" && path !== "/offline.html")
+          message.textContent =
+            "That edition is not saved. Showing the most recent saved chart.";
+        for (const chart of charts) select.add(new Option(chart.title));
+        select.selectedIndex = Math.max(0, index);
+        collection.hidden = false;
+        render();
+      }
+      if (location.pathname !== "/offline.html")
+        document
+          .querySelector("#notice")
+          .prepend("Could not reach live charts. ");
+      select.onchange = render;
+      clear.onclick = () => {
+        try {
+          localStorage.removeItem(key);
+          charts = [];
+          select.replaceChildren();
+          document.querySelector("tbody").replaceChildren();
+          collection.hidden = clear.hidden = true;
+          message.textContent = "Offline charts cleared.";
+          document.querySelector("a").focus();
+        } catch {
+          message.textContent =
+            "Storage unavailable. Could not clear saved charts.";
+        }
+      };
+      load();
+    </script>
+  </body>
+</html>

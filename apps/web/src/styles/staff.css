@@ -1,0 +1,169 @@
+.staffCC > small {
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #655f55;
+}
+.staffCC h1 {
+  margin: 10px 0 20px;
+}
+.staffCC nav,
+.staffTools,
+.staffFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.staffCC nav a,
+.staffCC button.dashButton {
+  background: transparent;
+  color: #191815;
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  min-height: 44px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.staffCC nav a[aria-current] {
+  background: #191815;
+  color: white;
+}
+.staffTools {
+  justify-content: flex-end;
+  margin: 12px 0 16px;
+}
+.staffStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.staffStats > div,
+.staffPanel {
+  background: white;
+  border: 1px solid #e7e3da;
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+.staffStats > div:first-child {
+  background: #c6fa51;
+}
+.staffStats strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -1.5px;
+  margin-top: 10px;
+}
+.staffPanel {
+  margin-bottom: 16px;
+}
+.staffPanel h2 {
+  margin: 0 0 12px;
+}
+.staffPanel small + h2 {
+  margin-top: 12px;
+}
+.staffPanel p,
+.staffPanel small {
+  color: #645f57;
+  line-height: 1.45;
+  font-size: 14px;
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.staffRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 14px;
+  border-top: 1px solid #e7e3da;
+  padding: 14px 0;
+}
+.staffRow strong,
+.staffNote strong {
+  text-transform: capitalize;
+}
+.staffRow .late {
+  color: #a1360b;
+  font-weight: 700;
+}
+.priority {
+  padding: 8px;
+  border-radius: 11px;
+  font-size: 13px;
+  background: #efede8;
+}
+.priority.p1 {
+  background: #ffded1;
+  color: #992700;
+}
+.priority.p2 {
+  background: #fff0c6;
+  color: #704f00;
+}
+.staffFilters {
+  margin: 16px 0;
+  gap: 15px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.staffFilters select {
+  display: block;
+  border: 1px solid #d3d1cb;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 5px;
+  background: white;
+  font-size: 16px;
+}
+.staffColumns {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+}
+.staffColumns > div {
+  min-width: 0;
+}
+.staffNote {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #e7e3da;
+}
+.staffNote h3 {
+  font-size: 17px;
+  font-weight: bold;
+}
+@media (max-width: 700px) {
+  .staffStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .staffCC nav a,
+  .staffCC button.dashButton {
+    padding: 8px 10px;
+  }
+  .staffColumns {
+    display: block;
+  }
+  .staffPanel,
+  .staffStats > div {
+    padding: 15px;
+  }
+  .staffRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 10px;
+  }
+  .staffRow > small {
+    grid-row: 2;
+    grid-column: 2/4;
+  }
+  .staffCC .staffFilters select {
+    max-width: 100%;
+  }
+  .staffFilters label {
+    width: 100%;
+  }
+}

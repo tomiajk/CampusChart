@@ -1,0 +1,157 @@
+/* Collection actions never replace rating or following controls. */
+.collect {
+  width: 100%;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.collect[aria-pressed="true"] {
+  background: #ffe9dd;
+  color: #953411;
+  border-color: #ffcab0;
+}
+.collect[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.fanBanner {
+  width: 100%;
+  margin-bottom: 18px;
+  min-height: 142px;
+  border-radius: 21px;
+  color: white;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 22px 6%;
+  background:
+    repeating-radial-gradient(
+        circle at 88% 55%,
+        transparent 0 7px,
+        #ff732f 8px 10px,
+        transparent 11px 14px
+      )
+      right center / 43% 100% no-repeat,
+    #191815;
+}
+.fanBanner span {
+  font-size: 14px;
+  line-height: 1.4;
+  background: #191815;
+  box-shadow: 0 0 22px 12px #191815;
+}
+.fanBanner small {
+  font-size: 11px;
+  color: #ff986c;
+  letter-spacing: 1.4px;
+}
+.fanBanner strong {
+  font-size: clamp(26px, 3vw, 36px);
+  display: block;
+  letter-spacing: -1.5px;
+  margin: 1px 0 7px;
+}
+.collectionGrid,
+.activityTotals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 10px 0 20px;
+}
+.collectionGrid button,
+.activityTotals > div {
+  background: white;
+  border: 1px solid #eae7df;
+  border-radius: 15px;
+  justify-content: flex-start;
+  padding: 13px;
+  text-align: left;
+}
+.collectionGrid small,
+.activityTotals small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.activityTotals strong {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+.fanTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.fanTabs button {
+  background: #eeede8;
+  border-radius: 22px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.fanTabs [aria-pressed="true"] {
+  background: #191815;
+  color: white;
+}
+.fanItem {
+  border-bottom: 1px solid #e3e1dc;
+}
+.account .fanItem .row {
+  border: 0;
+  min-width: 0;
+  flex: 1;
+}
+.account .fanItem .name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.removeFan {
+  width: 44px;
+  border-radius: 50%;
+  background: #eeede8;
+  color: #68655e;
+}
+.removeFan svg {
+  width: 16px;
+}
+.fanGoals > div {
+  padding: 16px 0;
+  border-bottom: 1px solid #e3e1dc;
+}
+.fanGoals p {
+  font-size: 14px;
+}
+.fanGoals progress,
+.genreBar progress {
+  accent-color: #d9480f;
+  height: 9px;
+  width: 100%;
+}
+.genreBar {
+  display: grid;
+  grid-template-columns: 35% 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .collectionGrid button {
+    align-items: flex-start;
+    flex-direction: column;
+    font-size: 14px;
+  }
+  .fanTabs button {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .fanGoals small {
+    font-size: 12px;
+  }
+}
+.noticeIcon[data-topic="heart"] {
+  background: #ffe4ed;
+  color: #ac2049;
+}
+.noticeIcon[data-topic="person"] {
+  background: #dcf4ee;
+  color: #146451;
+}

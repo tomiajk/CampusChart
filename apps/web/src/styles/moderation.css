@@ -1,0 +1,119 @@
+.reportLinks {
+  margin: 18px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.reportLinks > button:not([role]),
+.caseBox button:not([role]) {
+  background: transparent;
+  color: #191815;
+  border: 0;
+  font-size: 14px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}
+.reportLinks > button:hover,
+.caseBox a:hover {
+  text-decoration: underline;
+}
+dialog.caseBox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 1px solid #e7e3da;
+  border-radius: 24px;
+  max-height: 88dvh;
+  width: min(480px, 94vw);
+  padding: 22px;
+  color: #191815;
+  background: #fff;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.caseBox::backdrop {
+  background: #17161291;
+}
+.caseBox {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.caseBox section {
+  background: white;
+  padding: 18px;
+  margin: 16px 0;
+  border-radius: 18px;
+  border: 1px solid #e7e3da;
+}
+.caseBox section h2,
+.reportLinks dialog h2 {
+  font-size: 23px;
+  margin: 0 0 12px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+.caseBox p,
+.caseBox small {
+  display: block;
+  font-size: 14px;
+  color: #645f57;
+  line-height: 1.45;
+  margin: 10px 0;
+}
+.caseBox label {
+  display: block;
+  margin: 15px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.caseBox label.caseCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.caseBox :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  background: #faf9f6;
+  color: #191815;
+  font-weight: 400;
+  font-size: 16px;
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d3d1cb;
+  border-radius: 10px;
+  resize: vertical;
+}
+.caseBox input[type="checkbox"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: #191815;
+}
+.caseBox button:not([role]) {
+  width: 100%;
+}
+.caseBox button.caseSubmit:not([role]) {
+  border-radius: 30px;
+  color: white;
+  background: #191815;
+  margin-top: 10px;
+}
+.caseBox button:disabled {
+  opacity: 0.55;
+}
+.caseBox [role="alert"] {
+  color: #982b05;
+}
+.caseBox > a {
+  display: block;
+  font-weight: 700;
+  padding: 14px 0;
+}
+.caseBox .profileBar {
+  font-size: 17px;
+  text-align: center;
+}

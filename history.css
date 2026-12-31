@@ -1,0 +1,193 @@
+/* Edition controls stay separate from the campus and period filters. */
+.editions,
+.scopeTabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.editions {
+  margin-top: 12px;
+}
+.editions svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.editions button:first-child svg {
+  transform: rotate(180deg);
+}
+.editions .editionDate svg:first-child {
+  width: 18px;
+  height: 18px;
+}
+.editions .editionDate svg:last-child {
+  width: 16px;
+  height: 16px;
+  transform: rotate(90deg);
+  color: #625e58;
+}
+.editions .editionDate span {
+  line-height: 20px;
+  white-space: nowrap;
+}
+.editions button {
+  border: 1px solid #dedcd6;
+  border-radius: 24px;
+  min-width: 44px;
+  height: 44px;
+  background: white;
+}
+.editions .editionDate,
+.editions .reset {
+  font-size: 14px;
+  padding: 0 14px;
+}
+.editions .reset {
+  background: none;
+  border: none;
+}
+.editions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.move.entry {
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: bold;
+  color: #a5390e;
+  white-space: normal;
+}
+.tag .move {
+  margin-left: 6px;
+}
+#rankPanel {
+  padding: 20px;
+  border: 1px solid #e7e3dc;
+  border-radius: 22px;
+  background: #fff;
+  scroll-margin: 12px;
+}
+#rankPanel .periods {
+  margin: 16px 0 12px;
+}
+.scopeTabs button {
+  flex: 1;
+  color: #625e58;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.scopeTabs button:before {
+  content: "";
+  width: 14px;
+  border-top: 3px solid #d44210;
+}
+.scopeTabs button + button:before {
+  border-top: 3px dashed #11746a;
+}
+.scopeTabs [aria-pressed="true"] {
+  border-color: #d8d5ce;
+  background: #faf9f6;
+  color: #191815;
+}
+#rankPanel svg {
+  width: 100%;
+  height: auto;
+  margin: 12px 0 18px;
+}
+#rankPanel text {
+  font: 11px Arial;
+  fill: #68645c;
+}
+.rankFacts {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.rankFacts span {
+  grid-column: span 2;
+  padding: 12px;
+  background: #f6f5f1;
+  border-radius: 12px;
+}
+.rankFacts span:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.rankFacts strong {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+#rankPanel small {
+  color: #655f58;
+}
+#rankPanel details {
+  margin: 10px 0;
+}
+#rankPanel summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+}
+.rankRow {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 72px 62px;
+  text-align: right;
+  gap: 0;
+  font-size: 13px;
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+.rankRow span,
+.rankRow small:not(:first-child) {
+  text-align: center;
+}
+.rankRow[aria-pressed="true"] {
+  background: #ffeadf;
+  color: #98350e;
+  border-radius: 8px;
+}
+#rankPanel .outline {
+  width: 100%;
+}
+@media (max-width: 520px) {
+  #rankPanel {
+    padding: 13px;
+  }
+  .rankFacts span {
+    padding: 9px;
+  }
+  .rankFacts small {
+    font-size: 12px;
+  }
+  .scopeTabs button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .scopeTabs button:before {
+    width: 9px;
+  }
+  .rankRow {
+    grid-template-columns: 1fr 58px 50px;
+    padding: 7px 2px;
+    font-size: 12px;
+  }
+  .editions .editionDate {
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 360px) {
+  .editions .editionDate {
+    font-size: 12px;
+  }
+  .editions .editionDate svg:first-child {
+    display: none;
+  }
+}

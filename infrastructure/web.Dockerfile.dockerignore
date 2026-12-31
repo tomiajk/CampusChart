@@ -1,0 +1,9 @@
+**
+!artists.png
+!apps/web/package.json
+!apps/web/package-lock.json
+!apps/web/postcss.config.mjs
+!apps/web/tsconfig.json
+!apps/web/public/**
+!apps/web/src/**
+!infrastructure/ready.mjs

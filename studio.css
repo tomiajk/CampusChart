@@ -1,0 +1,212 @@
+/* Artist workspace uses the account shell and preserves 44px touch targets. */
+.studio {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio h2 {
+  font-size: 25px;
+  letter-spacing: -1px;
+}
+.studio h3 {
+  margin: 24px 0 6px;
+}
+.studio .sample,
+.studio .status {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffeadc;
+  color: #95360d;
+  margin: 10px 0 14px;
+}
+.studio .status {
+  margin: 12px 0 0;
+  background: #eeece6;
+  color: #514e46;
+}
+.studio .ok {
+  background: #e0f3e7;
+  color: #156338;
+}
+.studio .platformCard,
+.studio form {
+  background: white;
+  border: 1px solid #e7e3da;
+  padding: 17px;
+  border-radius: 20px;
+  margin: 14px 0;
+}
+.studio .platformCard strong {
+  letter-spacing: -0.4px;
+  font-size: 17px;
+}
+.studio .service {
+  flex: none;
+}
+.studio p,
+.studio small {
+  font-size: 14px;
+  color: #645f57;
+}
+.studio .platformCard small {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.studio .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 12px 0 0;
+  align-items: center;
+}
+.studio .dark,
+.studio .outline {
+  font-size: 14px;
+  padding: 0 15px;
+}
+.studio a.outline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: bold;
+}
+.studio .wide {
+  width: 100%;
+  margin-top: 14px;
+}
+.studio label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.studio input,
+.studio select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  height: 50px;
+  background: #f6f5f1;
+  margin: 8px 0 10px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid #dedbd4;
+}
+.studio .releaseCover {
+  width: 100%;
+  aspect-ratio: 1.9;
+  background-size: 304% auto;
+  background-position: var(--x) 6%;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.releaseCover > div {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: end;
+  background: linear-gradient(transparent, #000b);
+  color: white;
+  padding: 22px;
+}
+.releaseCover h2 {
+  font-size: clamp(28px, 7vw, 42px);
+  letter-spacing: -1.6px;
+}
+.studio dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 18px 0;
+}
+.studio dl div {
+  flex: 1;
+}
+.studio dt {
+  font-size: 13px;
+  color: #625e57;
+}
+.studio dd {
+  font-size: 17px;
+  letter-spacing: -0.6px;
+  font-weight: bold;
+  margin: 5px 0;
+}
+.studio .row .name {
+  white-space: normal;
+}
+.accountbody details {
+  margin-top: 22px;
+}
+.accountbody summary {
+  cursor: pointer;
+  font-weight: bold;
+  line-height: 44px;
+}
+dialog .studio form {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+@media (max-width: 380px) {
+  .studio .platformCard {
+    padding: 13px;
+  }
+  .studio dl {
+    gap: 10px;
+  }
+  .studio dd {
+    font-size: 15px;
+  }
+}
+
+/* Submission fields share the studio cards but keep long titles and dates in bounds. */
+.studio .credits {
+  margin: 14px 0;
+  padding-left: 12px;
+  border-left: 3px solid #ff5416;
+}
+.studio .credits strong {
+  font-size: 19px;
+}
+.studio .credits small {
+  display: block;
+  margin-top: 5px;
+}
+.studio .releaseForm label {
+  display: block;
+  margin-bottom: 16px;
+}
+.studio .releaseForm input[readonly] {
+  color: #655e56;
+  cursor: default;
+}
+.studio .releaseForm input[type="date"] {
+  min-width: 0;
+  appearance: none;
+}
+.studio .platformCard .status {
+  flex-shrink: 0;
+  margin: 0;
+}
+.studio .platformCard > .flex {
+  flex-wrap: wrap;
+}
+.studio .platformCard > .flex strong {
+  flex: 1;
+}
+.studio .platformCard > .status {
+  margin-top: 12px;
+}
+.studio .releaseCover {
+  height: auto;
+  aspect-ratio: auto;
+}
+.studio .releaseCover > div {
+  min-height: 185px;
+  padding-top: 50px;
+}

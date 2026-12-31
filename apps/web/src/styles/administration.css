@@ -1,0 +1,86 @@
+.operationsCC .staffPanel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.operationsCC .staffPanel summary::after {
+  content: "+";
+}
+.operationsCC .staffPanel details[open] > summary::after {
+  content: "−";
+}
+.adminCC fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 14px 0;
+}
+.adminCC .staffPanel h3 {
+  font-size: 20px;
+  font-weight: bold;
+  text-transform: capitalize;
+  margin: 8px 0;
+}
+.adminCC .staffPanel p {
+  overflow-wrap: anywhere;
+}
+.adminCC .staffPanel summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.adminCC .staffPanel .caseBox {
+  max-width: 580px;
+}
+.adminCC .staffStats {
+  margin-top: 14px;
+}
+.adminCC .staffStats small {
+  text-transform: capitalize;
+}
+.accessTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adminCC .accessTabs button[aria-pressed="true"] {
+  background: #c6fa51;
+  color: #191815;
+  border-color: #c6fa51;
+}
+.adminCC .staffNote {
+  padding-bottom: 6px;
+}
+.adminCC .staffNote strong {
+  font-size: 17px;
+}
+.adminCC .staffPanel code {
+  font-size: 14px;
+  user-select: all;
+}
+.adminCC [role="status"] {
+  font-weight: bold;
+}
+.staffCC nav {
+  border-bottom: 1px solid #e4e1db;
+  padding-bottom: 12px;
+}
+@media (max-width: 480px) {
+  .staffCC nav {
+    gap: 4px;
+  }
+  .adminCC .accessTabs button.dashButton {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+.adminCC details.staffPanel > summary {
+  display: list-item;
+  padding: 10px 0;
+}
+.adminCC details.staffPanel > summary .grantCC {
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.adminCC details.staffPanel > summary small {
+  display: block;
+}

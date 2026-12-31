@@ -1,0 +1,41 @@
+name: Web checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node tests/browser.mjs
+      - run: node tests/offline.mjs
+      - run: node tests/onboarding.mjs
+      - run: node tests/studio.mjs
+      - run: node tests/analytics.mjs
+      - run: node tests/notifications.mjs
+      - run: node tests/verification.mjs
+      - run: node tests/platforms.mjs
+      - run: node tests/song-links.mjs
+      - run: node tests/moderation.mjs
+      - run: node tests/staff.mjs
+      - run: node tests/administration.mjs
+      - run: node tests/operations.mjs
+      - run: node tests/publication.mjs
+      - run: node tests/ranking.mjs
+      - run: node tests/awards.mjs
+      - run: node tests/submissions.mjs
+      - run: node tests/claim-review.mjs
+      - run: node tests/editorial.mjs
+      - run: node tests/support.mjs
+      - run: node tests/completeness.mjs

@@ -1,0 +1,13 @@
+{
+  "name": "campuscharts-local-integration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node stack.mjs",
+    "test": "node stack.mjs --test"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "pg": "8.23.1"
+  }
+}

@@ -1,0 +1,164 @@
+/* Shared settings, verification dialogs and local image editor */
+.manage section,
+.manageForm {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manage section {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e8e5df;
+  border-radius: 20px;
+}
+.account .manage section + section {
+  margin-top: 14px;
+}
+.manage section h2 {
+  font-size: 20px;
+}
+.manage .row:last-child,
+.manage .pref:last-child {
+  border-bottom: 0;
+}
+.manage .row .name {
+  white-space: normal;
+}
+.manage .outline,
+.manageForm .dark {
+  margin-top: 14px;
+}
+.manage .flex {
+  flex-wrap: wrap;
+}
+.manage .flex button {
+  margin-top: 12px;
+}
+.manage .demoNote {
+  font-size: 14px;
+  padding: 14px 16px;
+  background: #ffeddf;
+  color: #843510;
+  border-radius: 14px;
+  margin: 0 0 16px;
+}
+.danger,
+.manageForm [role="alert"] {
+  color: #b2281d;
+}
+.manageForm .destroy {
+  background: #ae271b;
+}
+.manageForm label {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.manageForm input {
+  display: block;
+  margin: 8px 0;
+  border: 1px solid #ddd9d1;
+  font-size: 16px;
+  font-weight: 400;
+}
+.manageForm .dark {
+  width: 100%;
+  min-height: 48px;
+}
+.manageForm .reset {
+  margin: auto;
+}
+.manageForm .demoCode {
+  margin-top: 14px;
+}
+.manageForm .campusField input[type="hidden"] {
+  display: none;
+}
+.manageForm .campusField input[type="search"] {
+  margin: 0;
+}
+.manageForm input[type="range"] {
+  margin: 0;
+  padding: 0;
+  min-height: 32px;
+  cursor: pointer;
+  accent-color: #d84811;
+}
+.crop canvas {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  margin: 12px auto;
+}
+.crop .circleCrop {
+  max-width: min(240px, 35vh);
+  border-radius: 50%;
+}
+.crop label {
+  margin-top: 4px;
+}
+.photoEditor {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0;
+}
+.photoEditor > div:last-child {
+  min-width: 0;
+}
+.photoPreview {
+  width: 78px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #eeebe4;
+  border-radius: 50%;
+}
+.photoPreview.cover {
+  aspect-ratio: 1.8;
+  border-radius: 10px;
+}
+#edituser .photoEditor input[type="file"] {
+  margin: 6px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: transparent;
+  font-size: 0;
+  min-height: 0;
+  height: auto;
+}
+.photoEditor input::file-selector-button {
+  font: 600 14px Arial;
+  padding: 12px 16px;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid #ddd8cf;
+  border-radius: 24px;
+  color: #191815;
+  cursor: pointer;
+}
+.userPhoto {
+  display: block;
+}
+.userCover {
+  aspect-ratio: 8/3;
+  border-radius: 19px;
+  margin-bottom: 15px;
+}
+.manageForm p,
+.manage p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  .manage section {
+    padding: 14px;
+  }
+  .manage .row small {
+    font-size: 12px;
+  }
+  .manage .outline {
+    font-size: 14px;
+  }
+}

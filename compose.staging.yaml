@@ -1,0 +1,60 @@
+# Run independently of compose.yaml. Supply a separate URL to each process.
+# This rehearsal serves published data only. Use an external TLS terminator.
+name: campuscharts-rehearsal
+x-runtime: &runtime
+  image: campuscharts-api:${CC_IMAGE_TAG:-rehearsal}
+  build:
+    context: ./apps/api
+    dockerfile: ../../infrastructure/api.Dockerfile
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: "no"
+services:
+  web:
+    <<: *runtime
+    image: campuscharts-web:${CC_IMAGE_TAG:-rehearsal}
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    environment:
+      CC_API_ORIGIN: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:3000:3000"]
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "node", "ready.mjs"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 15s
+  api:
+    <<: *runtime
+    environment:
+      CC_LISTEN: "0.0.0.0:8080"
+      CC_MODULES: badges.catalogue,charts.current,charts.history
+      DATABASE_URL: ${CC_PUBLIC_DATABASE_URL:-}
+    ports: ["127.0.0.1:8080:8080"]
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  migrate:
+    <<: *runtime
+    profiles: [deployment]
+    command: ["/app/migrate"]
+    environment:
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-}
+  worker:
+    <<: *runtime
+    profiles: [jobs]
+    command: ["/app/worker"]
+    environment:
+      CC_MODULES: staff.operations
+      CC_STAFF_ENVIRONMENT: staging
+      DATABASE_URL: ${CC_WORKER_DATABASE_URL:-}

@@ -1,0 +1,46 @@
+.songLinksCC .studioTop {
+  flex-wrap: wrap;
+}
+.songLinksCC .lineCC,
+.songLinksCC button.dashButton:not(.blackCC) {
+  background: transparent;
+  color: #191815;
+  text-align: left;
+}
+.songLinksCC .lineCC {
+  border-radius: 0;
+}
+.songLinksCC .releaseBox {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.songLinksCC select {
+  width: 100%;
+  min-width: 0;
+}
+.versionCC h3 {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.versionCC dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+}
+.versionCC dt {
+  color: #645f57;
+  font-size: 12px;
+}
+.versionCC dd {
+  font-weight: 800;
+  margin: 3px 0;
+}
+.versionCC .joinForm {
+  padding: 10px 0;
+}
+.personal .versionCC .providerCC h2 {
+  font-size: 17px;
+  margin-bottom: 12px;
+  letter-spacing: -0.4px;
+}
