@@ -1270,3 +1270,14 @@ fixtures. Do not import demo history into live rankings.
 Verify signup isolation, profile writes, fan follows, media, refresh, logout,
 worker progress and repeatable seeding on a disposable cluster. See the
 [interactive runbook](guides/staging.md) and [acceptance record](testing/phase-20-2.md).
+
+### 31 December 2026 - Phase 20.3 verified registration
+
+Separate verified users from synthetic accounts to avoid carrying demo identities,
+sessions, releases or rankings into a real registration trial. Store them in
+separate logical databases with independent roles and session seeds. Keep the
+existing five-minute OTP flow. Accept Google identity only through the configured
+web origin and preserve its state cookie through the proxy. Keep external
+registration off until sender and OAuth credentials are available. The
+[acceptance record](testing/phase-20-3.md) distinguishes rehearsed flows from
+live provider checks.

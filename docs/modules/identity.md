@@ -144,3 +144,11 @@ revocation, recovery, Google binding, OTP throttling, protected mutations,
 factor enforcement, alerts and a local gateway retry. Live provider sign-off,
 support review criteria, key rotation, retention and proxy IP policy are
 separate rollout tasks. Staff authorization belongs to M15.
+
+## Render registration profile
+
+Follow the [activation guide](../guides/registration.md). The delivery worker
+can use Resend for email-only deployments or the existing authenticated
+gateway. Never set both. With Resend, delivery IDs become idempotency keys,
+the subject excludes codes, and the sender is configured by the operator.
+Delivery remains transactional and retryable through identity.delivery.

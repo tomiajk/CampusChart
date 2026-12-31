@@ -84,3 +84,36 @@ flowchart TD
     O[Remote logout] --> P[Revoke only an owned session]
     P --> Q[Reject next access and refresh]
 ```
+
+## Phase 20.3 Render profile (activation pending credentials)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as Next.js proxy
+    participant A as Go API
+    participant D as Account database
+    participant J as Delivery worker
+    participant P as Provider
+    alt Email
+        B->>W: Request challenge
+        W->>A: Checked origin and mutation header
+        A->>D: Save digest and sealed message atomically
+        J->>D: Lease pending delivery
+        J->>P: Send through Resend or HTTPS gateway
+        B->>W: Submit received code
+        W->>A: Verify single-use proof
+    else Google
+        B->>W: Begin sign-in
+        W->>A: Create state, nonce and PKCE
+        A-->>B: Authorization URL and host-only state via web
+        B->>P: Authorize identity scopes
+        P-->>B: Redirect to web callback
+        B->>W: Code, state and state cookie
+        W->>A: Forward to fixed API origin
+        A->>P: Exchange code and verify ID token
+    end
+    A->>D: Apply identity and device checks
+    A-->>W: Session cookies on successful admission
+    W-->>B: Preserve individual Set-Cookie headers
+```

@@ -148,3 +148,13 @@ database access and backups. Set review, audit, failed delivery and revoked
 session retention before accepting real users. The 90-day activity view
 limits visibility only. [Phase 5 erasure](profiles-membership.md) handles these foreign keys
 and personal fields explicitly.
+
+## Verified staging boundary
+
+The migration service creates campuschart_accounts on the same Render cluster
+as campuschart. It applies the existing ledger independently and provisions
+cc_account_api and cc_account_worker. PUBLIC has no CONNECT privilege on the
+new database. No rows are copied from the demo. The only directory entry
+initialized on an empty installation is Staging Review University (SRU).
+The schema diagram above remains unchanged. Both databases share compute,
+storage limits and expiry. This is unsuitable for durable production accounts.
