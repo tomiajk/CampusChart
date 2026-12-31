@@ -10,6 +10,9 @@ RUN CGO_ENABLED=0 go build -mod=readonly -tags timetzdata -trimpath -o /out/ ./c
 FROM alpine:3.22
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /out/ /app/
+RUN printf '%s\n' '#!/bin/sh' 'set -eu' \
+    'export DATABASE_URL="postgres://campuscharts_reader:${READER_PASSWORD:?}@${DB_HOST:?}:5432/campuschart"' \
+    'unset READER_PASSWORD' 'exec /app/server' > /app/reader && chmod 755 /app/reader
 USER 65532:65532
 EXPOSE 8080
 CMD ["/app/server"]

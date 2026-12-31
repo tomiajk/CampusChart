@@ -16,4 +16,4 @@ SQL
 unset MIGRATION_DATABASE_URL READER_PASSWORD
 echo "Reader grants committed"
 # Free web instances require a listener. Suspend after verifying the ledger.
-exec busybox httpd -f -p "${PORT:-10000}" -h /empty
+exec busybox-extras httpd -f -p "${PORT:-10000}" -h /empty

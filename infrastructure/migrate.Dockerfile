@@ -6,7 +6,7 @@ COPY apps/api/ ./
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /migrate ./cmd/migrate
 
 FROM alpine:3.22
-RUN apk add --no-cache postgresql17-client && mkdir /empty
+RUN apk add --no-cache postgresql17-client busybox-extras && mkdir /empty
 COPY --from=build /migrate /app/migrate
 COPY infrastructure/public-reader.sql infrastructure/bootstrap.sh /app/
 USER 65532:65532

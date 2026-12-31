@@ -15,7 +15,7 @@ services:
     autoDeployTrigger: "off"
     dockerContext: ./apps/api
     dockerfilePath: ./infrastructure/api.Dockerfile
-    dockerCommand: /bin/sh -ec 'export DATABASE_URL="postgres://campuscharts_reader:$READER_PASSWORD@$DB_HOST:5432/campuschart"; exec /app/server'
+    dockerCommand: /app/reader
     healthCheckPath: /health/ready
     envVars:
       - key: PORT
@@ -61,4 +61,4 @@ services:
       - key: PORT
         value: "3000"
       - key: CC_API_ORIGIN
-        value: https://campuschart-tomiajk-api.onrender.com
+        value: https://campuschart-tomiajk-api-deha.onrender.com
