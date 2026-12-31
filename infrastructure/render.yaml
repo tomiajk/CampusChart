@@ -55,6 +55,12 @@ services:
         generateValue: true
       - key: DEMO_WORKER_PASSWORD
         generateValue: true
+      - key: CC_PROVISION_ACCOUNTS
+        value: "yes"
+      - key: ACCOUNT_API_PASSWORD
+        generateValue: true
+      - key: ACCOUNT_WORKER_PASSWORD
+        generateValue: true
       - key: MIGRATION_DATABASE_URL
         fromDatabase:
           name: campuschart-staging-db

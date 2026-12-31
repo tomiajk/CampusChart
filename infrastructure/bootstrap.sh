@@ -31,6 +31,10 @@ COMMIT;
 SQL
   echo "Synthetic catalogue and role grants committed"
 fi
+if [ "${CC_PROVISION_ACCOUNTS:-}" = yes ]; then
+  sh /app/accounts.sh
+fi
+unset ACCOUNT_API_PASSWORD ACCOUNT_WORKER_PASSWORD
 unset MIGRATION_DATABASE_URL READER_PASSWORD DEMO_API_PASSWORD DEMO_WORKER_PASSWORD
 echo "Reader grants committed"
 # Free web instances require a listener. Suspend after verifying the ledger.
