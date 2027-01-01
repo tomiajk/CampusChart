@@ -62,6 +62,17 @@ func runServer(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 		defer stop()
 		go analytics.Monitor(watch, db, cfg.Modules, log)
 	}
+	// Storage failures must leave sign-in and unrelated endpoints available.
+	// Check once per process, independently of frequent platform readiness polls.
+	if !cfg.Identity.Demo && (cfg.Modules[modules.Artwork] || cfg.Modules[modules.Media]) {
+		go func() {
+			if err := cfg.Storage.CheckBucket(ctx); err != nil {
+				log.Warn("R2 bucket access check failed")
+				return
+			}
+			log.Info("R2 bucket access confirmed")
+		}()
+	}
 	log.Info("listening", "address", listener.Addr().String())
 	return serve(ctx, server, listener, cfg.ShutdownTimeout)
 }

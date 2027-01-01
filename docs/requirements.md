@@ -1357,3 +1357,12 @@ A request increments the profile version to invalidate older decisions.
 The release desk shows current public identity separately from the frozen
 recording. Keep artwork inspection, credits, rights checks, conflict rules,
 chart eligibility and scoring unchanged. See [acceptance](testing/phase-20-7.md).
+
+## 2027-01-01 • Phase 20.8 • Private media and publication
+
+Configuration alone cannot confirm bucket access. When verified media is
+enabled, check the bucket once at API startup without listing or mutating
+objects. Keep sign-in available on failure. Reject oversized storage responses
+instead of returning incomplete images. Preserve the existing reviewer and
+publication rules. Check private inspection, scheduling, cancellation, all
+published sizes, archive and restore in [acceptance](testing/phase-20-8.md).

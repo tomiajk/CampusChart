@@ -26,6 +26,13 @@ type R2 struct {
 	Secret string
 }
 
+// CheckBucket authenticates a read-only HeadBucket request. It never lists
+// keys or writes data, and does not establish permission to upload objects.
+func (s R2) CheckBucket(ctx context.Context) error {
+	_, err := s.object(ctx, http.MethodHead, "", nil)
+	return err
+}
+
 // Object signs each operation without exposing storage credentials to clients.
 func (s R2) Object(ctx context.Context, method, id string, data []byte) ([]byte, error) {
 	return s.object(ctx, method, "/profiles/"+id+".jpg", data)
@@ -85,5 +92,14 @@ func (s R2) object(ctx context.Context, method, path string, data []byte) ([]byt
 	if method != "GET" {
 		return nil, nil
 	}
-	return io.ReadAll(io.LimitReader(res.Body, 5<<20))
+	// Never serve a truncated rendition with a successful HTTP status.
+	const limit = 5 << 20
+	image, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(image) > limit {
+		return nil, errors.New("storage response too large")
+	}
+	return image, nil
 }

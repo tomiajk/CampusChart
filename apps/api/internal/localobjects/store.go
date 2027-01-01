@@ -41,7 +41,7 @@ func (t Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 		return youtube(r)
 	}
 	dir := os.Getenv("LOCAL_OBJECT_DIR")
-	if !filepath.IsAbs(dir) || r.URL.Host != "local.r2.cloudflarestorage.com" || !objectPath.MatchString(r.URL.Path) || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
+	if !filepath.IsAbs(dir) || r.URL.Host != "local.r2.cloudflarestorage.com" || !(objectPath.MatchString(r.URL.Path) || (r.Method == http.MethodHead && r.URL.Path == "/temporary")) || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
 		return nil, errors.New("invalid local storage request")
 	}
 	path := filepath.Join(dir, strings.ReplaceAll(strings.TrimPrefix(r.URL.Path, "/temporary/"), "/", "_"))
@@ -49,6 +49,9 @@ func (t Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	var err error
 	status := 200
 	switch r.Method {
+	case http.MethodHead:
+		// The temporary directory stands in for the private bucket.
+		_, err = os.Stat(dir)
 	case "PUT":
 		data, err = io.ReadAll(r.Body)
 		if err == nil {

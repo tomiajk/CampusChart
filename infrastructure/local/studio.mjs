@@ -172,6 +172,12 @@ export async function checkStudio({
     const route = "submissions/" + submission_id;
     const denied = await page.request.get(origin + "/v1/staff/" + route);
     assert.equal(denied.status(), 403);
+    assert.equal(
+      (
+        await page.request.get(origin + "/v1/staff/" + route + "/artwork")
+      ).status(),
+      403,
+    );
     const preview = await review(route);
     assert.equal(preview.version, version);
     assert.equal(preview.metadata.title, edited.metadata.title);
@@ -186,14 +192,35 @@ export async function checkStudio({
       await desk
         .getByText("Local Artist · Artist not verified", { exact: true })
         .waitFor();
+      const start = desk.locator("form").filter({ hasText: "Start review" });
+      await start.locator('input[name="reference"]').fill("CASE-2008");
+      await start.getByRole("button", { name: "Start review" }).click();
+      await desk.getByText("Review started.", { exact: true }).waitFor();
+      assert.ok(await desk.locator('option[value="schedule"]').isDisabled());
       await desk.getByRole("button", { name: "Inspect 512px" }).click();
       const cover = desk.getByAltText("Cover for " + edited.metadata.title);
       await cover.waitFor();
       await cover.evaluate((image) => image.decode());
+      await desk.locator('select[name="choice"]').selectOption("schedule");
+      // The reviewer enters Lagos wall time (UTC+1).
+      const at = new Date(Date.now() + delay + 3600000)
+        .toISOString()
+        .slice(0, 16);
+      await desk.locator('input[name="publish_at"]').fill(at);
+      await desk.locator('input[name="reference"]').fill("CASE-2008");
+      const [res] = await Promise.all([
+        desk.waitForResponse(
+          (r) =>
+            r.url().endsWith("/" + route + "/decisions") &&
+            r.request().method() === "POST",
+        ),
+        desk.getByRole("button", { name: "Confirm decision" }).click(),
+      ]);
+      assert.equal(res.status(), 200);
+      assert.equal((await read(path)).submissions[0].state, "scheduled");
       await desk.close();
-      console.log(
-        "Release reviewer identity and private artwork inspection passed",
-      );
+      console.log("Staff artwork inspection and scheduled approval passed");
+      return Date.parse(at + "+01:00");
     }
     await review(route + "/artwork");
     const started = await review(route + "/start", { version });
@@ -206,7 +233,9 @@ export async function checkStudio({
     assert.equal((await read(path)).submissions[0].state, "scheduled");
     return Date.parse(publish_at);
   }
+  const artURL = origin + "/v1/" + publicPath + "/artwork?size=";
   await schedule(600000);
+  assert.equal((await page.request.get(artURL + 64)).status(), 404);
   await page.reload({ waitUntil: "domcontentloaded" });
   await mutate("POST", "/cancel", () => button("Cancel schedule").click());
   assert.equal((await read(path)).submissions[0].state, "cancelled");
@@ -225,18 +254,33 @@ export async function checkStudio({
   );
   assert.equal(release.metadata.title, edited.metadata.title);
   assert.ok(!("copyright_owner" in release.metadata));
-  const image = await page.request.get(
-    origin + "/v1/" + publicPath + "/artwork?size=64",
-  );
-  assert.equal(image.status(), 200);
-  assert.match(image.headers()["content-type"], /image\/jpeg/);
+  for (const size of [64, 128, 256, 512, 1024]) {
+    const image = await page.request.get(artURL + size);
+    assert.equal(image.status(), 200);
+    assert.equal(image.headers()["content-type"], "image/jpeg");
+    assert.deepEqual(
+      await page.evaluate(async (url) => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
+      }, artURL + size),
+      [size, size],
+    );
+  }
+  const originalCover = await (await page.request.get(artURL + 64)).body();
   await page.reload({ waitUntil: "domcontentloaded" });
   await mutate("POST", "/archive", () => button("Archive").click());
   await read(publicPath, 404);
+  assert.equal((await page.request.get(artURL + 64)).status(), 404);
   await mutate("POST", "/restore", () =>
     button("Restore published release").click(),
   );
   assert.equal((await read(publicPath)).id, id);
+  assert.deepEqual(
+    await (await page.request.get(artURL + 64)).body(),
+    originalCover,
+  );
   await providers.afterPublication();
   await page.goto(root, { waitUntil: "domcontentloaded" });
   const discard = await create("Discarded draft");

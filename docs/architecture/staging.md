@@ -452,3 +452,20 @@ sequenceDiagram
     end
     Browser->>API: Reload saved profile through web proxy
 ```
+
+## Verified media startup (20.8)
+
+```mermaid
+sequenceDiagram
+    participant API
+    participant R2
+    participant Logs
+    opt Verified media or artwork enabled
+        API->>R2: Signed HEAD on private bucket (4 second timeout)
+        R2-->>API: Status or timeout
+        API->>Logs: Access confirmed or warning
+    end
+```
+
+This runs asynchronously once per API process. Readiness and capability
+discovery stay independent of the result. See [storage checks](../testing/phase-20-8.md).
