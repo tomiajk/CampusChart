@@ -108,3 +108,5 @@ announcements, custom roles and runtime switch editing remain unavailable.
 Central staff audit covers authenticated requests reaching the guard. Record
 malformed and unauthenticated attempts at the gateway without request bodies.
 No production bootstrap, provisioning or deployment is performed by this phase.
+
+For verified staging use the [Render provisioning procedure](../guides/staff-render.md).

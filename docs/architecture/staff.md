@@ -78,3 +78,24 @@ sequenceDiagram
 ```
 
 [ERD](../database/staff.md) · [Approval and bootstrap guide](../modules/staff.md) · [Decision](../decisions/016-staff.md)
+
+## Phase 20.6 verified staging
+
+```mermaid
+sequenceDiagram
+  participant U as Each administrator
+  participant A as API
+  participant J as Migration service
+  participant D as Verified account database
+  U->>A: Read own account ID and complete M01 reauthentication
+  A-->>U: Remaining proof lifetime
+  J->>D: Begin and lock matching deployment
+  J->>D: Reject existing principals or prior bootstrap audit
+  J->>D: Require two verified accounts with fresh authenticator proofs
+  J->>D: Commit both grants, invalidate proofs and append audit entries
+  U->>A: Reauthenticate and start staff session
+``
+
+No schema changes. The row lock serializes competing operators. A separate
+read after locking observes the winner under PostgreSQL Read Committed.
+No web request can launch the command. See [Render procedure](../guides/staff-render.md).

@@ -3,7 +3,8 @@ import { challenge, request } from "../../services/account";
 
 export function Session({
   onVerified,
-}: { onVerified?: () => Promise<void> } = {}) {
+  preparation = false,
+}: { onVerified?: () => Promise<void>; preparation?: boolean } = {}) {
   const [ticket, set] = useState("");
   const [error, warn] = useState("");
   const [busy, wait] = useState(false);
@@ -25,6 +26,7 @@ export function Session({
           factor: data.get("factor"),
         });
         if (onVerified) {
+          set("");
           await onVerified();
           return;
         }
@@ -46,11 +48,19 @@ export function Session({
         enter(new FormData(e.currentTarget));
       }}
     >
-      <h2>{onVerified ? "Verify invitation" : "Staff sign-in"}</h2>
+      <h2>
+        {preparation
+          ? "Verify your identity"
+          : onVerified
+            ? "Verify invitation"
+            : "Staff sign-in"}
+      </h2>
       <p>
-        {onVerified
-          ? "Verify your account with email and your authenticator to accept."
-          : "Use your staff account and authenticator. Opening a staff session replaces your previous one."}
+        {preparation
+          ? "Enter the email code and a new code from your authenticator app."
+          : onVerified
+            ? "Verify your account with email and your authenticator to accept."
+            : "Use your staff account and authenticator. Opening a staff session replaces your previous one."}
       </p>
       {ticket && (
         <>
@@ -77,9 +87,11 @@ export function Session({
       {error && <p role="alert">{error}</p>}
       <button className="caseSubmit" disabled={busy}>
         {ticket
-          ? onVerified
-            ? "Verify and accept"
-            : "Open staff session"
+          ? preparation
+            ? "Confirm identity"
+            : onVerified
+              ? "Verify and accept"
+              : "Open staff session"
           : "Request email code"}
       </button>
     </form>

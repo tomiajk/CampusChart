@@ -1,0 +1,60 @@
+# Verified Render staff access
+
+## Before the timed step
+
+Use two different people with verified emails. Each signs in, finishes
+onboarding and enables a time-based authenticator under Account → Settings
+→ Sign-in & recovery. Store backup codes privately. Open /staff/prepare.
+Compare the two account IDs privately with their owners. An account ID is
+not an authentication credential. Never share email codes or setup keys.
+
+Use only the staging **migration** service. The API, web and worker must
+never receive these bootstrap variables. The normal verified deployment
+already provides CC_PROVISION_ACCOUNTS=yes and the migration connection.
+Stage these settings without deploying until both participants are ready.
+
+| Variable | Value |
+| --- | --- |
+| CC_OWNER_ACCOUNT | Owner UUID |
+| CC_ADMIN_ACCOUNT | Separate access administrator UUID |
+| CC_BOOTSTRAP_CONFIRM | staging |
+
+## One-time activation
+
+Both people request email codes on /staff/prepare and enter them alongside
+fresh authenticator codes. Wait for both countdowns. Deploy the latest main
+migration image immediately while both five-minute proofs are valid. Resume
+the migration service if suspended. A resume can start an older image, so
+confirm the deployment commit. Bootstrap mode runs only the staff command
+against campuschart_accounts and skips normal migrations and demo seeds.
+
+Look for "staff bootstrap committed" in the migration logs. Suspend the
+service and remove the three temporary settings without redeploying.
+After a rejection check the environment, account IDs, proof lifetime and
+prior commit logs before retrying. Never delete a deployment or audit record.
+A successful transaction invalidates the proofs and cannot be repeated.
+
+## Roles and moderation
+
+Each administrator opens /staff/roles with a fresh email and authenticator
+code. The owner can also open /staff/admin. Use a third MFA-enabled account
+for moderation. One administrator proposes moderator with a case reference,
+the other approves and the nominee accepts the invitation privately at
+/staff/invitations within 24 hours. Sign in again at /staff/moderation.
+Use additional independent reviewers for protected decisions and an
+appeals reviewer for appeals. See [M15](../modules/staff.md) for scopes,
+conflicts, audit, revocation and other role names.
+
+## Disposable acceptance
+
+Build apps/web. From infrastructure/local run node stack.mjs --test
+--production-web with each flag separately, in order.
+
+- --bootstrap-only exercises /staff/prepare, email and authenticator
+  verification, recovery, mismatch rejection, competing operators, atomic
+  grants, audit records, proof reset and final-owner protection.
+- --staff-only checks real staff cookies, proposal, approval, invitation,
+  revocation and audit with local principals.
+- --moderation-only exercises reports, review, enforcement and appeals.
+
+These checks use temporary databases. Keep destructive exercises off Render.

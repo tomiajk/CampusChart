@@ -10,14 +10,30 @@ import (
 )
 
 // Bootstrap provisions two named, already verified M01 identities in one
-// ceremony. The singleton prevents a second invocation, even concurrently.
+// ceremony. Lock the environment before checking prior grants. The worker
+// may already have a deployment row before any principal exists.
 func Bootstrap(ctx context.Context, pool *pgxpool.Pool, env, owner, admin string) error {
 	if env != "staging" && env != "production" || !uuid.MatchString(owner) || !uuid.MatchString(admin) || owner == admin {
 		return errors.New("invalid staff bootstrap inputs")
 	}
 	return database.InTx(ctx, pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "INSERT INTO staff.deployment(environment) VALUES($1)", env); err != nil {
+		if _, err := tx.Exec(ctx, "INSERT INTO staff.deployment(environment) VALUES($1) ON CONFLICT (singleton) DO NOTHING", env); err != nil {
 			return err
+		}
+		var deployed string
+		if err := tx.QueryRow(ctx, "SELECT environment FROM staff.deployment FOR UPDATE").Scan(&deployed); err != nil {
+			return err
+		}
+		if deployed != env {
+			return errors.New("staff environment mismatch")
+		}
+		// A separate statement sees a competing bootstrap after the lock wait.
+		var provisioned bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT FROM staff.principal) OR EXISTS(SELECT FROM staff.audit WHERE operation='bootstrap')").Scan(&provisioned); err != nil {
+			return err
+		}
+		if provisioned {
+			return errors.New("staff already provisioned")
 		}
 		for account, role := range map[string]string{owner: "owner", admin: "access_admin"} {
 			tag, err := tx.Exec(ctx, `UPDATE identity.account a SET staff=true WHERE id=$1 AND factor IS NOT NULL AND email_verified_at IS NOT NULL

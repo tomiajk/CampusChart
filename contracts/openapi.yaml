@@ -2900,6 +2900,24 @@ paths:
           content:
             image/jpeg: {schema: {type: string, format: binary}}
         default: {$ref: '#/components/responses/StaffError'}
+  /v1/me/staff-preparation:
+    get:
+      operationId: staffPreparation
+      summary: Read own ID and remaining verified authenticator proof lifetime without granting access
+      security: [{Access: []}]
+      responses:
+        "200":
+          description: Private preparation status on this session
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [account_id, proof_seconds]
+                properties:
+                  account_id: {$ref: '#/components/schemas/UUID'}
+                  proof_seconds: {type: integer, minimum: 0}
+        default: {$ref: '#/components/responses/IdentityError'}
   /v1/staff/session:
     post:
       operationId: createStaffSession

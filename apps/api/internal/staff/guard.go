@@ -61,6 +61,19 @@ func Register(r chi.Router, base identity.Guard, flags modules.Set, env string) 
 		})
 	}
 	if flags[modules.StaffAccess] {
+		// Preparation is a private M01 read. It never grants a role or session.
+		r.Get("/v1/me/staff-preparation", func(w http.ResponseWriter, r *http.Request) {
+			base(w, r, func(ctx context.Context, tx pgx.Tx, u identity.Owner) (int, any, error) {
+				var seconds int
+				err := tx.QueryRow(ctx, `SELECT CASE WHEN a.email_verified_at IS NOT NULL AND a.factor IS NOT NULL THEN
+ greatest(0,floor(extract(epoch FROM s.authenticator_until-now()))::int) ELSE 0 END
+ FROM identity.session s JOIN identity.account a ON a.id=s.account_id WHERE s.id=$1 AND a.id=$2`, u.SessionID, u.ID).Scan(&seconds)
+				if err != nil {
+					return 0, nil, err
+				}
+				return 200, object{"account_id": u.ID, "proof_seconds": seconds}, nil
+			})
+		})
 		s.routes(r, guard)
 	}
 	return guard

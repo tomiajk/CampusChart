@@ -147,7 +147,23 @@ export async function checkBootstrap({
     await delay(
       (Math.max(owner.step, access.step) + 1) * 30000 - Date.now() + 200,
     );
-    await authenticate(owner);
+    await call(await client(), "me/staff-preparation", 401);
+    const page = await owner.ctx.newPage();
+    await page.goto("/staff/prepare");
+    await page.getByText(owner.id, { exact: true }).waitFor();
+    inbox.delete(owner.email);
+    await page.getByRole("button", { name: "Request email code" }).click();
+    const field = page.getByLabel("Email code");
+    await field.waitFor();
+    await worker();
+    await field.fill(inbox.get(owner.email));
+    owner.step = Math.floor(Date.now() / 30000);
+    await page
+      .getByLabel("Authenticator code")
+      .fill(code(owner.secret, owner.step));
+    await page.getByRole("button", { name: "Confirm identity" }).click();
+    await page.getByText(/Authenticator proof active/).waitFor();
+    await page.close();
     assert.equal(await bootstrap(owner.id, access.id), 1);
     await authenticate(access);
     assert.equal(await bootstrap(owner.id, owner.id), 1);
@@ -156,7 +172,17 @@ export async function checkBootstrap({
       (await admin.query("select * from staff.deployment")).rowCount,
       0,
     );
-    assert.equal(await bootstrap(owner.id, access.id), 0);
+    // Render creates the singleton for heartbeat reporting before provisioning.
+    await admin.query(
+      "insert into staff.deployment(environment) values ('production')",
+    );
+    assert.equal(await bootstrap(owner.id, access.id), 1);
+    await admin.query("update staff.deployment set environment='staging'");
+    const attempts = await Promise.all([
+      bootstrap(owner.id, access.id),
+      bootstrap(owner.id, access.id),
+    ]);
+    assert.deepEqual(attempts.sort(), [0, 1]);
     assert.equal(await bootstrap(owner.id, access.id), 1);
     const { rows } = await admin.query(
       "select account,role,id from staff.entitlement order by role",
@@ -176,8 +202,13 @@ export async function checkBootstrap({
       ).rowCount,
       2,
     );
-    for (const user of [owner, access])
+    for (const user of [owner, access]) {
+      assert.equal(
+        (await call(user.ctx, "me/staff-preparation", 200)).proof_seconds,
+        0,
+      );
       await call(user.ctx, "staff/session", 403, {});
+    }
     console.log(
       "Atomic bootstrap, distinct principals, confirmation, repeat denial and proof reset passed",
     );

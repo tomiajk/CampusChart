@@ -2,6 +2,7 @@
 !apps/api/go.mod
 !apps/api/go.sum
 !apps/api/cmd/migrate/**
+!apps/api/cmd/staff-bootstrap/**
 !apps/api/internal/**
 !apps/api/migrations/**
 !infrastructure/public-reader.sql

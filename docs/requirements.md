@@ -1317,3 +1317,13 @@ accounts can choose a real Nigerian institution. Keep existing membership IDs
 and history. Email authentication verifies account access only. M04 remains
 deferred. Check both roles, campus lookup and persistence, same-campus
 suggestions and follow persistence in the [rehearsal](testing/phase-20-5.md).
+
+### 1 January 2027 • Phase 20.6 staff provisioning
+
+Verified staging already has an environment record for heartbeat reporting.
+M15 must lock and reuse a matching deployment while rejecting mismatches,
+previous principals and repeat bootstrap. Preserve M01 email and authenticator
+proofs as prerequisites. Expose only the current account ID and session's
+remaining proof lifetime to its owner. Bootstrap remains a deployment-only
+operation. Keep moderation grants separate from governance. Check concurrent
+attempts, invalidation and role separation using the [runbook](guides/staff-render.md).
