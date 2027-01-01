@@ -554,7 +554,7 @@ func TestGoogleNewRegistration(t *testing.T) {
 }
 
 func TestResendMessage(t *testing.T) {
-	raw, err := resendBody("security@example.test", []byte(`{"target":"test@example.test","event":"login","code":"081234"}`))
+	raw, err := emailBody(config.Identity{EmailFrom: "security@example.test"}, "", []byte(`{"target":"test@example.test","event":"login","code":"081234"}`))
 	var out struct {
 		Subject, Text string
 		To            []string
@@ -562,7 +562,55 @@ func TestResendMessage(t *testing.T) {
 	if err != nil || json.Unmarshal(raw, &out) != nil || len(out.To) != 1 || out.To[0] != "test@example.test" || strings.Contains(out.Subject, "081234") || !strings.Contains(out.Text, "081234") {
 		t.Fatal("invalid code email")
 	}
-	if _, err = resendBody("security@example.test", []byte(`{"target":"+23412345678"}`)); err == nil {
+	if _, err = emailBody(config.Identity{EmailFrom: "security@example.test"}, "", []byte(`{"target":"+23412345678"}`)); err == nil {
 		t.Fatal("accepted phone")
+	}
+}
+
+func TestBrevoRetry(t *testing.T) {
+	f := newFixture(t)
+	seen := make(chan string, 3)
+	gateway := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var out struct {
+			To          []struct{ Email string }
+			Headers     map[string]string
+			TextContent string
+		}
+		if r.Header.Get("api-key") != "test" || r.Header.Get("Authorization") != "" || json.NewDecoder(r.Body).Decode(&out) != nil || len(out.To) != 1 {
+			t.Error("invalid Brevo request")
+			w.WriteHeader(400)
+			return
+		}
+		if out.To[0].Email == f.address {
+			seen <- out.Headers["idempotencyKey"]
+			if len(seen) == 1 {
+				w.WriteHeader(503)
+				return
+			}
+			w.WriteHeader(400)
+			_, _ = w.Write([]byte(`{"code":"duplicate_parameter","message":"Duplicate idempotencyKey"}`))
+			return
+		}
+		w.WriteHeader(201)
+	}))
+	defer gateway.Close()
+	cfg := config.Identity{Key: f.key, Brevo: true, EmailFrom: "security@example.test", Gateway: gateway.URL, GatewayToken: "test"}
+	v := f.challengeFor("login", f.address)
+	deliver := func() error {
+		f.sql("UPDATE identity.delivery SET available_at=now()-interval '1 day' WHERE challenge_id=$1", v.ID)
+		return Deliver(t.Context(), f.pool, cfg, f.enabled)
+	}
+	if deliver() == nil || len(seen) != 1 {
+		t.Fatal("temporary failure lost")
+	}
+	if err := deliver(); err != nil || len(seen) != 2 {
+		t.Fatal("duplicate not acknowledged", err)
+	}
+	if first, second := <-seen, <-seen; first != second || !uuidPattern.MatchString(first) {
+		t.Fatal("unstable Brevo key")
+	}
+	var remaining bool
+	if err := f.pool.QueryRow(t.Context(), "SELECT EXISTS(SELECT FROM identity.delivery WHERE challenge_id=$1)", v.ID).Scan(&remaining); err != nil || remaining {
+		t.Fatal("retry still queued")
 	}
 }

@@ -3,11 +3,14 @@
 The demo remains available until the operator switches profiles. No application
 credentials belong in Git, screenshots, shell history or chat.
 
-1. In [Resend](https://resend.com/domains), verify a sender domain you control.
-   Create a sending-only key scoped to it. The shared Render hostname cannot
-   supply DNS verification. Set RESEND_API_KEY and CC_EMAIL_FROM (bare email
-   address) in the API service environment. An existing compatible gateway
-   can instead supply CC_DELIVERY_URL and CC_DELIVERY_TOKEN.
+1. In [Brevo](https://app.brevo.com/), add CampusCharts as a sender, verify
+   the address using the code sent to its inbox and check that transactional
+   sending is active. A free mailbox may appear under a rewritten sender domain.
+   Generate a [Brevo API key](https://help.brevo.com/hc/en-us/articles/209467485)
+   and set BREVO_API_KEY and CC_EMAIL_FROM (the verified bare email address)
+   in the [Render API environment](https://dashboard.render.com/web/srv-dcr1bumc6qcc738465p0/env).
+   Use the HTTP API key, not an SMTP credential. Leave RESEND_API_KEY,
+   CC_DELIVERY_URL and CC_DELIVERY_TOKEN unset.
 2. Create a [Google Web OAuth client](https://console.cloud.google.com/auth/clients).
    Configure the audience and test users as appropriate. Use
    https://campuschart-tomiajk-deha.onrender.com as the origin and

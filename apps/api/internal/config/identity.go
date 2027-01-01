@@ -15,6 +15,7 @@ type Identity struct {
 	Demo                             bool
 	Key                              []byte
 	EmailFrom                        string
+	Brevo                            bool
 	Gateway, GatewayToken            string
 	GoogleID, GoogleSecret, Callback string
 }
@@ -31,14 +32,23 @@ func (c *Config) loadIdentity(role Role, get func(string) string) error {
 	if role == Worker {
 		c.Identity.Gateway = get("CC_DELIVERY_URL")
 		c.Identity.GatewayToken = get("CC_DELIVERY_TOKEN")
-		if key := strings.TrimSpace(get("RESEND_API_KEY")); key != "" {
+		resend, brevo := strings.TrimSpace(get("RESEND_API_KEY")), strings.TrimSpace(get("BREVO_API_KEY"))
+		if resend != "" && brevo != "" {
+			return errors.New("select only one transactional email provider")
+		}
+		if resend != "" || brevo != "" {
 			from := strings.TrimSpace(get("CC_EMAIL_FROM"))
 			addr, err := mail.ParseAddress(from)
 			if err != nil || addr.Address != from || strings.ContainsAny(from, "\r\n") || c.Modules[modules.Phone] || c.Identity.Gateway != "" || c.Identity.GatewayToken != "" {
-				return errors.New("Resend requires a single verified CC_EMAIL_FROM address and email-only delivery")
+				return errors.New("transactional mail requires a single verified CC_EMAIL_FROM address and email-only delivery")
 			}
 			c.Identity.Gateway = "https://api.resend.com/emails"
-			c.Identity.GatewayToken = key
+			c.Identity.GatewayToken = resend
+			if brevo != "" {
+				c.Identity.Brevo = true
+				c.Identity.Gateway = "https://api.brevo.com/v3/smtp/email"
+				c.Identity.GatewayToken = brevo
+			}
 			c.Identity.EmailFrom = from
 		}
 		if !https(c.Identity.Gateway) || strings.TrimSpace(c.Identity.GatewayToken) == "" {

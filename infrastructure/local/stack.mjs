@@ -59,7 +59,7 @@ const db = new EmbeddedPostgres({
 });
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
-    ([name]) => !/^(CC_|PG|.*DATABASE_URL|NODE_OPTIONS)/i.test(name),
+    ([name]) => !/^(CC_|PG|BREVO_API_KEY|RESEND_API_KEY|.*DATABASE_URL|NODE_OPTIONS)/i.test(name),
   ),
 );
 const children = new Set(),
@@ -201,6 +201,25 @@ async function main() {
   const tls = { key: readFileSync(privateKey), cert: readFileSync(cert) };
   const sinkPort = await listen(
     https.createServer(tls, async (req, res) => {
+      if (registration && req.url === "/v3/smtp/email") {
+        if (req.method !== "POST" || req.headers["api-key"] !== token || req.headers.authorization)
+          return res.writeHead(403).end();
+        try {
+          let raw = "";
+          for await (const chunk of req) raw += chunk;
+          const mail = JSON.parse(raw);
+          assert.equal(mail.sender.email, "campuscharts@example.test");
+          assert.equal(mail.to.length, 1);
+          assert.equal(mail.to[0].email, "registration@example.test");
+          assert.match(mail.headers.idempotencyKey, /^[0-9a-f-]{36}$/);
+          assert.doesNotMatch(mail.subject, /[0-9]{6}/);
+          const code = mail.textContent.match(/\b[0-9]{6}\b/)?.[0];
+          if (code) inbox.set(mail.to[0].email, code);
+          return res.writeHead(201).end(JSON.stringify({ messageId: "local" }));
+        } catch {
+          return res.writeHead(400).end();
+        }
+      }
       if (req.url === "/notifications") return mail.receive(req, res);
       if (
         req.method !== "POST" ||

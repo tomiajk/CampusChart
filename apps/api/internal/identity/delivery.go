@@ -5,7 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"campuscharts/api/internal/config"
@@ -87,7 +89,7 @@ func Deliver(ctx context.Context, pool *pgxpool.Pool, c config.Identity, enabled
 			return e
 		}
 		if c.EmailFrom != "" {
-			body, e = resendBody(c.EmailFrom, body)
+			body, e = emailBody(c, id, body)
 			if e != nil {
 				return e
 			}
@@ -97,18 +99,31 @@ func Deliver(ctx context.Context, pool *pgxpool.Pool, c config.Identity, enabled
 			return e
 		}
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Authorization", "Bearer "+c.GatewayToken)
-		if c.EmailFrom != "" {
-			id = "campuschart-identity-" + id
+		if c.Brevo {
+			req.Header.Set("api-key", c.GatewayToken)
+		} else {
+			req.Header.Set("Authorization", "Bearer "+c.GatewayToken)
+			if c.EmailFrom != "" {
+				id = "campuschart-identity-" + id
+			}
+			req.Header.Set("Idempotency-Key", id)
 		}
-		req.Header.Set("Idempotency-Key", id)
 		resp, e := client.Do(req)
 		if e != nil {
 			failed = true
 			continue
 		}
+		accepted := resp.StatusCode >= 200 && resp.StatusCode < 300
+		if c.Brevo && resp.StatusCode == 400 {
+			// An earlier accepted delivery may have lost its response. Other duplicate
+			// parameter failures must not be mistaken for an acknowledged message.
+			var problem struct{ Code, Message string }
+			if json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&problem) == nil {
+				accepted = problem.Code == "duplicate_parameter" && strings.Contains(strings.ToLower(problem.Message), "idempoten")
+			}
+		}
 		resp.Body.Close()
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		if !accepted {
 			failed = true
 			continue
 		}
@@ -122,8 +137,8 @@ func Deliver(ctx context.Context, pool *pgxpool.Pool, c config.Identity, enabled
 	return nil
 }
 
-// resendBody keeps OTPs out of subjects and ignores user-supplied template text.
-func resendBody(from string, raw []byte) ([]byte, error) {
+// emailBody keeps OTPs out of subjects and ignores user-supplied template text.
+func emailBody(c config.Identity, id string, raw []byte) ([]byte, error) {
 	var m message
 	if json.Unmarshal(raw, &m) != nil || email(m.Target) == "" {
 		return nil, errors.New("invalid email delivery")
@@ -143,5 +158,13 @@ func resendBody(from string, raw []byte) ([]byte, error) {
 			text = "Google sign-in was removed from your CampusCharts account."
 		}
 	}
-	return json.Marshal(map[string]any{"from": from, "to": []string{m.Target}, "subject": subject, "text": text})
+	if c.Brevo {
+		return json.Marshal(map[string]any{
+			"sender":  map[string]string{"name": "CampusCharts", "email": c.EmailFrom},
+			"to":      []map[string]string{{"email": m.Target}},
+			"subject": subject, "textContent": text,
+			"headers": map[string]string{"idempotencyKey": id},
+		})
+	}
+	return json.Marshal(map[string]any{"from": c.EmailFrom, "to": []string{m.Target}, "subject": subject, "text": text})
 }

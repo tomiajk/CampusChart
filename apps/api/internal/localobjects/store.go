@@ -20,6 +20,17 @@ var objectPath = regexp.MustCompile("^/temporary/(profiles/[a-f0-9-]{36}[.]jpg|m
 type Transport struct{ Delivery http.RoundTripper }
 
 func (t Transport) RoundTrip(r *http.Request) (*http.Response, error) {
+	// Only the localintegration binary can redirect the Brevo envelope. Pin
+	// the recipient to the loopback sink and its freshly generated certificate.
+	if t.Delivery != nil && r.URL.String() == "https://api.brevo.com/v3/smtp/email" && r.Method == "POST" {
+		port := os.Getenv("LOCAL_BREVO_PORT")
+		if !regexp.MustCompile("^[0-9]{1,5}$").MatchString(port) {
+			return nil, errors.New("missing local Brevo sink")
+		}
+		r = r.Clone(r.Context())
+		r.URL.Host = "127.0.0.1:" + port
+		r.Host = r.URL.Host
+	}
 	if t.Delivery != nil && r.URL.Hostname() == "127.0.0.1" && r.URL.Scheme == "https" && r.Method == "POST" {
 		return t.Delivery.RoundTrip(r)
 	}

@@ -121,6 +121,14 @@ func TestRegistrationSecrets(t *testing.T) {
 	if cfg, err := Load(Worker, get); err != nil || cfg.Identity.Gateway != "https://api.resend.com/emails" {
 		t.Fatal("invalid gateway")
 	}
+	env["BREVO_API_KEY"] = "test"
+	if _, err := Load(Worker, get); err == nil {
+		t.Fatal("ambiguous email providers")
+	}
+	delete(env, "RESEND_API_KEY")
+	if cfg, err := Load(Worker, get); err != nil || !cfg.Identity.Brevo || cfg.Identity.Gateway != "https://api.brevo.com/v3/smtp/email" {
+		t.Fatal("Brevo configuration")
+	}
 	env["CC_MODULES"] = "identity.google"
 	env["CC_GOOGLE_CLIENT_ID"] = "local"
 	env["CC_GOOGLE_CLIENT_SECRET"] = "test"

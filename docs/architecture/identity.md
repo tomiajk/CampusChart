@@ -100,7 +100,7 @@ sequenceDiagram
         W->>A: Checked origin and mutation header
         A->>D: Save digest and sealed message atomically
         J->>D: Lease pending delivery
-        J->>P: Send through Resend or HTTPS gateway
+        J->>P: Send through Brevo with the delivery UUID
         B->>W: Submit received code
         W->>A: Verify single-use proof
     else Google

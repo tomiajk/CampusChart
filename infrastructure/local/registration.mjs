@@ -78,8 +78,9 @@ export async function rehearse({
       ...base,
       CC_MODULES: flags.WORKER_MODULES,
       DATABASE_URL: url("cc_account_worker", w) + "&jit=off",
-      CC_DELIVERY_URL: "https://" + host + ":" + sinkPort + "/",
-      CC_DELIVERY_TOKEN: token,
+      BREVO_API_KEY: token,
+      CC_EMAIL_FROM: "campuscharts@example.test",
+      LOCAL_BREVO_PORT: String(sinkPort),
       LOCAL_SINK_CERT: cert,
     });
   launch(bin("server"), [], api, {

@@ -1281,3 +1281,12 @@ web origin and preserve its state cookie through the proxy. Keep external
 registration off until sender and OAuth credentials are available. The
 [acceptance record](testing/phase-20-3.md) distinguishes rehearsed flows from
 live provider checks.
+
+### 1 January 2027 - Brevo for verified registration
+
+Use Brevo for email verification while staging lacks a dedicated sender domain.
+Keep Google Web OAuth on the web origin and require a separately verified
+sender. Keep the demo active until provider enrollment is complete. Verify
+the worker request, duplicate handling, registration and Google callback
+state with the [registration rehearsal](testing/phase-20-3.md). External
+delivery and consent still need provider qualification.

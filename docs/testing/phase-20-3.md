@@ -20,3 +20,17 @@ the browser against the production Next.js proxy. Never point it at Render.
 
 See the [activation guide](../guides/registration.md). Demo mode remains
 active. Do not mark registration accepted based on deployment health alone.
+
+## 1 January 2027 · Brevo and Google
+
+The registration rehearsal now sends the Brevo envelope to a loopback-only
+HTTPS inbox through the localintegration build. This substitutes only the
+transport and preserves the worker payload. Chrome completed signup, OTP
+verification, refresh and logout. The sink checked the sender, recipient,
+authentication header, UUID and absence of the OTP in the subject.
+The database-backed identity suite passed temporary failure and duplicate
+acknowledgement with a stable delivery UUID. Google tests used a simulated
+provider for successful account creation and repeat login, and Chrome's
+request context verified rejection of forged callback state. Actual Brevo
+inbox delivery and Google consent remain unverified. No automated scenario
+was run against Render.

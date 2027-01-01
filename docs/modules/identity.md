@@ -148,7 +148,8 @@ separate rollout tasks. Staff authorization belongs to M15.
 ## Render registration profile
 
 Follow the [activation guide](../guides/registration.md). The delivery worker
-can use Resend for email-only deployments or the existing authenticated
-gateway. Never set both. With Resend, delivery IDs become idempotency keys,
+uses Brevo for staging registration. Resend and the existing gateway remain
+separate alternatives. Configure only one. With Brevo the worker passes its
+API key only to the fixed HTTPS endpoint. Delivery IDs become idempotency keys,
 the subject excludes codes, and the sender is configured by the operator.
 Delivery remains transactional and retryable through identity.delivery.
