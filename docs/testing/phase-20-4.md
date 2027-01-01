@@ -29,6 +29,6 @@ temporary PostgreSQL, a local mail receiver and a local signed-request
 storage substitute. It makes no Cloudflare requests.
 
 Check fan photo cropping, replacement and privacy, invalid uploads, artist
-image review and publication, six song artwork objects, discarded and expired
+image publication on save, six song artwork objects, discarded and expired
 objects, deletion notification and repeated cleanup after account erasure.
 Run `node stack.mjs --test --production-web --media-only --with-release` for retention of artwork attached to releases.

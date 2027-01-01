@@ -631,7 +631,7 @@ paths:
   /v1/admin/media:
     get:
       operationId: listMediaReviews
-      summary: List pending artist images from other accounts for fresh staff review
+      summary: List legacy pending artist images from other accounts
       tags: [Profiles]
       security: [{Access: [], StaffSession: []}]
       parameters:
@@ -648,7 +648,7 @@ paths:
   /v1/me/media:
     get:
       operationId: listMediaDrafts
-      summary: List your uploaded images awaiting approval or attachment
+      summary: List private uploaded images ready for attachment
       tags: [Profiles]
       security: [{Access: []}]
       parameters:
@@ -664,7 +664,7 @@ paths:
         default: {$ref: '#/components/responses/ProfileError'}
     post:
       operationId: uploadMedia
-      summary: Stage JPEG, PNG or WebP bytes. Pictures up to 5 MiB and covers up to 10 MiB.
+      summary: Stage JPEG, PNG or WebP bytes for direct attachment without staff review. Pictures up to 5 MiB and covers up to 10 MiB.
       tags: [Profiles]
       security: [{Access: []}]
       parameters:
@@ -734,7 +734,7 @@ paths:
   /v1/media/{id}:
     get:
       operationId: getPublishedMedia
-      summary: Read an active approved derivative for a visible artist.
+      summary: Read an active derivative for a visible artist.
       tags: [Profiles]
       parameters:
         - {in: path, name: id, required: true, schema: {$ref: '#/components/schemas/UUID'}}

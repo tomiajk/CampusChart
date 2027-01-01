@@ -23,7 +23,7 @@ go run ./cmd/server
 | --- | --- |
 | profiles.fan | Private fan reads and partial edits |
 | profiles.artist | Artist reads, edits, public URLs, conversion, reports and staff decisions |
-| profiles.media | Private storage, draft uploads, previews and approvals. Artist publication also requires profiles.artist |
+| profiles.media | Private storage, draft uploads, previews and direct attachment. Artist publication also requires profiles.artist |
 | institutions.directory | Public institution search and detail |
 | institutions.membership | Staff registration and retirement, missing requests, affiliation selection and transfers. Artist creation also requires profiles.artist |
 | profiles.cleanup | Worker-only deletion processing, independent of public feature flags |
@@ -120,11 +120,10 @@ and respect no-store until an invalidation policy is deployed.
    Preview GET /v1/me/media/{id}. Cancel with DELETE on the same route.
    The existing profile image stays active. Drafts expire after 24 hours
    when the media cleanup worker runs.
-3. GET /v1/admin/media lists pending artist photos and covers from other
-   accounts. Both lists return up to 25 items. Pass next_cursor as cursor
-   until it is empty. A different freshly authenticated moderator reviews drafts and
-   approves via POST /v1/admin/media/{id}/approve. Private fan pictures skip
-   public moderation and cannot be read from the public route.
+3. Completed uploads can be attached immediately. The staff queue contains
+   only legacy pending artist images. Private fan pictures cannot be read
+   from the public route. Each list returns up to 25 items. Pass next_cursor
+   as cursor until it is empty.
 4. PATCH the matching profile with version and picture_id or cover_id.
    Only the active public derivative resolves at /v1/media/{id}.
 

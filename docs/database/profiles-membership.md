@@ -97,7 +97,7 @@ erDiagram
 | profiles.privacy | One settings object per artist, inserted in the same transaction. Only the 13 [defined controls](../modules.md) are accepted. |
 | profiles.previous_name | Retains entered spelling, normalized key and release time. Key and deadline index expedites conflict checks. Only formerly public names redirect. |
 | profiles.reserved | Protected folded names. The deployment seeds platform and administrative terms. |
-| profiles.media | Generated object ID, owner, role and lifecycle state. A partial unique index permits one active image per owner and kind. Uploaded time is required before attachment. Owner ID deliberately outlives the account for object cleanup. |
+| profiles.media | Generated object ID, owner, role and lifecycle state. A partial unique index permits one active image per owner and kind. Uploaded time is required before attachment. The existing approved value means ready for attachment after storage succeeds. Completed legacy pending drafts also qualify. Owner ID deliberately outlives the account for object cleanup. |
 | profiles.event | Durable change history for future consumers. Subject and actor are stable UUIDs without display names. The version is the event schema version. Actor and time index supports the edit limit. |
 | profiles.report | One report per artist, reporter and category. Reports alone never change publication. |
 | identity.deletion | One request per owner, indexed by due time. Restoration removes the row. Identity delivery now has an optional owner foreign key for cleanup. |

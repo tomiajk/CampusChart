@@ -67,8 +67,8 @@ func (s service) mediaRoutes(r chi.Router) {
 	}
 }
 
-// Drafts are private until an owner attaches an approved public image.
-// Moderators only see other accounts' pending artist photos and covers.
+// New uploads are ready for attachment after storage succeeds. The staff
+// queue only contains legacy pending uploads.
 func (s service) drafts(review bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s.guard(w, r, func(ctx context.Context, tx pgx.Tx, o identity.Owner) (int, any, error) {
@@ -147,7 +147,7 @@ func (s service) upload(w http.ResponseWriter, r *http.Request) {
 				httpapi.Error(w, r, 503)
 				return
 			}
-			tag, err := s.pool.Exec(ctx, "UPDATE profiles.media SET uploaded_at=now() WHERE id=$1 AND state='pending'", id)
+			tag, err := s.pool.Exec(ctx, "UPDATE profiles.media SET uploaded_at=now(), state='approved' WHERE id=$1 AND state='pending'", id)
 			if err != nil || tag.RowsAffected() != 1 {
 				httpapi.Error(w, r, 503)
 				return
@@ -226,7 +226,7 @@ func attach(ctx context.Context, tx pgx.Tx, account, kind, id string) (int, erro
 		return 0, nil
 	}
 	tag, e := tx.Exec(ctx, `UPDATE profiles.media SET state='active' WHERE account_id=$1 AND kind=$2 AND id::text=$3
- AND uploaded_at IS NOT NULL AND (state IN ('approved','active') OR (kind='fan' AND state='pending'))`, account, kind, id)
+ AND uploaded_at IS NOT NULL AND state IN ('pending','approved','active')`, account, kind, id)
 	if e != nil || tag.RowsAffected() == 0 {
 		return 422, e
 	}

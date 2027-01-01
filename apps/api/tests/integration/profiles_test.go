@@ -299,11 +299,8 @@ func TestMedia(t *testing.T) {
 			t.Fatal("missing image in queue")
 		}
 	}
-	checkDraft(a, "/v1/me/media", "pending")
 	checkDraft(admin, "/v1/me/media", "")
-	checkDraft(admin, "/v1/admin/media", "pending")
-	f.call(a, "PATCH", artist, jsonMap{"version": 1, "picture_id": id}, 422)
-	f.call(admin, "POST", "/v1/admin/media/"+id+"/approve", nil, 204)
+	f.call(admin, "GET", "/v1/admin/media/"+id, nil, 404)
 	checkDraft(admin, "/v1/admin/media", "")
 	checkDraft(a, "/v1/me/media", "approved")
 	f.call(a, "PATCH", artist, jsonMap{"version": 1, "picture_id": id}, 200)

@@ -99,19 +99,17 @@ export function Drafts({
               onLoad={() => see((ids) => [...ids, id])}
             />
             <p>
-              {kind} · {state}
+              {kind} · {role ? "Ready to use" : state}
             </p>
             {role ? (
               <>
-                {(state === "approved" || role === "fan") && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => choose?.(key, id)}
-                  >
-                    Use {key}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => choose?.(key, id)}
+                >
+                  Use {key}
+                </button>
                 <button type="button" disabled={busy} onClick={() => act(id)}>
                   Cancel {key} upload
                 </button>

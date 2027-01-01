@@ -68,54 +68,21 @@ export async function checkMedia(options) {
     });
     await page.goto("/account/edit");
     await select(0);
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await page.getByText("Send new images for review before saving.").waitFor();
-    const photo = await submit(
-      page,
-      "Send photo for review",
-      "me/media?kind=artist",
-      201,
-    );
     await select(1);
-    const cover = await submit(
-      page,
-      "Send cover for review",
-      "me/media?kind=cover",
-      201,
-    );
-    await call(
-      user,
-      artist,
-      422,
-      { version: joined.version, picture_id: photo.id },
-      "PATCH",
-    );
-    await call(user, "media/" + photo.id, 404);
-    await call(user, "admin/media", 403);
-    const review = await staff.newPage();
-    await review.goto("/staff/media");
-    for (const [label, id] of [
-      ["photo", photo.id],
-      ["cover", cover.id],
-    ]) {
-      const form = review
-        .locator("form")
-        .filter({ hasText: "Approve " + label });
-      await form.locator("input").fill("CASE-1920");
-      await submit(
-        review,
-        "Approve " + label,
-        "admin/media/" + id + "/approve",
-        204,
-      );
-    }
-    await call(user, "media/" + photo.id, 404);
-    await page.reload();
-    for (const label of ["photo", "cover"])
-      await page.getByText("Use " + label, { exact: true }).click();
+    assert.equal(await page.getByText(/for review/i).count(), 0);
     const active = await submit(page, "Save changes", artist, 200, "PATCH");
-    assert.equal(active.picture_id, photo.id);
-    assert.equal(active.cover_id, cover.id);
+    const photo = { id: active.picture_id },
+      cover = { id: active.cover_id };
+    assert.ok(photo.id && cover.id && photo.id !== cover.id);
+    await call(user, "admin/media", 403);
+    const privateDraft = await call(user, "me/media?kind=artist", 201, png);
+    await call(staff, "admin/media/" + privateDraft.id, 404);
+    await call(user, "media/" + privateDraft.id, 404);
+    const queue = await call(staff, "admin/media", 200);
+    assert.ok(
+      !queue.items.some(({ id }) => [photo.id, cover.id, privateDraft.id].includes(id)),
+    );
+    const review = await staff.newPage();
     await review.goto("/artists/" + joined.artist_id);
     for (const label of ["Artist photo", "Artist cover"])
       assert.equal(
@@ -125,9 +92,9 @@ export async function checkMedia(options) {
         }),
         label === "Artist photo" ? 512 : 1200,
       );
-    console.log("Artist approval and publication passed");
+    console.log("Direct artist photo and cover publication passed");
     const artwork = await call(user, "me/artwork", 201, png);
-    const draft = await call(user, "me/media?kind=artist", 201, png);
+    const draft = privateDraft;
     const cancelled = await call(user, "me/media?kind=cover", 201, png);
     await call(user, "me/media/" + cancelled.id, 204, undefined, "DELETE");
     const count = (id) =>

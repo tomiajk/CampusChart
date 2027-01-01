@@ -80,25 +80,6 @@ export function Edit({
     reader.onloadend = () => wait(false);
     reader.readAsDataURL(file);
   }
-  const [epoch, refresh] = useState(0);
-  async function send(k: "photo" | "cover", file: File) {
-    wait(true);
-    warn("");
-    try {
-      await request(
-        "me/media?kind=" + (k === "photo" ? "artist" : "cover"),
-        "POST",
-        file,
-      );
-      stage({ ...uploads, [k]: undefined });
-      set({ ...draft, [k]: p[k] });
-      refresh((n) => n + 1);
-    } catch {
-      warn("Upload failed. Check the image and try again.");
-    } finally {
-      wait(false);
-    }
-  }
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (framing) {
@@ -142,11 +123,6 @@ export function Edit({
             media[k === "photo" ? "picture_id" : "cover_id"] = file;
             continue;
           }
-          if (artist && file) {
-            wait(false);
-            warn("Send new images for review before saving.");
-            return;
-          }
           media[k === "cover" ? "cover_id" : "picture_id"] = file
             ? z
                 .object({ id: uuid })
@@ -185,12 +161,11 @@ export function Edit({
             <>
               {artist && (
                 <p>
-                  Send images for review. Once approved, choose them here and
-                  save changes to publish.
+                  Save changes to publish your photo and cover on your artist
+                  profile.
                 </p>
               )}
               <Drafts
-                key={epoch}
                 role={artist ? "artist" : "fan"}
                 cancel={(id) => {
                   for (const k of ["photo", "cover"] as const)
@@ -235,20 +210,6 @@ export function Edit({
                     JPEG, PNG or WebP · {sample ? 1 : k === "photo" ? 5 : 10}{" "}
                     MiB maximum
                   </small>
-                  {artist &&
-                    !sample &&
-                    !framing &&
-                    uploads[k] instanceof File && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const file = uploads[k];
-                          if (file instanceof File) void send(k, file);
-                        }}
-                      >
-                        Send {k} for review
-                      </button>
-                    )}
                   {uploads[k] instanceof File &&
                     draft[k] &&
                     (framing === k ? (

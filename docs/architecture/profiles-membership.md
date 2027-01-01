@@ -53,19 +53,16 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
     [*] --> Pending: reserve ID
-    Pending --> Uploaded: decode, crop, re-encode and store
-    Uploaded --> Approved: staff review of artist image
-    Uploaded --> Active: owner attaches private fan image
-    Approved --> Active: owner attaches public image
+    Pending --> Ready: decode, crop, re-encode and store
+    Ready --> Active: owner saves profile
     Active --> Discard: replacement or account erasure
     Pending --> Discard: abandoned
-    Uploaded --> Discard: cancelled or expired
-    Approved --> Discard: cancelled or expired
+    Ready --> Discard: cancelled or expired
     Discard --> [*]: worker deletes R2 object and row
 ```
 
-Uploaded denotes a pending row with uploaded_at set. Publication checks the
-owner, media kind, approval and version together. A public GET also checks
+Ready includes successful uploads and previously uploaded pending drafts.
+Publication checks the owner, media kind, upload completion and version together. A public GET also checks
 the current artist state. A stored object never supplies public access by itself.
 
 ## Account deletion
