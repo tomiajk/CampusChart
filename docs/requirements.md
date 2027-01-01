@@ -1327,3 +1327,14 @@ proofs as prerequisites. Expose only the current account ID and session's
 remaining proof lifetime to its owner. Bootstrap remains a deployment-only
 operation. Keep moderation grants separate from governance. Check concurrent
 attempts, invalidation and role separation using the [runbook](guides/staff-render.md).
+
+### 1 January 2027 • Temporary sole administrator on verified staging
+
+For founder testing before the second administrator is available, allow
+one deployment-selected verified account to open a staff session after
+ordinary sign-in. Preserve existing factors, separate staff cookies, audit,
+conflict checks, independent review and normal production controls.
+Invalidate pre-grant sessions. The [handover](guides/staff-render.md)
+requires the original owner and a second verified person to complete
+authenticator proofs before retiring direct access and enabling invitations.
+Check account isolation, writes, logout, repeat deployment and handover.

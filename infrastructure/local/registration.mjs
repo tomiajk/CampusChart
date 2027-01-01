@@ -54,6 +54,31 @@ export async function rehearse({
     await admin.query(
       "INSERT INTO staff.deployment(environment) VALUES('staging'); INSERT INTO membership.institution(state,kind,name,initials,registered_by) VALUES('Lagos','university','Staging Review University','SRU',gen_random_uuid())",
     );
+    if (process.argv.includes("--founder")) {
+      const selected = (
+        await admin.query(
+          "INSERT INTO identity.account(email) VALUES('registration@example.test') RETURNING id",
+        )
+      ).rows[0].id;
+      const seed = read("founder.sql");
+      await admin.query("SELECT set_config('campus.founder',$1,false)", [
+        selected,
+      ]);
+      await admin.query("UPDATE staff.deployment SET environment='production'");
+      await assert.rejects(admin.query(seed), /staging deployment required/);
+      await admin.query("UPDATE staff.deployment SET environment='staging'");
+      await admin.query(seed);
+      await admin.query(seed);
+      assert.equal(
+        (await admin.query("select * from staff.live where founder_direct"))
+          .rowCount,
+        17,
+      );
+      await admin.query(
+        "select set_config('campus.founder',gen_random_uuid()::text,false)",
+      );
+      await assert.rejects(admin.query(seed), /staff already provisioned/);
+    }
     const directory = read("campuses.sql");
     await admin.query(directory);
     const active = async () =>
@@ -236,6 +261,68 @@ export async function rehearse({
         assert.equal(res.status(), status, path);
         return res.json();
       });
+      if (process.argv.includes("--founder")) {
+        const prep = await (
+          await session.request.get("/v1/me/staff-preparation")
+        ).json();
+        assert.equal(prep.founder_direct, role === "artist");
+        assert.equal(
+          (await session.request.get("/v1/staff/dashboard")).status(),
+          403,
+        );
+        if (role === "artist") {
+          await current.goto("/staff/admin");
+          await current
+            .getByRole("button", { name: "Open admin workspace" })
+            .click();
+          await current
+            .getByRole("heading", { name: "Platform snapshot" })
+            .waitFor();
+          for (const path of [
+            "roles",
+            "audit",
+            "cases",
+            "dashboard",
+            "operations",
+          ]) {
+            assert.equal(
+              (await session.request.get("/v1/staff/" + path)).status(),
+              200,
+              path,
+            );
+          }
+          const write = await session.request.post("/v1/admin/institutions", {
+            headers: { ...headers, "X-CC-Reason": "CASE-FOUNDER" },
+            data: {
+              name: "Riverbank Polytechnic",
+              state: "Ondo",
+              initials: "RBP",
+              kind: "polytechnic",
+              departments: [{ faculty: "Science", name: "Physics" }],
+            },
+          });
+          assert.equal(write.status(), 201);
+          assert.equal((await campuses("?q=RBP")).items.length, 1);
+          assert.equal(
+            (
+              await session.request.delete("/v1/staff/session", { headers })
+            ).status(),
+            204,
+          );
+          assert.equal(
+            (await session.request.get("/v1/staff/dashboard")).status(),
+            403,
+          );
+        } else {
+          assert.equal(
+            (
+              await session.request.post("/v1/staff/session", { headers })
+            ).status(),
+            403,
+          );
+        }
+        console.log(role + " founder boundary passed");
+      }
       assert.equal(
         (await session.request.post("/v1/auth/refresh", { headers })).status(),
         200,
@@ -254,6 +341,53 @@ export async function rehearse({
     console.log(
       "Registration, inbox verification, sessions and Google state rejection passed",
     );
+    if (process.argv.includes("--founder")) {
+      const db = newAdmin();
+      await db.connect();
+      try {
+        const { rows } = await db.query(
+          "select id from identity.account where email in ('fan@example.test','registration@example.test') order by email",
+        );
+        assert.equal(rows.length, 2);
+        // Model the two fresh authenticator proofs used by the separate bootstrap rehearsal.
+        await db.query(
+          "update identity.account set factor=uuid_send(gen_random_uuid()) where id=any($1::uuid[])",
+          [rows.map((r) => r.id)],
+        );
+        await db.query(
+          "update identity.session set revoked_at=null,authenticator_until=now()+interval '5 minutes' where account_id=any($1::uuid[])",
+          [rows.map((r) => r.id)],
+        );
+        await run("go", ["run", "./cmd/staff-bootstrap"], api, {
+          DATABASE_URL: owner,
+          CC_STAFF_ENVIRONMENT: "staging",
+          CC_BOOTSTRAP_CONFIRM: "staging",
+          CC_OWNER_ACCOUNT: rows[1].id,
+          CC_ADMIN_ACCOUNT: rows[0].id,
+        });
+        assert.equal(
+          (await db.query("select * from staff.staging_founder")).rowCount,
+          0,
+        );
+        assert.equal(
+          (await db.query("select * from staff.live where founder_direct"))
+            .rowCount,
+          0,
+        );
+        assert.equal(
+          (
+            await db.query(
+              "select * from staff.live where account=$1 and role='access_admin'",
+              [rows[0].id],
+            )
+          ).rowCount,
+          1,
+        );
+        console.log("Founder handover passed");
+      } finally {
+        await db.end();
+      }
+    }
     if (media) {
       const db = newAdmin();
       await db.connect();

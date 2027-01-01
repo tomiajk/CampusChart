@@ -20,9 +20,9 @@ type Owner struct {
 	// The production staff guard supplies it for protected domain operations.
 	Confirm func(revision, payload string) (bool, error)
 	// SessionID binds a second staff credential to this exact login.
-	SessionID    string
-	ID           string
-	Staff, Fresh bool
+	SessionID             string
+	ID                    string
+	Staff, Fresh, Founder bool
 	// Security queues a mandatory warning inside the current owner transaction.
 	Security func(string) error
 }
@@ -63,7 +63,7 @@ func Protect(pool *pgxpool.Pool, c config.Identity) Guard {
 				return denied
 			}
 			var err error
-			code, body, err = action(op.ctx, tx, Owner{SessionID: op.session, ID: op.account, Staff: op.staff, Fresh: op.fresh, Security: op.notify})
+			code, body, err = action(op.ctx, tx, Owner{SessionID: op.session, ID: op.account, Staff: op.staff, Founder: op.founder, Fresh: op.fresh, Security: op.notify})
 			if err != nil {
 				return err
 			}

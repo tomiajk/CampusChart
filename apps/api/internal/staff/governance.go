@@ -33,7 +33,18 @@ func Bootstrap(ctx context.Context, pool *pgxpool.Pool, env, owner, admin string
 			return err
 		}
 		if provisioned {
-			return errors.New("staff already provisioned")
+			// The existing owner and a distinct administrator can graduate staging
+			// to normal MFA governance. A failed proof rolls the marker deletion back.
+			if env != "staging" {
+				return errors.New("staff already provisioned")
+			}
+			tag, err := tx.Exec(ctx, "DELETE FROM staff.staging_founder WHERE account=$1 AND EXISTS(SELECT FROM staff.live WHERE account=$1 AND role='owner')", owner)
+			if err != nil {
+				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return errors.New("staff already provisioned")
+			}
 		}
 		for account, role := range map[string]string{owner: "owner", admin: "access_admin"} {
 			tag, err := tx.Exec(ctx, `UPDATE identity.account a SET staff=true WHERE id=$1 AND factor IS NOT NULL AND email_verified_at IS NOT NULL
@@ -45,6 +56,13 @@ func Bootstrap(ctx context.Context, pool *pgxpool.Pool, env, owner, admin string
 			}
 			if tag.RowsAffected() != 1 {
 				return errors.New("bootstrap requires two verified and recently authenticated accounts")
+			}
+			if provisioned && role == "owner" {
+				// The identity update above invalidates prior sessions and proofs.
+				if _, err = tx.Exec(ctx, "INSERT INTO staff.audit(environment,actor,role,operation,target,reason,request_id,outcome,high_impact) VALUES('staging',$1,'owner','end-founder',$1::uuid::text,'deployment','bootstrap',201,true)", account); err != nil {
+					return err
+				}
+				continue
 			}
 			if _, err = tx.Exec(ctx, "INSERT INTO staff.principal(account,environment) VALUES($1,$2)", account, env); err != nil {
 				return err

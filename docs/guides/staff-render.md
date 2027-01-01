@@ -1,5 +1,32 @@
 # Verified Render staff access
 
+## Sole founder on verified staging
+
+For initial single-person testing only, set CC_STAGING_FOUNDER_ID on
+the staging migration service to the verified account UUID. Run the
+normal accounts deployment with CC_PROVISION_ACCOUNTS=yes, without
+two-person bootstrap variables. Confirm the founder log and transaction
+commit. Clear the UUID and suspend the migration service. Clearing the
+input does not remove the grant. Never put account IDs into public source.
+
+The owner signs in again and chooses **Open admin workspace** at
+/staff/admin. Existing factors are respected. All 17 current roles are
+granted and audited. Conflicts and protected decisions requiring a
+different person remain enforced. This concentrates privileges in a single
+login. Keep this arrangement limited to staging. The existing 30-day
+inactivity rule still applies.
+
+To move to team administration, enroll the founder and a second person
+in MFA and follow the timed procedure below with the same owner. The
+command removes the singleton and adds the access administrator atomically.
+Existing owner roles remain until explicitly revoked. The standard
+independent invitation process then applies.
+
+Run node stack.mjs --registration --founder in infrastructure/local after
+building the web app. This checks the real browser sign-in, admin dashboard,
+institution creation, ordinary account rejection, staff logout and a
+handover using disposable proof fixtures.
+
 ## Before the timed step
 
 Use two different people with verified emails. Each signs in, finishes

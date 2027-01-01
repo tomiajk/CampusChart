@@ -1,10 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { challenge, request } from "../../services/account";
 
 export function Session({
   onVerified,
   preparation = false,
 }: { onVerified?: () => Promise<void>; preparation?: boolean } = {}) {
+  const [founder, direct] = useState(false);
+  useEffect(() => {
+    if (onVerified) return;
+    let active = true;
+    request("me/staff-preparation")
+      .then((result) => {
+        if (
+          active &&
+          (result as { founder_direct?: boolean })?.founder_direct === true
+        )
+          direct(true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [onVerified]);
   const [ticket, set] = useState("");
   const [error, warn] = useState("");
   const [busy, wait] = useState(false);
@@ -12,6 +29,11 @@ export function Session({
     wait(true);
     warn("");
     try {
+      if (founder && !onVerified) {
+        await request("staff/session", "POST");
+        window.location.reload();
+        return;
+      }
       if (!ticket) {
         set(
           challenge.parse(
@@ -40,6 +62,21 @@ export function Session({
       wait(false);
     }
   }
+  if (founder && !onVerified)
+    return (
+      <section className="caseBox staffPanel">
+        <h2>Founder access</h2>
+        <p>Open the staging workspace with your signed-in account.</p>
+        {error && <p role="alert">Sign in again to open the workspace.</p>}
+        <button
+          className="caseSubmit"
+          disabled={busy}
+          onClick={() => enter(new FormData())}
+        >
+          Open admin workspace
+        </button>
+      </section>
+    );
   return (
     <form
       className="caseBox staffPanel"

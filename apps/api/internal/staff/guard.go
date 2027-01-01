@@ -71,7 +71,7 @@ func Register(r chi.Router, base identity.Guard, flags modules.Set, env string) 
 				if err != nil {
 					return 0, nil, err
 				}
-				return 200, object{"account_id": u.ID, "proof_seconds": seconds}, nil
+				return 200, object{"account_id": u.ID, "proof_seconds": seconds, "founder_direct": env == "staging" && u.Founder}, nil
 			})
 		})
 		s.routes(r, guard)
@@ -166,6 +166,10 @@ func (o operation) authorize(r *http.Request, path string, fn identity.Owned) (i
  NOT EXISTS(SELECT FROM profiles.owner WHERE account_id=a.id AND suspended)
  FROM identity.session s JOIN identity.account a ON a.id=s.account_id WHERE s.id=$1 AND a.id=$2`, o.SessionID, o.ID, o.env).Scan(&strong); err != nil {
 		return 0, nil, err
+	}
+	// Keep invitation acceptance and protected dual-review actions independent.
+	if o.env == "staging" && o.Founder && !accept {
+		strong = true
 	}
 	if (r.Method != "GET" && !logout || strings.Contains(path, "/support/")) && !strong {
 		return finish(403, nil)

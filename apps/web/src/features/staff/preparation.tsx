@@ -7,9 +7,11 @@ import { request } from "../../services/account";
 import { Session } from "./session";
 const status = z.object({
   account_id: uuid,
+  founder_direct: z.boolean(),
   proof_seconds: z.number().int().nonnegative(),
 });
 export function Preparation() {
+  const [founder, direct] = useState(false);
   const [id, setID] = useState(""),
     [expires, setExpires] = useState(0),
     [now, tick] = useState(0),
@@ -18,6 +20,7 @@ export function Preparation() {
     const start = Date.now();
     try {
       const data = status.parse(await request("me/staff-preparation"));
+      direct(data.founder_direct);
       setID(data.account_id);
       setExpires(start + data.proof_seconds * 1000);
       tick(Date.now());
@@ -57,7 +60,9 @@ export function Preparation() {
             Share only this ID privately with your administrator. Keep your
             codes and setup key private.
           </p>
-          {seconds > 0 ? (
+          {founder ? (
+            <Link href="/staff/admin">Go to administration</Link>
+          ) : seconds > 0 ? (
             <p>
               Authenticator proof active for {seconds} seconds. After
               provisioning, <Link href="/staff/roles">sign in to staff</Link>{" "}

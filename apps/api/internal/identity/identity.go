@@ -76,7 +76,7 @@ type operation struct {
 	req                     *http.Request
 	account, session, email string
 	generation              int64
-	fresh, staff            bool
+	fresh, staff, founder   bool
 	authenticator           bool
 	factor                  []byte
 	step                    int64

@@ -2913,15 +2913,16 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [account_id, proof_seconds]
+                required: [account_id, proof_seconds, founder_direct]
                 properties:
                   account_id: {$ref: '#/components/schemas/UUID'}
                   proof_seconds: {type: integer, minimum: 0}
+                  founder_direct: {type: boolean, description: Direct staff session available only for a provisioned staging founder}
         default: {$ref: '#/components/responses/IdentityError'}
   /v1/staff/session:
     post:
       operationId: createStaffSession
-      summary: Open or replace the staff cookie after M01 authenticator step-up
+      summary: Open or replace the staff cookie after M01 step-up or verified staging founder login
       security: [{Access: []}]
       parameters:
         - {$ref: '#/components/parameters/Mutation'}

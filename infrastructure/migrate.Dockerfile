@@ -10,6 +10,6 @@ RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /staff-bootstrap ./cmd/sta
 FROM alpine:3.22
 RUN apk add --no-cache postgresql17-client busybox-extras && mkdir /empty
 COPY --from=build /migrate /staff-bootstrap /app/
-COPY infrastructure/campuses.sql infrastructure/accounts.sh infrastructure/demo*.sql infrastructure/public-reader.sql infrastructure/bootstrap.sh /app/
+COPY infrastructure/founder.sql infrastructure/campuses.sql infrastructure/accounts.sh infrastructure/demo*.sql infrastructure/public-reader.sql infrastructure/bootstrap.sh /app/
 USER 65532:65532
 CMD ["sh", "/app/bootstrap.sh"]

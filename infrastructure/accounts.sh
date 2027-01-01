@@ -36,6 +36,20 @@ GRANT CONNECT ON DATABASE campuschart_accounts TO cc_account_api,cc_account_work
 INSERT INTO staff.deployment(environment) VALUES ('staging') ON CONFLICT DO NOTHING;
 \i /app/campuses.sql
 \i /tmp/accounts.sql
+\getenv founder CC_STAGING_FOUNDER_ID
+\if :{?founder}
+SELECT length(:'founder') > 0 AS provision \gset
+\if :provision
+SET LOCAL campus.founder = :'founder';
+\i /app/founder.sql
+SELECT EXISTS(SELECT FROM staff.live WHERE founder_direct AND role='owner') AS direct \gset
+\if :direct
+\echo Staging founder direct access ready
+\else
+\echo Staging founder requires authenticator
+\endif
+\endif
+\endif
 COMMIT;
 SQL
 echo "Account database and role grants committed"

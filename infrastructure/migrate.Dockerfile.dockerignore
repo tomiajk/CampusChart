@@ -11,3 +11,4 @@
 !infrastructure/demo*.sql
 !infrastructure/accounts.sh
 !infrastructure/campuses.sql
+!infrastructure/founder.sql

@@ -58,7 +58,7 @@ func continueLogin(o *operation, in continuation) (result, error) {
 }
 
 func (o *operation) login() (result, error) {
-	if o.staff && o.factor == nil {
+	if o.staff && !o.founder && o.factor == nil {
 		return status(403), nil
 	}
 	if o.factor != nil {
@@ -86,7 +86,7 @@ func matchStep(secret, code string, now time.Time, last int64) int64 {
 
 func (o *operation) checkFactor(code string) (result, error) {
 	if o.factor == nil {
-		if o.staff {
+		if o.staff && !o.founder {
 			return status(403), nil
 		}
 		return result{}, nil

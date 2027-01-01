@@ -99,3 +99,20 @@ sequenceDiagram
 No schema changes. The row lock serializes competing operators. A separate
 read after locking observes the winner under PostgreSQL Read Committed.
 No web request can launch the command. See [Render procedure](../guides/staff-render.md).
+
+## Temporary founder mode
+
+```mermaid
+sequenceDiagram
+    Deployment->>DB: Lock staging deployment and select verified UUID
+    Deployment->>DB: Revoke prior logins, grant roles and record audit
+    Founder->>API: Sign in normally
+    API->>DB: Check live staging owner and factor status
+    Founder->>API: Open admin workspace
+    API-->>Founder: Separate staff session bound to current sign-in
+    Founder->>API: Request administrative change
+    API->>DB: Check live scope, conflicts, approvals and audit
+``
+
+The exception is tied to one database principal. It cannot be selected
+by an HTTP client. See [staging operations](../guides/staff-render.md).

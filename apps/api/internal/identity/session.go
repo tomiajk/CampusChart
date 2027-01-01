@@ -30,6 +30,11 @@ func closed() result {
 
 func (o *operation) load(id string) error {
 	err := o.row("SELECT id::text,email,generation,staff,factor,last_step FROM identity.account WHERE id=$1 FOR UPDATE", id).Scan(&o.account, &o.email, &o.generation, &o.staff, &o.factor, &o.step)
+	o.founder = false
+	if err == nil && o.staff && o.factor == nil {
+		// Only the deployment-provisioned staging owner can sign in without a factor.
+		err = o.row("SELECT EXISTS(SELECT FROM staff.live WHERE account=$1 AND environment='staging' AND role='owner' AND founder_direct)", id).Scan(&o.founder)
+	}
 	return err
 }
 
@@ -52,7 +57,7 @@ func (o *operation) authenticate(refresh bool) error {
 	if err = o.load(id); err != nil {
 		return err
 	}
-	if o.staff && o.factor == nil {
+	if o.staff && !o.founder && o.factor == nil {
 		return pgx.ErrNoRows
 	}
 	return o.row("UPDATE identity.session SET last_used=now() WHERE account_id=$1 AND "+column+"=$2 AND "+live+condition+" RETURNING id::text,coalesce(fresh_until>now(),false)", id, digest).Scan(&o.session, &o.fresh)

@@ -85,3 +85,22 @@ expiry. Bootstrap, grants, actions and audit are described in the
 [staff guide](../modules/staff.md). Ordinary and high-impact audit retention
 targets are 24 and 36 months. No automatic audit purge or external archive
 is installed. Provision an independently protected copy before live use.
+
+## Migration 033 • Staging founder
+
+```mermaid
+erDiagram
+    STAFF_PRINCIPAL ||--o| STAGING_FOUNDER : designates
+    STAGING_FOUNDER {
+        boolean singleton PK
+        uuid account FK
+        timestamptz created_at
+    }
+``
+
+The true-only primary key allows one designation. Account is unique and
+references the principal. created_at records the grant time. Only the
+migration owner manages this row. staff.live exposes founder_direct for
+the designated staging principal without a configured factor. The usual
+active, inactivity, suspension, deletion, expiry and revocation filters
+apply. No designation is seeded by the schema migration.
