@@ -92,3 +92,18 @@ sequenceDiagram
         end
     end
 ```
+
+## Phase 20.7 • Artist identity
+
+```mermaid
+sequenceDiagram
+    Artist->>API: Request verification of own active profile
+    API->>DB: Lock profile, record request, increment version and append event
+    Reviewer->>API: Read pending queue and load current artist version
+    Reviewer->>API: Verify or decline with version and reference
+    API->>DB: Commit decision, profile event and staff audit
+    Artist->>API: Read status or resubmit after decline
+    MusicReviewer->>API: Load frozen submission and separate public artist profile
+``
+
+Public badge lookup failures do not substitute a negative decision.

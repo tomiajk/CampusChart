@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { uuid } from "../../../lib/charts";
 import { request, AccountError } from "../../../services/account";
@@ -19,6 +20,7 @@ const state = z
 const actions = [
   "verify",
   "unverify",
+  "decline",
   "official",
   "unofficial",
   "suspend",
@@ -33,6 +35,28 @@ export default function Artists() {
   const [message, say] = useState("");
   const [proposal, share] = useState("");
   const path = "admin/artists/" + id;
+  const [queue, setQueue] = useState<{ id: string; username: string }[]>([]);
+  const [queueStatus, report] = useState("Loading verification requests…");
+  async function refresh() {
+    try {
+      const data = z
+        .object({
+          items: z.array(z.object({ id: uuid, username: z.string() })),
+        })
+        .parse(await request("admin/artists"));
+      setQueue(data.items);
+      report(data.items.length ? "" : "No pending requests.");
+    } catch (e) {
+      setQueue([]);
+      report("Verification requests unavailable.");
+      if (e instanceof AccountError && [401, 403].includes(e.status))
+        deny(true);
+    }
+  }
+  useEffect(() => {
+    void refresh();
+  }, []);
+
   function failure(e: unknown) {
     show(undefined);
     if (e instanceof AccountError) {
@@ -45,16 +69,18 @@ export default function Artists() {
     }
     say("Could not confirm artist status. Check access and reload the artist.");
   }
-  async function lookup(e: FormEvent) {
-    e.preventDefault();
+  async function lookup(target: string) {
+    if (busy) return;
+    setId(target);
     show(undefined);
     say("");
     share("");
     deny(false);
-    if (!uuid.safeParse(id).success) return say("Enter a valid artist UUID.");
+    if (!uuid.safeParse(target).success)
+      return say("Enter a valid artist UUID.");
     wait(true);
     try {
-      show(state.parse(await request(path)));
+      show(state.parse(await request("admin/artists/" + target)));
     } catch (e) {
       failure(e);
     } finally {
@@ -94,6 +120,7 @@ export default function Artists() {
       } else {
         show(state.parse(await request(path)));
         say("Artist status updated.");
+        void refresh();
       }
     } catch (e) {
       failure(e);
@@ -106,12 +133,42 @@ export default function Artists() {
       <StaffNav active="Artist administration" />
       <section id="staff-content" className="joinForm">
         <h1>Artist administration</h1>
-        <form onSubmit={lookup}>
+        <h2>Verification requests</h2>
+        <p>
+          Review public identity and music links independently before awarding a
+          badge. The oldest 50 requests appear first.
+        </p>
+        <button
+          className="dashButton"
+          disabled={busy}
+          onClick={() => refresh()}
+        >
+          Refresh requests
+        </button>
+        <p role="status">{queueStatus}</p>
+        {queue.map((item) => (
+          <button
+            type="button"
+            className="lineCC"
+            key={item.id}
+            disabled={busy}
+            onClick={() => lookup(item.id)}
+          >
+            Review {item.username}
+          </button>
+        ))}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void lookup(id);
+          }}
+        >
           <fieldset disabled={busy}>
             <label>
               Artist ID
               <input
                 required
+                disabled={busy}
                 value={id}
                 onChange={(e) => {
                   setId(e.target.value.trim().toLowerCase());
@@ -128,6 +185,13 @@ export default function Artists() {
         {current && (
           <>
             <h2>Version {current.version}</h2>
+            <Link
+              href={"/artists/" + id}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect public artist profile ↗
+            </Link>
             <p>
               {current.suspended ? "Suspended" : "No administrative suspension"}{" "}
               · {current.artist_verified ? "Verified" : "Unverified"} ·{" "}
@@ -147,6 +211,12 @@ export default function Artists() {
                     ? "Remove verification"
                     : "Verify artist"}
                 </button>
+                {!current.artist_verified &&
+                  queue.some((item) => item.id === id) && (
+                    <button type="submit" name="action" value="decline">
+                      Decline request
+                    </button>
+                  )}
                 <button
                   name="action"
                   type="submit"

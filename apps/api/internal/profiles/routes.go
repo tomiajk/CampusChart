@@ -46,6 +46,9 @@ func Register(r chi.Router, p *pgxpool.Pool, g identity.Guard, enabled modules.S
 		r.Get("/v1/artists/{id}", s.public)
 		r.Get("/@{name}", s.public)
 		r.Post("/v1/artists/{id}/reports", s.report)
+		r.Get("/v1/me/artist-verification", s.verification)
+		r.Post("/v1/me/artist-verification", s.verification)
+		r.Get("/v1/admin/artists", s.verificationQueue)
 		r.Get("/v1/admin/artists/{id}", s.reviewState)
 		r.Patch("/v1/admin/artists/{id}", s.moderate)
 	}
@@ -215,7 +218,15 @@ func (s service) moderate(w http.ResponseWriter, r *http.Request) {
 		case "suspend", "reinstate":
 			_, e = tx.Exec(ctx, "UPDATE profiles.owner SET administrative_suspend=$2 WHERE account_id=$1", owner, in.Action == "suspend")
 		case "verify", "unverify":
-			_, e = tx.Exec(ctx, "UPDATE profiles.artist SET verified=$2 WHERE account_id=$1", owner, in.Action == "verify")
+			_, e = tx.Exec(ctx, "UPDATE profiles.artist SET verified=$2,verification_requested_at=NULL,verification_declined_at=NULL WHERE account_id=$1", owner, in.Action == "verify")
+		case "decline":
+			result, err := tx.Exec(ctx, "UPDATE profiles.artist SET verification_requested_at=NULL,verification_declined_at=now() WHERE account_id=$1 AND verification_requested_at IS NOT NULL", owner)
+			if err != nil {
+				return 0, nil, err
+			}
+			if result.RowsAffected() != 1 {
+				return 409, nil, nil
+			}
 		case "official", "unofficial":
 			_, e = tx.Exec(ctx, "UPDATE profiles.artist SET official=$2 WHERE account_id=$1", owner, in.Action == "official")
 		default:

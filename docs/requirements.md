@@ -1346,3 +1346,14 @@ and live global owner or analyst access. Read this hint privately and refresh
 on focus. Staff session creation and every protected request retain server
 authorization. Check the founder link and ordinary fan exclusion through
 the registration rehearsal with --founder.
+
+### 1 January 2027 • Phase 20.7 artist identity and release review
+
+Configured artists may request manual review of their public identity
+and linked music profiles. No student documents, campus checks or new
+personal evidence are collected. Repeat pending requests keep their place.
+A decline allows resubmission. Moderators cannot verify themselves.
+A request increments the profile version to invalidate older decisions.
+The release desk shows current public identity separately from the frozen
+recording. Keep artwork inspection, credits, rights checks, conflict rules,
+chart eligibility and scoring unchanged. See [acceptance](testing/phase-20-7.md).

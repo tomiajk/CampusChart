@@ -175,6 +175,26 @@ export async function checkStudio({
     const preview = await review(route);
     assert.equal(preview.version, version);
     assert.equal(preview.metadata.title, edited.metadata.title);
+    if (delay === 600000) {
+      const desk = await staff.newPage();
+      await desk.goto("/staff/submissions");
+      await desk
+        .locator(".staffNote")
+        .filter({ hasText: submission_id })
+        .getByRole("button", { name: "Inspect submission" })
+        .click();
+      await desk
+        .getByText("Local Artist · Artist not verified", { exact: true })
+        .waitFor();
+      await desk.getByRole("button", { name: "Inspect 512px" }).click();
+      const cover = desk.getByAltText("Cover for " + edited.metadata.title);
+      await cover.waitFor();
+      await cover.evaluate((image) => image.decode());
+      await desk.close();
+      console.log(
+        "Release reviewer identity and private artwork inspection passed",
+      );
+    }
     await review(route + "/artwork");
     const started = await review(route + "/start", { version });
     const publish_at = new Date(Date.now() + delay).toISOString();

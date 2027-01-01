@@ -160,3 +160,23 @@ with the start of its own competitive period. A retirement removes new
 selection and discovery only. Privacy controls do not rewrite membership.
 Account erasure removes personal membership rows. Future published editions
 must keep their own immutable institution, rank and score snapshots.
+
+## 034 • Artist application status
+
+```mermaid
+erDiagram
+  PROFILES_OWNER ||--o| PROFILES_ARTIST : owns
+  PROFILES_ARTIST {
+    uuid id PK
+    uuid account_id FK
+    boolean verified
+    timestamptz verification_requested_at
+    timestamptz verification_declined_at
+  }
+``
+
+Nullable timestamps mark the current pending request or decline. At most one
+can be set. Verified artists have neither. Both null on an unverified profile
+means available. The partial index orders pending applications by timestamp
+and artist ID. Existing profile events and staff audit retain decision history.
+The application fields follow the artist row through account deletion.

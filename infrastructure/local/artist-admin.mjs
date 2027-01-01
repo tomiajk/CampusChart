@@ -70,9 +70,43 @@ export async function checkArtistAdmin(options) {
           .waitFor();
       }
     }
+    const application = "me/artist-verification";
+    await call(owner, "admin/artists", 403);
+    await call(other, "admin/artists", 403);
+    assert.equal((await call(owner, application)).state, "available");
+    const applicant = await owner.newPage();
+    await applicant.goto("/account/verification");
+    await applicant
+      .getByRole("button", { name: "Request verification" })
+      .click();
+    await applicant.getByText("Verification pending review").waitFor();
+    assert.equal((await call(owner, application, 200, {})).state, "pending");
+    const pending = await call(first, "admin/artists");
+    assert.deepEqual(
+      pending.items.map((item) => item.id),
+      [id],
+    );
+    await a.goto("/staff/artists");
+    await a.getByRole("button", { name: "Review ArtistReview" }).click();
+    await act(a, "Decline request");
+    assert.equal((await call(owner, application)).state, "declined");
+    await applicant.reload();
+    await applicant.getByText(/Your request was declined/).waitFor();
+    await applicant
+      .getByRole("button", { name: "Request verification" })
+      .click();
+    await applicant.getByText("Verification pending review").waitFor();
     await load(a);
     await load(b);
     await act(a, "Verify artist");
+    assert.equal((await call(owner, application)).state, "verified");
+    await call(owner, application, 409, {});
+    assert.equal((await call(first, "admin/artists")).items.length, 0);
+    await applicant.goto("/account/verification/status");
+    await applicant.getByRole("heading", { name: "Verified artist" }).waitFor();
+    console.log(
+      "Verification application, queue, decline, resubmission and badge passed",
+    );
     await act(b, "Mark official institution", 409);
     await act(a, "Mark official institution");
     const flags = await call(owner, publicPath);

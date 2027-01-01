@@ -67,6 +67,75 @@ function ArtistBadge({ id }: { id?: string }) {
   );
 }
 
+const application = z.object({
+  state: z.enum(["available", "pending", "declined", "verified"]),
+});
+function ArtistRequest() {
+  const [state, setState] = useState<z.infer<typeof application>["state"]>();
+  const [busy, wait] = useState(false);
+  const [error, warn] = useState(false);
+  async function load(send = false) {
+    wait(true);
+    warn(false);
+    try {
+      setState(
+        application.parse(
+          await request("me/artist-verification", send ? "POST" : "GET"),
+        ).state,
+      );
+    } catch {
+      warn(true);
+    } finally {
+      wait(false);
+    }
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+  return (
+    <section>
+      <h2>Artist identity</h2>
+      <p>
+        Reviewers use your public artist profile and linked music accounts.
+        Check your links before requesting a badge. Verification does not affect
+        release approval or chart scores.
+      </p>
+      <Link className="lineCC" href="/account/platforms">
+        Review platform links ›
+      </Link>
+      {error ? (
+        <p role="alert">
+          Could not confirm your request.{" "}
+          <button className="dashButton" onClick={() => load()}>
+            Check again
+          </button>
+        </p>
+      ) : state === "pending" ? (
+        <p role="status">Verification pending review</p>
+      ) : state === "verified" ? (
+        <p role="status">Verified artist</p>
+      ) : state ? (
+        <>
+          {state === "declined" && (
+            <p>
+              Your request was declined. Update your public profile and links
+              before applying again.
+            </p>
+          )}
+          <button
+            className="dashButton blackCC"
+            disabled={busy}
+            onClick={() => load(true)}
+          >
+            Request verification
+          </button>
+        </>
+      ) : (
+        <p>Checking status…</p>
+      )}
+    </section>
+  );
+}
 export function Verification({
   profile,
   sample,
@@ -148,14 +217,7 @@ export function Verification({
           ) : status ? (
             <ArtistBadge id={profile.artistId} />
           ) : (
-            <>
-              <h2>Artist identity</h2>
-              <p>
-                Check whether your public artist profile has a verified badge.
-                Choosing a campus does not verify your identity.
-              </p>
-              <p>Verification applications are currently unavailable.</p>
-            </>
+            <ArtistRequest />
           )}
           <Link
             className="dashButton blackCC"

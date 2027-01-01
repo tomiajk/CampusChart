@@ -505,6 +505,48 @@ paths:
           headers:
             X-Request-ID: {$ref: '#/components/headers/RequestID'}
         default: {$ref: '#/components/responses/ProfileError'}
+  /v1/me/artist-verification:
+    get:
+      operationId: artistVerificationStatus
+      summary: Read own artist identity review status
+      security: [{Access: []}]
+      responses:
+        "200": {$ref: '#/components/responses/VerificationStatus'}
+        default: {$ref: '#/components/responses/ProfileError'}
+    post:
+      operationId: requestArtistVerification
+      summary: Request identity review or return the existing pending application
+      security: [{Access: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Mutation'}
+      responses:
+        "200": {$ref: '#/components/responses/VerificationStatus'}
+        default: {$ref: '#/components/responses/ProfileError'}
+  /v1/admin/artists:
+    get:
+      operationId: artistVerificationQueue
+      summary: Oldest 50 pending requests excluding the reviewer
+      security: [{Access: [], StaffSession: []}]
+      responses:
+        "200":
+          description: Artist verification requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: object
+                      required: [id, username, requested_at]
+                      properties:
+                        id: {$ref: '#/components/schemas/UUID'}
+                        username: {type: string}
+                        requested_at: {type: string, format: date-time}
+        default: {$ref: '#/components/responses/ProfileError'}
   /v1/admin/artists/{id}:
     get:
       operationId: getModerationState
@@ -3369,6 +3411,15 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/GoogleURL'}
+    VerificationStatus:
+      description: Current artist identity review status
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [state]
+            properties:
+              state: {type: string, enum: [available, pending, declined, verified]}
     Devices:
       description: Active device sessions.
       headers:
@@ -5023,7 +5074,7 @@ components:
       required: [version, action]
       properties:
         version: {type: integer, minimum: 0}
-        action: {type: string, enum: [suspend, reinstate, verify, unverify, official, unofficial]}
+        action: {type: string, enum: [suspend, reinstate, verify, unverify, decline, official, unofficial]}
     Report:
       type: object
       additionalProperties: false

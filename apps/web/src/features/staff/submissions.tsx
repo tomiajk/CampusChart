@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, type FormEvent } from "react";
+import Link from "next/link";
+import { z } from "zod";
 import { AccountError, request } from "../../services/account";
 import { Portrait } from "../../components/portrait";
 import { terms, complete, type Terms } from "../studio/model";
@@ -20,6 +22,48 @@ import {
 } from "./submission-model";
 
 const path = "staff/submissions";
+function ReviewerArtist({ id }: { id: string }) {
+  const [label, show] = useState("Checking artist identity…");
+  useEffect(() => {
+    let active = true;
+    request("artists/" + id)
+      .then((data) => {
+        const artist = z
+          .object({
+            artist_id: z.literal(id),
+            username: z.string(),
+            artist_verified: z.boolean(),
+          })
+          .parse(data);
+        if (active)
+          show(
+            artist.username +
+              (artist.artist_verified
+                ? " · Verified artist"
+                : " · Artist not verified"),
+          );
+      })
+      .catch(() => {
+        if (active) show("Artist identity unavailable");
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return (
+    <section className="staffPanel">
+      <h3>Primary artist</h3>
+      <p>{label}</p>
+      <Link href={"/artists/" + id} target="_blank" rel="noopener noreferrer">
+        Inspect public profile ↗
+      </Link>
+      <p>
+        The badge confirms identity only. Check recording rights and artwork
+        separately.
+      </p>
+    </section>
+  );
+}
 function RecordInfo({ row, labels }: { row: Detail; labels: Terms }) {
   const s = row.submission,
     m = row.metadata;
@@ -181,6 +225,7 @@ function Review({
     <fieldset disabled={busy || loading}>
       <div className="staffColumns">
         <div>
+          {!sample && <ReviewerArtist key={row.artist} id={row.artist} />}
           <RecordInfo row={row} labels={labels} />
         </div>
         <div>
