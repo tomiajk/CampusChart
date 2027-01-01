@@ -1338,3 +1338,11 @@ Invalidate pre-grant sessions. The [handover](guides/staff-render.md)
 requires the original owner and a second verified person to complete
 authenticator proofs before retiring direct access and enabling invitations.
 Check account isolation, writes, logout, repeat deployment and handover.
+
+### 1 January 2027 • Account menu dashboard access
+
+Show Admin Dashboard beside Account settings only with an enabled dashboard
+and live global owner or analyst access. Read this hint privately and refresh
+on focus. Staff session creation and every protected request retain server
+authorization. Check the founder link and ordinary fan exclusion through
+the registration rehearsal with --founder.

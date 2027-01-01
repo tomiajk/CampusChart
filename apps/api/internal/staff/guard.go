@@ -65,13 +65,15 @@ func Register(r chi.Router, base identity.Guard, flags modules.Set, env string) 
 		r.Get("/v1/me/staff-preparation", func(w http.ResponseWriter, r *http.Request) {
 			base(w, r, func(ctx context.Context, tx pgx.Tx, u identity.Owner) (int, any, error) {
 				var seconds int
+				var dashboard bool
 				err := tx.QueryRow(ctx, `SELECT CASE WHEN a.email_verified_at IS NOT NULL AND a.factor IS NOT NULL THEN
- greatest(0,floor(extract(epoch FROM s.authenticator_until-now()))::int) ELSE 0 END
- FROM identity.session s JOIN identity.account a ON a.id=s.account_id WHERE s.id=$1 AND a.id=$2`, u.SessionID, u.ID).Scan(&seconds)
+ greatest(0,floor(extract(epoch FROM s.authenticator_until-now()))::int) ELSE 0 END,
+ EXISTS(SELECT FROM staff.live WHERE account=a.id AND environment=$3 AND scope='*' AND role=ANY($4))
+ FROM identity.session s JOIN identity.account a ON a.id=s.account_id WHERE s.id=$1 AND a.id=$2`, u.SessionID, u.ID, env, roles("/v1/staff/dashboard")).Scan(&seconds, &dashboard)
 				if err != nil {
 					return 0, nil, err
 				}
-				return 200, object{"account_id": u.ID, "proof_seconds": seconds, "founder_direct": env == "staging" && u.Founder}, nil
+				return 200, object{"account_id": u.ID, "proof_seconds": seconds, "dashboard_access": flags[modules.StaffDashboard] && dashboard, "founder_direct": env == "staging" && u.Founder}, nil
 			})
 		})
 		s.routes(r, guard)

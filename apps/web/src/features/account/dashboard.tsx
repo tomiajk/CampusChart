@@ -8,6 +8,7 @@ import { PrivateRecords } from "./records";
 import { campus } from "../charts/history";
 import Link from "next/link";
 import {
+  LayoutDashboard,
   ArrowLeft,
   Settings,
   Pencil,
@@ -26,6 +27,37 @@ import { account, type Account } from "./model";
 import { getDemo, saveDemo } from "./demo";
 import { Portrait } from "../../components/portrait";
 import { VerificationLink } from "./verification-link";
+
+function AdminDashboardLink() {
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let sequence = 0;
+    async function check() {
+      const current = ++sequence;
+      try {
+        const data = z
+          .object({ dashboard_access: z.boolean() })
+          .parse(await request("me/staff-preparation"));
+        if (active && sequence === current) setAllowed(data.dashboard_access);
+      } catch {
+        if (active && sequence === current) setAllowed(false);
+      }
+    }
+    void check();
+    window.addEventListener("focus", check);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  return allowed ? (
+    <Link className="lineCC" href="/staff/admin" prefetch={false}>
+      <LayoutDashboard aria-hidden />
+      <span>Admin Dashboard</span>›
+    </Link>
+  ) : null;
+}
 
 export function Bar({ title }: { title: string }) {
   const home = title === "My profile";
@@ -454,6 +486,7 @@ export function Dashboard({
               </div>
             </div>
           )}
+          {!sample && <AdminDashboardLink />}
           <Link className="lineCC" href="/account/settings">
             Account settings ›
           </Link>

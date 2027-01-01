@@ -266,12 +266,18 @@ export async function rehearse({
           await session.request.get("/v1/me/staff-preparation")
         ).json();
         assert.equal(prep.founder_direct, role === "artist");
+        assert.equal(prep.dashboard_access, role === "artist");
+        const dashboardLink = current.getByRole("link", {
+          name: /Admin Dashboard/,
+        });
+        if (role === "fan") assert.equal(await dashboardLink.count(), 0);
         assert.equal(
           (await session.request.get("/v1/staff/dashboard")).status(),
           403,
         );
         if (role === "artist") {
-          await current.goto("/staff/admin");
+          await dashboardLink.click();
+          await current.waitForURL("**/staff/admin");
           await current
             .getByRole("button", { name: "Open admin workspace" })
             .click();

@@ -2913,10 +2913,11 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [account_id, proof_seconds, founder_direct]
+                required: [account_id, proof_seconds, founder_direct, dashboard_access]
                 properties:
                   account_id: {$ref: '#/components/schemas/UUID'}
                   proof_seconds: {type: integer, minimum: 0}
+                  dashboard_access: {type: boolean, description: Current live global dashboard grant and enabled dashboard module}
                   founder_direct: {type: boolean, description: Direct staff session available only for a provisioned staging founder}
         default: {$ref: '#/components/responses/IdentityError'}
   /v1/staff/session:
