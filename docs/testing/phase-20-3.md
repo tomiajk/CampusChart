@@ -34,3 +34,16 @@ provider for successful account creation and repeat login, and Chrome's
 request context verified rejection of forged callback state. Actual Brevo
 inbox delivery and Google consent remain unverified. No automated scenario
 was run against Render.
+
+## 1 January 2027 · Verified mode rollout
+
+Both Render services reported live on de9c201. API and web readiness
+returned 204 and the sign-up page returned 200 without the demo banner.
+Both capability endpoints advertised identity.signup, identity.email,
+identity.google and identity.recovery without identity.demo. Worker batches
+completed after activation. The deployment operator suspended the earlier
+migration service after provisioning the separate database.
+
+Go tests, localintegration transport checks and the registration browser
+rehearsal passed again on disposable PostgreSQL. These results do not
+establish real inbox receipt, Google consent or a successful live callback.

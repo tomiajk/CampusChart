@@ -1290,3 +1290,12 @@ sender. Keep the demo active until provider enrollment is complete. Verify
 the worker request, duplicate handling, registration and Google callback
 state with the [registration rehearsal](testing/phase-20-3.md). External
 delivery and consent still need provider qualification.
+
+### 1 January 2027 - Activate verified staging
+
+With the sender and OAuth settings provisioned, switch the API to the
+separate account database and disable the web demo banner. Preserve the
+original synthetic database for rollback. Check readiness, worker progress,
+the absence of identity.demo and availability of email, signup, recovery
+and Google. Provider acceptance requires confirmation of real delivery and
+consent separately from capability discovery.

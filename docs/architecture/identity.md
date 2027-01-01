@@ -85,7 +85,7 @@ flowchart TD
     P --> Q[Reject next access and refresh]
 ```
 
-## Phase 20.3 Render profile (activation pending credentials)
+## Phase 20.3 Render profile (verified account mode)
 
 ```mermaid
 sequenceDiagram

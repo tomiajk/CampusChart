@@ -20,6 +20,8 @@ services:
     envVars:
       - key: PORT
         value: "8080"
+      - key: CC_ACCOUNT_MODE
+        value: verified
       - key: CC_LISTEN
         value: "0.0.0.0:8080"
       - key: ACCOUNT_SESSION_SEED
@@ -97,7 +99,7 @@ services:
       - key: PORT
         value: "3000"
       - key: CC_DEMO
-        value: synthetic
+        value: "off"
       - key: CC_WEB_ORIGIN
         value: https://campuschart-tomiajk-deha.onrender.com
       - key: CC_API_ORIGIN
