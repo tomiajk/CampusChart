@@ -211,7 +211,7 @@ async function main() {
           assert.equal(mail.sender.email, "campuscharts@example.test");
           assert.equal(mail.to.length, 1);
           const recipient = mail.to[0].email;
-          assert.ok(recipient === "registration@example.test" ||
+          assert.ok(["registration@example.test", "fan@example.test"].includes(recipient) ||
             (process.argv.includes("--with-media") && recipient === "media@example.test"));
           inbox.set(recipient, true);
           assert.match(mail.headers.idempotencyKey, /^[0-9a-f-]{36}$/);
@@ -731,8 +731,11 @@ async function setupProfile(page, role, call) {
     .click();
   await submit();
   await form.locator("input[name=name]").fill(name);
-  await form.locator("input[type=search]").fill(interactive ? "LDU" : "LTU");
-  await form.getByRole("button", { name: interactive ? /Lagoon Demo University/ : /Local Test University/ }).click();
+  const [query, school] = registration
+    ? role === "artist" ? ["UNILAG", /University of Lagos/] : ["Akoka", /University of Lagos/]
+    : interactive ? ["LDU", /Lagoon Demo University/] : ["LTU", /Local Test University/];
+  await form.locator("input[type=search]").fill(query);
+  await form.getByRole("button", { name: school }).click();
   if (role === "artist") await form.locator("input[name=genre]").fill("Soul");
   await submit();
   if (role === "artist")

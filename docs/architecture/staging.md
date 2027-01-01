@@ -435,3 +435,20 @@ sequenceDiagram
     Worker->>R2: Delete eligible objects
     Worker->>Postgres: Record completion
 ```
+
+### Verified onboarding and directory
+
+```mermaid
+sequenceDiagram
+    Migration->>Accounts: Import campuses and retire SRU in one transaction
+    Browser->>API: Verify email through web proxy
+    Browser->>API: Search active institutions by name, initials or alias
+    API-->>Browser: Matching institutions and next cursor
+    alt Artist
+        Browser->>API: Create artist with declared campus
+    else Fan
+        Browser->>API: Read selected campus highlights
+        Browser->>API: Save profile and optional follows
+    end
+    Browser->>API: Reload saved profile through web proxy
+```

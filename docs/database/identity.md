@@ -154,7 +154,7 @@ and personal fields explicitly.
 The migration service creates campuschart_accounts on the same Render cluster
 as campuschart. It applies the existing ledger independently and provisions
 cc_account_api and cc_account_worker. PUBLIC has no CONNECT privilege on the
-new database. No rows are copied from the demo. The only directory entry
-initialized on an empty installation is Staging Review University (SRU).
+new database. No rows are copied from the demo. Verified staging imports the
+[Phase 20.5 directory](../testing/phase-20-5.md) and retires the SRU placeholder.
 The schema diagram above remains unchanged. Both databases share compute,
 storage limits and expiry. This is unsuitable for durable production accounts.

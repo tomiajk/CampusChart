@@ -6,6 +6,7 @@ import { chromium } from "../../apps/web/node_modules/playwright-core/index.mjs"
 
 // This harness is called only after stack.mjs creates a disposable cluster.
 export async function rehearse({
+  setupProfile,
   run,
   launch,
   ready,
@@ -53,6 +54,18 @@ export async function rehearse({
     await admin.query(
       "INSERT INTO staff.deployment(environment) VALUES('staging'); INSERT INTO membership.institution(state,kind,name,initials,registered_by) VALUES('Lagos','university','Staging Review University','SRU',gen_random_uuid())",
     );
+    const directory = read("campuses.sql");
+    await admin.query(directory);
+    const active = async () =>
+      (
+        await admin.query(
+          "SELECT id FROM membership.institution WHERE retired_at IS NULL ORDER BY id",
+        )
+      ).rows;
+    const ids = await active();
+    assert.equal(ids.length, 48);
+    await admin.query(directory);
+    assert.deepEqual(await active(), ids);
   } finally {
     await admin.end();
   }
@@ -169,29 +182,75 @@ export async function rehearse({
     assert.ok(
       !(await ctx.cookies()).some((c) => c.name === "__Host-cc-google"),
     );
-    await page.goto("/sign-up");
-    await page.locator("input[name=contact]").fill(address);
-    await page.getByRole("button", { name: /Get email code/ }).click();
-    const field = page.locator("input[name=code]");
-    await field.waitFor();
-    assert.equal((await ctx.request.get("/v1/me/profiles/fan")).status(), 401);
-    await worker();
-    const code = inbox.get(address);
-    assert.ok(code && code.length === 6);
-    await field.fill(code);
-    await page.getByRole("button", { name: "Verify and continue" }).click();
-    await page.waitForURL("**/account");
-    assert.equal((await ctx.request.get("/v1/me/profiles/fan")).status(), 200);
-    assert.equal(
-      (await ctx.request.post("/v1/auth/refresh", { headers })).status(),
-      200,
+    async function campuses(query = "") {
+      const response = await ctx.request.get("/v1/institutions" + query);
+      assert.equal(response.status(), 200);
+      return response.json();
+    }
+    assert.equal((await campuses("?q=SRU")).items.length, 0);
+    assert.equal((await campuses("?q=Zaria")).items[0].initials, "ABU");
+    const first = await campuses();
+    assert.equal(first.items.length, 25);
+    const last = await campuses(
+      "?cursor=" + encodeURIComponent(first.next_cursor),
     );
-    assert.equal(
-      (await ctx.request.post("/v1/auth/logout", { headers })).status(),
-      204,
-    );
-    assert.equal((await ctx.request.get("/v1/me/profiles/fan")).status(), 401);
-    await worker();
+    assert.equal(last.next_cursor, "");
+    const schools = first.items.concat(last.items);
+    assert.equal(new Set(schools.map((s) => s.id)).size, 48);
+    assert.equal(new Set(schools.map((s) => s.state)).size, 37);
+    for (const role of ["artist", "fan"]) {
+      const session =
+        role === "artist"
+          ? ctx
+          : await browser.newContext({
+              baseURL: site,
+              ignoreHTTPSErrors: true,
+              userAgent: "CampusCharts Local Fan Fixture/1.0",
+            });
+      const current = role === "artist" ? page : await session.newPage();
+      await current.goto("/sign-up");
+      await current
+        .locator("input[name=contact]")
+        .fill(role === "artist" ? address : "fan@example.test");
+      await current.getByRole("button", { name: /Get email code/ }).click();
+      const field = current.locator("input[name=code]");
+      await field.waitFor();
+      assert.equal(
+        (await session.request.get("/v1/me/profiles/fan")).status(),
+        401,
+      );
+      await worker();
+      const code = inbox.get(role === "artist" ? address : "fan@example.test");
+      assert.ok(code && code.length === 6);
+      await field.fill(code);
+      await current
+        .getByRole("button", { name: "Verify and continue" })
+        .click();
+      await current.waitForURL("**/account");
+      assert.equal(
+        (await session.request.get("/v1/me/profiles/fan")).status(),
+        200,
+      );
+      await setupProfile(current, role, async (path, status) => {
+        const res = await session.request.get(path);
+        assert.equal(res.status(), status, path);
+        return res.json();
+      });
+      assert.equal(
+        (await session.request.post("/v1/auth/refresh", { headers })).status(),
+        200,
+      );
+      assert.equal(
+        (await session.request.post("/v1/auth/logout", { headers })).status(),
+        204,
+      );
+      assert.equal(
+        (await session.request.get("/v1/me/profiles/fan")).status(),
+        401,
+      );
+      await worker();
+      await session.close();
+    }
     console.log(
       "Registration, inbox verification, sessions and Google state rejection passed",
     );
@@ -206,7 +265,7 @@ export async function rehearse({
           key,
           origin: site,
           objects: base.LOCAL_OBJECT_DIR,
-          initials: "SRU",
+          initials: "UNILAG",
         });
         assert.equal(inbox.get("media@example.test"), true);
       } finally {

@@ -34,10 +34,7 @@ ALTER ROLE cc_account_api PASSWORD :'api';
 ALTER ROLE cc_account_worker PASSWORD :'worker';
 GRANT CONNECT ON DATABASE campuschart_accounts TO cc_account_api,cc_account_worker;
 INSERT INTO staff.deployment(environment) VALUES ('staging') ON CONFLICT DO NOTHING;
--- Registration needs a selectable campus even before a directory is approved.
-INSERT INTO membership.institution(state,kind,name,initials,registered_by)
-SELECT 'Lagos','university','Staging Review University','SRU',gen_random_uuid()
-WHERE NOT EXISTS (SELECT FROM membership.institution);
+\i /app/campuses.sql
 \i /tmp/accounts.sql
 COMMIT;
 SQL

@@ -1309,3 +1309,11 @@ supplied. Missing settings must preserve registration and hide uploads.
 Keep fan photos private and require independent approval and publication
 for public artist images. Preserve referenced artwork during orphan cleanup.
 See [activation and acceptance checks](testing/phase-20-4.md).
+
+### 1 January 2027 • Phase 20.5 verified onboarding
+
+Replace the single staging placeholder with a starter directory so verified
+accounts can choose a real Nigerian institution. Keep existing membership IDs
+and history. Email authentication verifies account access only. M04 remains
+deferred. Check both roles, campus lookup and persistence, same-campus
+suggestions and follow persistence in the [rehearsal](testing/phase-20-5.md).

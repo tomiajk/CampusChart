@@ -26,7 +26,7 @@ credentials belong in Git, screenshots, shell history or chat.
 5. Set CC_ACCOUNT_MODE=verified on the API and CC_DEMO=off on the web
    service. Keep the migration service settings unchanged. Deploy the API and web together.
    Check the deployed capability list and worker completion in Render. Only
-   email and Google enrollment are offered. Follow [Phase 20.4](../testing/phase-20-4.md) for private R2 storage. Use SRU for onboarding until a real directory is approved.
+   email and Google enrollment are offered. Follow [Phase 20.4](../testing/phase-20-4.md) for private R2 storage. Search by campus name, initials or alias from the [verified directory](../testing/phase-20-5.md).
 6. For rollback set CC_ACCOUNT_MODE=demo on the API and CC_DEMO=synthetic on web. Preserve the
    separate account database and key. Switching modes does not transfer
    sessions. Use a clean browser profile to avoid stale cookies.
