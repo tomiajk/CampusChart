@@ -186,7 +186,35 @@ export function Administration({
   }
   useEffect(() => {
     let current = true;
-    load(section, before, sample)
+    async function open() {
+      try {
+        return await load(section, before, sample);
+      } catch (e) {
+        // Reuse an existing staff session. Only the staging founder can
+        // establish a missing session here. Never retry a mutation.
+        if (
+          !current ||
+          sample ||
+          section !== "dashboard" ||
+          !(e instanceof AccountError) ||
+          e.status !== 403
+        )
+          throw e;
+        const access = (await request("me/staff-preparation")) as {
+          founder_direct?: boolean;
+          dashboard_access?: boolean;
+        };
+        if (
+          !current ||
+          access?.founder_direct !== true ||
+          access.dashboard_access !== true
+        )
+          throw e;
+        await request("staff/session", "POST");
+        return load(section, before, sample);
+      }
+    }
+    open()
       .then((d) => {
         if (current) set(d);
       })

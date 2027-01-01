@@ -279,9 +279,6 @@ export async function rehearse({
           await dashboardLink.click();
           await current.waitForURL("**/staff/admin");
           await current
-            .getByRole("button", { name: "Open admin workspace" })
-            .click();
-          await current
             .getByRole("heading", { name: "Platform snapshot" })
             .waitFor();
           for (const path of [

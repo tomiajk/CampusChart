@@ -9,8 +9,9 @@ two-person bootstrap variables. Confirm the founder log and transaction
 commit. Clear the UUID and suspend the migration service. Clearing the
 input does not remove the grant. Never put account IDs into public source.
 
-The owner signs in again and chooses **Open admin workspace** at
-/staff/admin. Existing factors are respected. All 17 current roles are
+The owner signs in again and chooses **Admin Dashboard** from the account menu.
+On a denied dashboard read, /staff/admin checks both founder and dashboard
+access before opening a separate staff session and retrying the read once. Existing factors are respected. All 17 current roles are
 granted and audited. Conflicts and protected decisions requiring a
 different person remain enforced. This concentrates privileges in a single
 login. Keep this arrangement limited to staging. The existing 30-day

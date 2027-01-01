@@ -1366,3 +1366,15 @@ objects. Keep sign-in available on failure. Reject oversized storage responses
 instead of returning incomplete images. Preserve the existing reviewer and
 publication rules. Check private inspection, scheduling, cancellation, all
 published sizes, archive and restore in [acceptance](testing/phase-20-8.md).
+
+### 1 January 2027 • Direct image uploads and founder dashboard
+
+Supersede the artist image review step in 20.4. Saving the profile uploads
+and attaches validated photos and covers without a moderator. Keep unattached
+uploads private, allow owners to reuse completed legacy drafts, and preserve
+fan privacy, expiry, artist verification and song release review.
+The founder dashboard should open from the account menu without an extra
+prompt for a missing staff cookie. Require both server-provided access flags,
+retain role checks and never replay a write. Verify direct publication,
+founder access, logout and ordinary account rejection with the
+[verified registration and media rehearsal](testing/phase-20-8.md).
