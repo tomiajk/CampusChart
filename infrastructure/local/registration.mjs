@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { checkMedia } from "./media.mjs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "../../apps/web/node_modules/playwright-core/index.mjs";
 
@@ -18,6 +19,7 @@ export async function rehearse({
   url,
   owner,
   admin,
+  newAdmin,
   cert,
   token,
   inbox,
@@ -73,6 +75,17 @@ export async function rehearse({
     api,
   );
   const base = { CC_IDENTITY_KEY: key, CC_STAFF_ENVIRONMENT: "staging" };
+  const media = process.argv.includes("--with-media");
+  if (media) {
+    Object.assign(base, {
+      LOCAL_OBJECT_DIR: mkdtempSync(join(dir, "objects-")),
+      CC_R2_BUCKET_URL: "https://local.r2.cloudflarestorage.com/temporary",
+      CC_R2_ACCESS_KEY: secret(),
+      CC_R2_SECRET_KEY: secret(),
+    });
+    flags.API_MODULES += "," + flags.MEDIA_MODULES;
+    flags.WORKER_MODULES += "," + flags.MEDIA_MODULES;
+  }
   const worker = () =>
     run(bin("worker"), [], api, {
       ...base,
@@ -119,6 +132,8 @@ export async function rehearse({
     const headers = { origin: site, "X-CC-Request": "1" };
     const caps = (await (await ctx.request.get("/v1/capabilities")).json())
       .capabilities;
+    for (const flag of ["profiles.media", "music.artwork"])
+      assert.equal(caps.includes(flag), media);
     assert.ok(
       !caps.includes("identity.demo") &&
         caps.includes("identity.google") &&
@@ -180,6 +195,24 @@ export async function rehearse({
     console.log(
       "Registration, inbox verification, sessions and Google state rejection passed",
     );
+    if (media) {
+      const db = newAdmin();
+      await db.connect();
+      try {
+        await checkMedia({
+          admin: db,
+          worker,
+          browser,
+          key,
+          origin: site,
+          objects: base.LOCAL_OBJECT_DIR,
+          initials: "SRU",
+        });
+        assert.equal(inbox.get("media@example.test"), true);
+      } finally {
+        await db.end();
+      }
+    }
   } finally {
     await browser.close();
   }

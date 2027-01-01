@@ -16,7 +16,7 @@ export function profileFixture({ browser, origin, admin, key }, prefix) {
     const res = await ctx.request.fetch("/v1/" + path, {
       method,
       data,
-      headers: { "X-CC-Request": "1", "X-CC-Reason": reason },
+      headers: { Origin: origin, "X-CC-Request": "1", "X-CC-Reason": reason },
     });
     assert.equal(
       res.status(),

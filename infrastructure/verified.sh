@@ -2,6 +2,14 @@
 # Fail closed before listening if either provider is incomplete.
 set -eu
 . /app/verified.env
+if [ -n "${CC_R2_BUCKET_URL:-}" ] && [ -n "${CC_R2_ACCESS_KEY:-}" ] && [ -n "${CC_R2_SECRET_KEY:-}" ]; then
+  API_MODULES="$API_MODULES,$MEDIA_MODULES"
+  WORKER_MODULES="$WORKER_MODULES,$MEDIA_MODULES"
+  echo "Verified media configured for API and cleanup worker"
+else
+  unset CC_R2_BUCKET_URL CC_R2_ACCESS_KEY CC_R2_SECRET_KEY
+  echo "Verified media disabled until all three R2 settings are present" >&2
+fi
 unset CC_DEMO DEMO_API_PASSWORD DEMO_WORKER_PASSWORD READER_PASSWORD SESSION_SEED
 test -n "$ACCOUNT_API_PASSWORD" && test -n "$ACCOUNT_WORKER_PASSWORD" && test -n "$ACCOUNT_SESSION_SEED" || exit 1
 test -n "$CC_GOOGLE_CLIENT_ID" && test -n "$CC_GOOGLE_CLIENT_SECRET" || exit 1

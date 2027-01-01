@@ -210,7 +210,10 @@ async function main() {
           const mail = JSON.parse(raw);
           assert.equal(mail.sender.email, "campuscharts@example.test");
           assert.equal(mail.to.length, 1);
-          assert.equal(mail.to[0].email, "registration@example.test");
+          const recipient = mail.to[0].email;
+          assert.ok(recipient === "registration@example.test" ||
+            (process.argv.includes("--with-media") && recipient === "media@example.test"));
+          inbox.set(recipient, true);
           assert.match(mail.headers.idempotencyKey, /^[0-9a-f-]{36}$/);
           assert.doesNotMatch(mail.subject, /[0-9]{6}/);
           const code = mail.textContent.match(/\b[0-9]{6}\b/)?.[0];
@@ -267,6 +270,7 @@ async function main() {
       url,
       owner: url("postgres", password),
       admin: db.getPgClient("postgres", host),
+      newAdmin: () => db.getPgClient("postgres", host),
       route: async (apiPort, webPort) => {
         await routeHTTPS(tls, apiPort, webPort);
         return origin;
@@ -633,6 +637,8 @@ async function check(worker, databaseURL, objects) {
   const sharingOnly = process.argv.includes("--sharing-only");
   const artistAdminOnly = process.argv.includes("--artist-admin-only");
   const mediaOnly = process.argv.includes("--media-only");
+  if (mediaOnly && process.argv.includes("--with-release"))
+    await onboard(worker, "artist");
   const membershipOnly = process.argv.includes("--membership-only");
   const lifecycleOnly = process.argv.includes("--lifecycle-only");
   const staffOnly = process.argv.includes("--staff-only");

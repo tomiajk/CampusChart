@@ -12,7 +12,8 @@ export async function checkMedia(options) {
       staff = await session("moderator");
     const institution_id = (
       await admin.query(
-        "select id from membership.institution where initials='LTU'",
+        "select id from membership.institution where initials=$1",
+        [options.initials ?? "LTU"],
       )
     ).rows[0].id;
     await call(

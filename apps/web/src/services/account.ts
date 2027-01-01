@@ -40,7 +40,7 @@ export async function request(
       mode: "same-origin",
       redirect: "error",
       cache: "no-store",
-      signal: signal ?? AbortSignal.timeout(12000),
+      signal: signal ?? AbortSignal.timeout(body instanceof Blob ? 70000 : 12000),
       headers: {
         ...(approvalId &&
         ((method === "POST" &&

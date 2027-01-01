@@ -20,6 +20,8 @@ async function proxy(request: Request) {
   const origin = process.env.CC_API_ORIGIN;
   if (!origin) return new Response(null, { status: 404 });
   const url = new URL(request.url);
+  const upload = request.method === "POST" &&
+    (url.pathname === "/v1/me/media" || url.pathname === "/v1/me/artwork");
   const target = new URL(origin);
   target.pathname = url.pathname;
   target.search = url.search;
@@ -30,7 +32,7 @@ async function proxy(request: Request) {
       ...(mutation && request.body ? { body: request.body, duplex: "half" } : {}),
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(upload ? 65000 : 8000),
     });
     const response = new Response(upstream.body, {
       status: upstream.status,

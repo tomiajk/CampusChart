@@ -66,7 +66,11 @@ func (s R2) object(ctx context.Context, method, path string, data []byte) ([]byt
 	if e = v4.NewSigner().SignHTTP(ctx, cred, req, hash, "s3", "auto", time.Now()); e != nil {
 		return nil, e
 	}
-	client := http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	timeout := 4 * time.Second
+	if method == http.MethodPut {
+		timeout = 15 * time.Second
+	}
+	client := http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, e := client.Do(req)
 	if e != nil {
 		return nil, e

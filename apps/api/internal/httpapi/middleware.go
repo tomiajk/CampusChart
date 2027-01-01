@@ -31,7 +31,16 @@ func observe(log *slog.Logger) func(http.Handler) http.Handler {
 			id := hex.EncodeToString(raw[:])
 			// Reserve two seconds before the server write timeout for encoding
 			// and delivery. Handlers must pass this context through blocking calls.
-			ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+			budget := 8 * time.Second
+			// Uploads include image processing and up to six object writes.
+			// Adjust socket deadlines before wrapping the response writer.
+			if r.Method == http.MethodPost && (r.URL.Path == "/v1/me/media" || r.URL.Path == "/v1/me/artwork") {
+				budget = time.Minute
+				controller := http.NewResponseController(w)
+				_ = controller.SetReadDeadline(start.Add(30 * time.Second))
+				_ = controller.SetWriteDeadline(start.Add(budget + 2*time.Second))
+			}
+			ctx, cancel := context.WithTimeout(r.Context(), budget)
 			defer cancel()
 			r = r.WithContext(context.WithValue(ctx, requestIDKey{}, id))
 			w.Header().Set("X-Request-ID", id)

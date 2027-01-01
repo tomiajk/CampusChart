@@ -416,3 +416,22 @@ sequenceDiagram
     A->>D: Authorize and commit domain change
     J->>D: Consume pending work and record heartbeat
 ```
+
+### Verified media on Render
+
+The verified launcher enables both media modules for both processes with
+complete R2 settings. Only the API service holds storage credentials.
+The worker runs inside that service while the instance is awake.
+
+```mermaid
+sequenceDiagram
+    Browser->>Next: POST /v1/me/media or /v1/me/artwork
+    Next->>API: Stream same-origin upload with session
+    API->>API: Authorize, validate and process image
+    API->>R2: Signed writes to private bucket
+    API-->>Next: Return media ID after successful writes
+    Next-->>Browser: Private response
+    Worker->>Postgres: Identify discarded images and unreferenced artwork
+    Worker->>R2: Delete eligible objects
+    Worker->>Postgres: Record completion
+```

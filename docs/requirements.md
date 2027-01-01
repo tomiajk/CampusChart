@@ -1299,3 +1299,13 @@ original synthetic database for rollback. Check readiness, worker progress,
 the absence of identity.demo and availability of email, signup, recovery
 and Google. Provider acceptance requires confirmation of real delivery and
 consent separately from capability discovery.
+
+## 2027-01-01 • Phase 20.4 verified media
+
+Verified accounts need profile photos, artist covers and song artwork to
+survive Render redeploys. Enable profiles.media and music.artwork together
+for the API and cleanup worker when all three private R2 settings are
+supplied. Missing settings must preserve registration and hide uploads.
+Keep fan photos private and require independent approval and publication
+for public artist images. Preserve referenced artwork during orphan cleanup.
+See [activation and acceptance checks](testing/phase-20-4.md).
