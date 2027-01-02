@@ -5,7 +5,8 @@ Phases 20.9 through 20.13 passed the
 storage and chart publication still need evidence from normal use. Manual
 links work independently of provider OAuth, which remains disabled.
 Phases 20.14 through 20.18 extend the same rehearsal through account erasure.
-The next target is 20.19, operational recovery.
+See the [recovery drill](testing/phase-20-19.md) and [staging acceptance
+record](testing/phase-20-20.md) for evidence and outstanding checks.
 Existing functionality should be verified before adding new implementation.
 Track frontend defects now with page, account role, device, expected result
 and reproduction steps. During staging, fix only blockers, access failures,
@@ -38,6 +39,9 @@ explicit authorization before pushing or deploying local work.
 | Phase | Exit condition |
 |---|---|
 | 21 • Frontend repair | Reproduce and prioritize the defect list. Fix one issue at a time with a regression check. Cover public, fan, artist and staff journeys, then mobile, accessibility and loading or error states. |
+| 21.1 • Public | Recover from obsolete chart filters and empty results. |
+| 21.2 • Fan | Retry transient collection failures in place. |
+| 21.3 • Artist | Separate profile links and song versions and recover the song list. |
 | 22 • Release qualification | Verify browser compatibility, performance, security, privacy, abuse controls and recovery against the release candidate. |
 | 23 • Closed beta | Collect structured feedback from a small campus cohort and resolve launch blockers. |
 | 24 • Production readiness | Isolate production infrastructure, domains, mail, OAuth, storage, backups, monitoring and staff access. Retire staging-only founder access from production plans. |
