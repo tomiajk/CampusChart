@@ -53,3 +53,17 @@ navigation. Compare distinct analytics providers against a single eligible
 daily outbound action. Test paused history, category clearing and anonymous
 library rejection. Muting preserves follows. Blocking removes them and
 requires explicit refollow after unblocking.
+
+## 20.12 • Ranking and chart publication
+
+The catalogue run adds a closed historical period in the disposable database
+only. Its earlier activation and coverage allow review without waiting for a
+new week. The database suite separately checks real prospective activation.
+Use first-party likes from distinct accounts. Verify positions for eight,
+seven and six supporters and exclusion for four. Verify private proposals,
+independent review, stale checksum rejection and idempotent publication.
+Exclude one source event through the integrity endpoint. Ensure the prior
+edition stays public until approval, then confirm lower units, the same
+edition ID, revision two and a single archive row. Read both live boards
+and history in the browser. The worker calculates scores. Publication
+requires a distinct reviewer after period close and is never backdated.

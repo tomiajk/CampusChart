@@ -3,6 +3,7 @@ import { checkStudio, seedReviewer } from "./studio.mjs";
 import { withCollaborator } from "./collaborators.mjs";
 import { randomBytes } from "node:crypto";
 import { checkEngagement, checkExclusions } from "./engagement.mjs";
+import { checkCharts } from "./charts.mjs";
 import { checkMedia } from "./media.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -452,6 +453,16 @@ export async function rehearse({
       );
       await worker();
       await session.close();
+    }
+    if (catalogue) {
+      const db = newAdmin();
+      await db.connect();
+      try {
+        const options = { browser, origin: site, admin: db, key, worker, verified: true };
+        await checkCharts(options);
+      } finally {
+        await db.end();
+      }
     }
     console.log(
       "Registration, inbox verification, sessions and Google state rejection passed",

@@ -5,11 +5,12 @@ import { randomUUID, randomBytes } from "node:crypto";
 import { seedReviewer } from "./studio.mjs";
 
 // Historical source observations only, never generated scores or placements.
-async function seed(admin) {
+async function seed(admin, initials) {
   const {
     rows: [{ id: institution }],
   } = await admin.query(
-    "select id from membership.institution where initials='LTU'",
+    "select id from membership.institution where initials=$1",
+    [initials],
   );
   await admin.query(`UPDATE ranking.coverage SET since='2026-01-01';
 INSERT INTO charts.activation VALUES('ng-v1',gen_random_uuid(),'local historical fixture',gen_random_uuid(),'2026-01-01')`);
@@ -98,8 +99,9 @@ export async function checkCharts({
   key,
   worker,
   lifecycleInbox,
+  verified = false,
 }) {
-  const { rows, institution } = await seed(admin);
+  const { rows, institution } = await seed(admin, verified ? "UNILAG" : "LTU");
   async function staff(name, roles) {
     const token = randomBytes(32).toString("base64url");
     await seedReviewer(admin, key, token, name, roles);
@@ -118,7 +120,11 @@ export async function checkCharts({
       const res = await ctx.request.fetch(origin + "/v1/staff/" + path, {
         method: data ? "POST" : "GET",
         data,
-        headers: { "X-CC-Request": "1", "X-CC-Reason": "local-chart" },
+        headers: {
+          Origin: origin,
+          "X-CC-Request": "1",
+          "X-CC-Reason": "local-chart",
+        },
       });
       assert.equal(
         res.status(),
@@ -187,6 +193,58 @@ export async function checkCharts({
     assert.equal(archive.items[0].id, proposal.id);
     console.log(kind + " edition passed");
   }
+  if (verified) {
+    // Recompute from a newly excluded observation. The original public
+    // edition remains authoritative until independent review succeeds.
+    const song = (await read("charts")).items.find(
+      (item) => item.kind === "song",
+    );
+    const path = "editions/" + song.id;
+    const before = await read(path);
+    const subject = rows[2].song;
+    const {
+      rows: [event],
+    } = await admin.query(
+      "select min(id)::text id from engagement.event where target=$1 and active and eligible",
+      [subject],
+    );
+    await author(
+      "ranking-decisions",
+      {
+        kind: "event",
+        subject: event.id,
+        state: "ineligible",
+        evidence: "Duplicate support confirmed",
+        previous: 0,
+      },
+      201,
+    );
+    const reason = "Duplicate support excluded";
+    const correction = await author("editions", {
+      ...period,
+      kind: "song",
+      previous: song.id,
+      reason,
+    });
+    assert.equal((await read(path)).edition.number, 1);
+    const inspected = await review("editions/" + correction.id);
+    const publish = "editions/" + correction.id + "/publish";
+    const body = { checksum: inspected.checksum };
+    await author(publish, body, 403);
+    await review(publish, body, 201);
+    await review(publish, body, 200);
+    const after = await read(path);
+    assert.equal(after.edition.number, 2);
+    assert.equal(after.edition.reason, reason);
+    assert.equal(after.edition.id, song.id);
+    const units = (chart) =>
+      chart.entries.find((e) => e.id === subject)?.units ?? 0;
+    assert.ok(units(after) < units(before));
+    const archive = await read("charts/" + song.series + "/editions");
+    assert.equal(archive.items.length, 1);
+    assert.equal(archive.items[0].number, 2);
+    console.log("Independent correction and single archive entry passed");
+  }
   const latest = await read("charts");
   assert.equal(latest.items.length, 2);
   await page.goto(origin + "/");
@@ -232,6 +290,7 @@ export async function checkCharts({
       inbox: lifecycleInbox,
     });
   }
+  if (verified) return { rows, institution };
   await checkBadges({ admin, origin, key, browser, worker, rows, institution });
   await checkExplore({
     staff,
