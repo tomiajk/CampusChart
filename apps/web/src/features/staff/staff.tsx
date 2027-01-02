@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { StaffNav } from "./nav";
 
 import Link from "next/link";
@@ -187,7 +188,7 @@ export function Staff({
         </>
       )}
       {!error && !rows && !item && !message && (
-        <p role="status">Loading moderation…</p>
+        <Loading label="Loading moderation…" overlay />
       )}
       {rows && view !== "Review" && <Queue view={view} items={rows} />}
       {item && (

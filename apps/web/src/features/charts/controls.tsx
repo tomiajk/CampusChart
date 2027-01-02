@@ -30,7 +30,6 @@ export function Filters({
   const [p, setP] = useState(period);
   const [q, search] = useState("");
   const choices = [
-    ...(all ? [{ id: "*", name: "All campuses" }] : []),
     { id: "", name: "Nationwide" },
     ...options,
   ].filter((s) => fold(s.name).includes(fold(q)));
@@ -97,7 +96,7 @@ export function Filters({
           })}
         </div>
         <div className="dialogHead">
-          <button onClick={() => reset(all ? "*" : "", all ? -1 : 0)}>
+          <button onClick={() => reset("", all ? -1 : 0)}>
             Reset all
           </button>
           <button

@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Heart, Mic2 } from "lucide-react";
@@ -442,6 +443,7 @@ export function Setup({
             ))}
           </>
         )}
+        {busy && <Loading label="Please wait…" overlay />}
         <button className="primary">
           {busy
             ? "Please wait…"

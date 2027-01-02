@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import { useEffect, useState } from "react";
 import { request, AccountError } from "../../services/account";
 import { channels, consentURL, channel, type Grant } from "./model";
@@ -210,7 +211,7 @@ export function YouTube() {
           </p>
         </>
       )}
-      {busy && <p role="status">Checking YouTube access…</p>}
+      {busy && <Loading label="Checking YouTube access…" />}
       {proof && (
         <ProviderProof
           verified={() => {

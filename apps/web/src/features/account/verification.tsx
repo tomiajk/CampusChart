@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -37,7 +38,7 @@ function ArtistBadge({ id }: { id?: string }) {
       current = false;
     };
   }, [id, attempt]);
-  if (badge === undefined) return <p role="status">Checking artist status…</p>;
+  if (badge === undefined) return <Loading label="Checking artist status…" />;
   if (badge === "error")
     return (
       <>
@@ -131,7 +132,7 @@ function ArtistRequest() {
           </button>
         </>
       ) : (
-        <p>Checking status…</p>
+        <Loading label="Checking status…" />
       )}
     </section>
   );

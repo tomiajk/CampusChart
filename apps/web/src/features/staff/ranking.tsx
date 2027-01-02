@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { AccountError, request } from "../../services/account";
@@ -323,7 +324,7 @@ export function Ranking({
       {error && <p role="alert">{error}</p>}
       {login && <Session />}
       {message && <p role="status">{message}</p>}
-      {busy && <p role="status">Checking ranking records…</p>}
+      {busy && <Loading label="Checking ranking records…" />}
       <fieldset disabled={busy}>
         {integrity ? (
           <div className="staffColumns">

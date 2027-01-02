@@ -1,4 +1,5 @@
 "use client";
+import { Mic2, Music2 } from "lucide-react";
 import { Scene } from "../../components/scene";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -18,27 +19,28 @@ export function Current({
 }) {
   const params = useSearchParams();
   const router = useRouter();
-  const school = params.get("campus") ?? "*";
+  const scope = params.get("campus");
+  const school = !scope || scope === "*" ? "" : scope;
   const period = periods.findIndex(
     (p) => p.toLowerCase() === params.get("period"),
   );
   const requested = params.get("kind");
-  const kind = requested === "artist" || requested === "song" ? requested : "all";
+  const kind = requested === "artist" || requested === "song" ? requested : "artist";
   const options = Array.from(
     new Set(items.map((i) => i.institution).filter((s): s is string => !!s)),
   ).map((id) => ({ id, name: names[id] ?? id }));
   const visible = items.filter(
     (i) =>
-      (kind === "all" || kind === i.kind) &&
+      kind === i.kind &&
       (period === -1 || periods[period].toLowerCase() === i.cadence) &&
-      (school === "*" || school === (i.institution ?? "")),
+      school === (i.institution ?? ""),
   );
   function url(page: number, scope = school, p = period, k = kind) {
     const query = new URLSearchParams();
     if (page) query.set("offset", String(page));
-    if (scope !== "*") query.set("campus", scope);
+    if (scope) query.set("campus", scope);
     if (p !== -1) query.set("period", periods[p].toLowerCase());
-    if (k !== "all") query.set("kind", k);
+    if (k !== "artist") query.set("kind", k);
     return query.size ? "/?" + query : "/";
   }
   return (
@@ -53,14 +55,15 @@ export function Current({
           apply={(scope, p) => router.replace(url(offset, scope, p))}
         />
       </div>
-      <div className="periodChoices">
-        {["all", "artist", "song"].map((k) => (
+      <div className="kindSwitch" role="group" aria-label="Chart type">
+        {(["artist", "song"] as const).map((k) => (
           <button
             key={k}
             aria-pressed={kind === k}
             onClick={() => router.replace(url(offset, school, period, k))}
           >
-            {k === "all" ? "All" : k === "artist" ? "Artists" : "Songs"}
+            {k === "artist" ? <Mic2 size={16} /> : <Music2 size={16} />}
+            {k === "artist" ? "Artists" : "Songs"}
           </button>
         ))}
       </div>
@@ -74,8 +77,8 @@ export function Current({
           </Scene>
         ) : (
           <Scene kind="search" title="No matching editions on this page."
-            action={<Link href="/">Show all charts</Link>}>
-            Clear your filters to browse all published charts.
+            action={school || period !== -1 || offset ? <Link href={url(0, "", -1)}>Clear filters</Link> : <Link href={url(0, "", -1, kind === "artist" ? "song" : "artist")}>View {kind === "artist" ? "songs" : "artists"}</Link>}>
+            Try a different chart or change the filters.
           </Scene>
         )
       )}

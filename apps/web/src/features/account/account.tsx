@@ -1,4 +1,7 @@
 "use client";
+import { Loading } from "../../components/loading";
+import { LogOut, ShieldCheck } from "lucide-react";
+import { StaffNav } from "../staff/nav";
 import { Platforms } from "../platforms/platforms";
 import { AdminDashboardLink, Dashboard } from "./dashboard";
 import { Edit } from "./edit";
@@ -188,14 +191,12 @@ export function AccountPage({
   if (admin)
     return (
       <article className="personal adminAccount">
-        <img alt="" src="/chart-192.png" width={64} height={64} />
+        <div className="adminSeal"><ShieldCheck size={28} /> Staff workspace</div>
         <h1>Administrator</h1>
         <AdminDashboardLink />
-        <a className="lineCC" href="/staff">
-          Staff workspace
-        </a>
-        <button className="dashButton" disabled={busy} onClick={logout}>
-          Sign out
+        <StaffNav active="" />
+        <button className="dashButton logoutCC" disabled={busy} onClick={logout}>
+          <LogOut size={17} aria-hidden /> Sign out
         </button>
         {error && <p role="alert">{error}</p>}
       </article>
@@ -215,14 +216,14 @@ export function AccountPage({
         {error && <p role="alert">{error}</p>}
         {!addingArtist && (
           <button disabled={busy} onClick={logout}>
-            Sign out
+            <LogOut size={17} aria-hidden /> Sign out
           </button>
         )}
       </div>
     );
   const signOut = (
-    <button className="dashButton" disabled={busy} onClick={logout}>
-      Sign out
+    <button className="dashButton logoutCC" disabled={busy} onClick={logout}>
+      <LogOut size={17} aria-hidden /> Sign out
     </button>
   );
   return (
@@ -233,7 +234,7 @@ export function AccountPage({
         error ? (
           signOut
         ) : (
-          <p role="status">Loading account…</p>
+          <Loading label="Loading account…" overlay />
         )
       ) : view === "platforms" ? (
         <Platforms profile={profile} sample={sample} />

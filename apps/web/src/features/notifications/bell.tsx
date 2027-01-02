@@ -160,7 +160,7 @@ export function NotificationBell({ sample }: { sample: boolean }) {
   const count =
     owner && "inboxes" in owner
       ? owner.inboxes?.[owner.role]?.filter((row) => !row.read_at).length
-      : remote?.unread;
+      : remote && remote.unread + remote.account_unread;
   return (
     <Link
       prefetch={false}

@@ -5,7 +5,7 @@ import { PanelsTopLeft, Disc3, ShieldCheck, Radio, Users, LayoutGrid, X, ArrowUp
 
 const groups = [
   ["Workspace", PanelsTopLeft, [
-    ["Administration", "/staff/admin"], ["Overview", "/staff"],
+    ["Public charts", "/"], ["Administration", "/staff/admin"], ["Overview", "/staff"],
     ["Roles", "/staff/roles"], ["Audit logs", "/staff/audit"],
   ]],
   ["Music & artists", Disc3, [

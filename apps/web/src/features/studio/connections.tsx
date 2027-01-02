@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
@@ -104,7 +105,7 @@ export function Connections({
       {(sample ? !suggestions.length : list?.length === 0) && (
         <p>No connected accounts.</p>
       )}
-      {busy && <p role="status">Checking channel…</p>}
+      {busy && <Loading label="Checking channel…" />}
       {error && <p role="alert">{error}</p>}
       <Link href="/account/platforms" className="lineCC">
         Manage connections ›

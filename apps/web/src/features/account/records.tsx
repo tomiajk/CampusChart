@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import { Scene } from "../../components/scene";
 import { useState, useEffect } from "react";
 import { z } from "zod";
@@ -76,7 +77,7 @@ function Timeline({ artistId }: { artistId?: string }) {
       </p>
       {message && <p role="status">{message}</p>}
       {!data ? (
-        <p>{data === null ? "Medals unavailable." : "Loading…"}</p>
+        <p>{data === null ? "Medals unavailable." : <Loading />}</p>
       ) : (
         <>
           {!data.items.length && <Scene compact kind="charts" title="No medals here yet." />}
@@ -210,7 +211,7 @@ function Activity() {
       {error && <p role="alert">{error}</p>}
       <p>Up to 50 recent actions. Opening a link does not confirm a play.</p>
       {!rows ? (
-        <p>{rows === null ? "Activity unavailable." : "Loading…"}</p>
+        <p>{rows === null ? "Activity unavailable." : <Loading />}</p>
       ) : !rows.length ? (
         <Scene compact kind="following" title="No recent activity." />
       ) : (

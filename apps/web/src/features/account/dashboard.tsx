@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import {
   Library as StudioLibrary,
   PublicReleases,
@@ -9,6 +10,8 @@ import { PrivateRecords } from "./records";
 import { campus } from "../charts/history";
 import Link from "next/link";
 import {
+  School,
+  Music2,
   LayoutDashboard,
   ArrowLeft,
   Settings,
@@ -266,7 +269,7 @@ function Library({ sample, owner }: { sample: boolean; owner: string }) {
                 </button>
               </p>
             ) : (
-              <p>Loading…</p>
+              <Loading label="Loading…" />
             )
           ) : selected ? (
             <fieldset disabled={busy} className="joinForm">
@@ -420,25 +423,27 @@ export function Dashboard({
     <>
       <Bar title="My profile" />
       <div className="profileGrid">
-        <section>
-          {artist && p.cover && (
-            <img alt="" className="coverCC" src={p.cover} />
-          )}
-          <div className="whoCC">
+        <section className="identityPanel">
+          <div className="profileBackdrop" aria-hidden="true">
+            {artist && p.cover ? <img src={p.cover} alt="" /> : (
+              <div className="profileGrooves" />
+            )}
+          </div>
+          <div className="whoCC identityCC">
             <Avatar p={p} />
             <div>
               <h1>{p.name}</h1>
               <p>
                 {p.campus && (
                   <Link href={"/campuses/" + p.campus}>
-                    {sample ? p.campus : "Campus"} ·{" "}
+                    <School size={15} aria-hidden />{sample ? p.campus : "Campus"}
                   </Link>
                 )}
-                {artist ? p.genre : p.status || "Fan"}
+                <span><Music2 size={14} aria-hidden />{artist ? p.genre || "Artist" : p.status || "Fan"}</span>
               </p>
             </div>
           </div>
-          <p className="bioCC">{p.bio}</p>
+          {p.bio && <p className="bioCC">{p.bio}</p>}
           <div className="actionsCC">
             <Link className="dashButton blackCC" href="/account/edit">
               <Pencil size={15} /> Edit profile

@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { ArrowLeft, Bell } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -35,7 +36,7 @@ export function Preferences({ sample }: { sample: boolean }) {
   const saved = owner && "active" in owner ? owner : undefined;
   const alerts = saved ? (saved.alerts ?? {}) : settings?.inbox;
   if (failed) return <p role="alert">Account unavailable.</p>;
-  if (!role) return <p role="status">Loading account…</p>;
+  if (!role) return <Loading label="Loading account…" overlay />;
   const options = choices(role, sample);
   async function toggle(key: string, value: boolean) {
     wait(true);
@@ -171,7 +172,7 @@ export function Preferences({ sample }: { sample: boolean }) {
           )}
         </>
       ) : (
-        !error && <p role="status">Loading preferences…</p>
+        !error && <Loading label="Loading preferences…" overlay />
       )}
       {error && <p role="alert">{error}</p>}
       <Link className="lineCC" href={inbox}>

@@ -44,3 +44,18 @@ The browser uses the small PNGs. The full source is not a header download.
   protected independently of menu visibility.
 - Run platforms.mjs and song-links.mjs for public profile URLs, provider
   consent and version management. Provider marks come from Simple Icons.
+
+## Profile and interaction checks — 2027-01-02
+
+Use a local production build in apps/web and disposable fixtures only.
+
+- Run record.mjs for the animated account wait, reduced motion, absence of
+  administrator tabs and return to public charts through Workspace menu.
+- Run live-charts.mjs and the local registration catalogue rehearsal for
+  exclusive Artists/Songs selection, nationwide and campus editions.
+- Run onboarding.mjs for code-entry focus, adjacent verification actions,
+  keyboard crop, saved profile and cover, and sign-out. The local media
+  scenario additionally drags a zoomed image before saving the resulting JPEG.
+- Run notifications.mjs and the disposable notifications-only stack to
+  check both sources in one timeline, distinct read boundaries, combined
+  counts, updates from another session and session expiry.

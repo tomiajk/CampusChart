@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -110,7 +111,7 @@ export function AnalyticsPage({
     });
     return () => controller.abort();
   }, [id, period, router, sample]);
-  if (r === undefined) return <p role="status">Loading analytics…</p>;
+  if (r === undefined) return <Loading label="Loading analytics…" overlay />;
   if (!r)
     return (
       <div className="analysisPage">
@@ -262,7 +263,7 @@ function Performance({ r, k }: { r: Report; k: Field }) {
               disabled={busy}
               onClick={compareSongs}
             >
-              {busy ? "Loading…" : "Show likes and saves"}
+              {busy ? <Loading label="Loading likes and saves…" /> : "Show likes and saves"}
             </button>
           )}
           {r.songs.map((s) => (

@@ -126,7 +126,7 @@ export function groupRows(items: Item[], today = new Date()) {
         ? "Today"
         : "Earlier";
     const day = groups.get(label) ?? new Map<string, Item[]>();
-    const key = row.group_key || row.id;
+    const key = row.role + ":" + (row.group_key || row.id);
     const members = day.get(key) ?? [];
     members.push(row);
     day.set(key, members);

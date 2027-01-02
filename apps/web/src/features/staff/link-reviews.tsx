@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { request, AccountError } from "../../services/account";
@@ -308,7 +309,7 @@ export function LinkReviews({ sample }: { sample: boolean }) {
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {login && <Session />}
-      {busy && <p role="status">Checking platform claims…</p>}
+      {busy && <Loading label="Checking platform claims…" />}
       <fieldset disabled={busy}>
         {selected ? (
           <div className="staffColumns">

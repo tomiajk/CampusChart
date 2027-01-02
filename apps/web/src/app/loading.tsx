@@ -1,4 +1,4 @@
-import { Scene } from "../components/scene";
-export default function Loading() {
-  return <Scene kind="loading" title="Loading…" />;
+import { Loading } from "../components/loading";
+export default function PendingPage() {
+  return <Loading overlay />;
 }

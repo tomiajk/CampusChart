@@ -1,3 +1,4 @@
+import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 // Only decode a newly selected local file. Keep the original upload
@@ -52,32 +53,56 @@ export function Crop({
       target.height,
     );
   }, [image, x, y, zoom, kind]);
+  const fingers = useRef(new Map<number, {x:number;y:number}>());
+  const clamp = (value:number) => Math.max(0, Math.min(100, value));
+  function drag(dx:number, dy:number) {
+    if (!image || !canvas.current) return;
+    const ratio = kind === "photo" ? 1 : 3;
+    const h = Math.min(image.height, image.width / ratio) * 100 / zoom;
+    const w = h * ratio;
+    // Convert rendered pixels to a fraction of the available source overflow.
+    const box = canvas.current.getBoundingClientRect();
+    if(image.width > w) horizontal(v=>clamp(v - dx * 100 * w / box.width / (image.width-w)));
+    if(image.height > h) vertical(v=>clamp(v - dy * 100 * h / box.height / (image.height-h)));
+  }
+  function distance(){
+    const [a,b] = fingers.current.values();
+    return b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
+  }
   return (
-    <div>
+    <div className="cropEditor">
+      <small>Drag to frame. Pinch or use the zoom buttons. Arrow keys move the image.</small>
       {error && <p role="alert">{error}</p>}
       <canvas
         ref={canvas}
-        className="max-w-full mx-auto"
+        className={kind}
+        tabIndex={0}
         aria-label={kind + " crop preview"}
+        onPointerDown={e=>{
+          e.currentTarget.setPointerCapture(e.pointerId);
+          fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        }}
+        onLostPointerCapture={e=>{fingers.current.delete(e.pointerId)}}
+        onPointerMove={e=>{
+          const last=fingers.current.get(e.pointerId);
+          if(!last) return;
+          const before=distance();
+          fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          if(before){
+            const factor=distance()/before;
+            scale(v=>Math.max(100,Math.min(300,v*factor)));
+          } else drag(e.clientX-last.x,e.clientY-last.y);
+        }}
+        onKeyDown={e=>{
+          const delta: Record<string,[number,number]>={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]};
+          if(delta[e.key]){e.preventDefault();drag(...delta[e.key])}
+        }}
       />
-      {(
-        [
-          ["Zoom", zoom, scale],
-          ["Horizontal position", x, horizontal],
-          ["Vertical position", y, vertical],
-        ] as const
-      ).map(([name, value, update]) => (
-        <label key={name}>
-          {name}
-          <input
-            type="range"
-            min={name === "Zoom" ? 100 : 0}
-            max={name === "Zoom" ? 300 : 100}
-            value={value}
-            onChange={(e) => update(Number(e.target.value))}
-          />
-        </label>
-      ))}
+      <div>
+        <button type="button" aria-label="Zoom out" disabled={zoom<=100} onClick={()=>scale(Math.max(100,zoom-25))}><ZoomOut/></button>
+        <button type="button" aria-label="Reset crop" onClick={()=>{scale(100);horizontal(50);vertical(50)}}><RotateCcw/></button>
+        <button type="button" aria-label="Zoom in" disabled={zoom>=300} onClick={()=>scale(Math.min(300,zoom+25))}><ZoomIn/></button>
+      </div>
       <button
         type="button"
         className="secondary"

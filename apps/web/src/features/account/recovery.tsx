@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -221,7 +222,7 @@ export function Recovery({
           Back to sign in
         </button>
       </fieldset>
-      {busy && <p role="status">Please wait…</p>}
+      {busy && <Loading label="Please wait…" overlay />}
       {error && <p role="alert">{error}</p>}
     </form>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { Loading } from "../../components/loading";
+import { RotateCw, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -454,7 +456,7 @@ export function Access({
             {stage !== "factor" && (
               <button
                 type="button"
-                className="secondary"
+                className="secondary resendCC"
                 onClick={async () => {
                   setBusy(true);
                   try {
@@ -473,24 +475,24 @@ export function Access({
                   }
                 }}
               >
-                New code
+                <RotateCw size={15} aria-hidden /> New code
               </button>
             )}
           </>
         )}
         {stage !== "contact" && (
           <button
-            className="textButton"
+            className="textButton changeCC"
             type="button"
             onClick={() => move("contact")}
           >
             {stage === "email" || stage === "phone"
-              ? "Change details"
+              ? <><PencilLine size={15} aria-hidden /> Change details</>
               : "Cancel"}
           </button>
         )}
       </fieldset>
-      {busy && <p role="status">Please wait…</p>}
+      {busy && <Loading label="Please wait…" overlay />}
       {error && <p role="alert">{error}</p>}
     </form>
   );

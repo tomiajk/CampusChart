@@ -35,7 +35,7 @@ export function Navigation({ sample, session }: { sample: boolean; session: bool
       window.removeEventListener("focus", check);
     };
   }, [session, path, sample, staff]);
-  if (path === "/sign-in" || path === "/sign-up") return null;
+  if (admin || staff || path === "/sign-in" || path === "/sign-up") return null;
   return (
     <nav aria-label="Main" className="mainNav">
       {(
@@ -45,7 +45,7 @@ export function Navigation({ sample, session }: { sample: boolean; session: bool
           ["/following", "Following", Heart],
           ["/campuses", "Campuses", School],
         ] as const
-      ).filter(([url]) => url === "/" || !(admin || staff)).map(([url, label, Icon]) => (
+      ).map(([url, label, Icon]) => (
         <Link
           key={url}
           href={url}

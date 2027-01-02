@@ -64,10 +64,10 @@ try {
     await p.getByRole("button", { name: "Workspace menu" }).press("Enter");
     await p.keyboard.press("Tab");
     await staff.getByText("Administration", { exact: true }).waitFor();
-    assert.equal(await staff.getByRole("link").count(), 21);
+    assert.equal(await staff.getByRole("link").count(), 22);
     if (process.env.CC_SCREEN)
       await p.screenshot({ path: ".next/menu-" + width + ".png" });
-    await staff.getByText("Administration", { exact: true }).evaluate((link) => {
+    await staff.getByText("Public charts", { exact: true }).evaluate((link) => {
       const rect = link.getBoundingClientRect();
       if (
         !link.matches(":focus-visible") ||

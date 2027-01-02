@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import { useState, useEffect } from "react";
 import { z } from "zod";
 import { request } from "../../services/account";
@@ -125,7 +126,7 @@ export function Recap({ preview }: { preview?: z.infer<typeof recap> }) {
             )}
           </>
         ) : (
-          <p>{values === null ? "Recap unavailable." : "Loading…"}</p>
+          <p>{values === null ? "Recap unavailable." : <Loading />}</p>
         ))}
     </>
   );
@@ -168,7 +169,7 @@ export function Goals({ preview }: { preview?: number[] }) {
           </div>
         ))
       ) : (
-        <p>{data === null ? "Progress unavailable." : "Loading…"}</p>
+        <p>{data === null ? "Progress unavailable." : <Loading />}</p>
       )}
     </>
   );

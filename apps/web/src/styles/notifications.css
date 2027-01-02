@@ -423,8 +423,7 @@
   color: #817b73;
 }
 .inbox .fresh .readDot,
-.inbox .inboxTabs .markAll,
-.inbox .switchInbox {
+.inbox .inboxTabs .markAll {
   color: #ac380b;
 }
 .inbox .inboxTabs button {
@@ -447,10 +446,7 @@
 .inbox .caughtUp svg {
   margin: 0 auto 12px;
 }
-.inbox .switchInbox {
-  margin-left: auto;
-  font-size: 14px;
-}
+
 .alertPrefs {
   max-width: 530px;
 }

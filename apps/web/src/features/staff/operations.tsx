@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AccountError, request } from "../../services/account";
@@ -411,7 +412,7 @@ export function Operations({ view, sample }: { view: View; sample: boolean }) {
           <Session />
         </>
       )}
-      {!error && !data && <p role="status">Loading operations…</p>}
+      {!error && !data && <Loading label="Loading operations…" overlay />}
       <fieldset key={revision} disabled={busy}>
         {data?.stats && <Dashboard data={data.stats} save={save} />}
         {data?.alerts && (

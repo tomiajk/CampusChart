@@ -46,6 +46,17 @@ export async function checkMedia(options) {
     }
     await page.goto("/account/edit");
     await select(0);
+    await page.getByText("Crop photo",{exact:true}).click();
+    await page.getByRole("button",{name:"Zoom in"}).click();
+    const preview=page.locator("canvas.photo");
+    await preview.scrollIntoViewIfNeeded();
+    const box=await preview.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width/3,box.y+box.height/3);
+    await page.mouse.up();
+    await page.getByText("Apply crop").click();
+    await preview.waitFor({state:"detached"});
     const saved = await submit(page, "Save changes", fan, 200, "PATCH");
     assert.ok(saved.picture_id);
     await call(staff, "media/" + saved.picture_id, 404);

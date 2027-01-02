@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { z } from "zod";
@@ -49,7 +50,7 @@ export function Preparation() {
           return to this page.
         </p>
       ) : !id ? (
-        <p>Checking your session…</p>
+        <Loading label="Checking your session…" />
       ) : (
         <>
           <h2>Your account ID</h2>

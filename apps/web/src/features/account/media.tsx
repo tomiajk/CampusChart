@@ -77,14 +77,15 @@ export function Drafts({
       wait(false);
     }
   }
+  if (role && !denied && !error && !data?.items.some(({kind}) => (role === "fan") === (kind === "fan"))) return null;
   return (
     <section>
-      <h2>{role ? "Your uploads" : "Profile media"}</h2>
+      <h2>{role ? "Resume an upload" : "Profile media"}</h2>
       {denied && <Session />}
       {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={busy} onClick={() => reload()}>
+      {(!role || error) && <button type="button" disabled={busy} onClick={() => reload()}>
         Refresh uploads
-      </button>
+      </button>}
       {data?.items.length === 0 && <p>No uploads awaiting action.</p>}
       {data?.items.map(({ id, state, kind }) => {
         if (role && (role === "fan") !== (kind === "fan")) return null;

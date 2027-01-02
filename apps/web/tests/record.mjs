@@ -39,6 +39,7 @@ try {
     await p.goto(origin);
     await p.getByText("No charts published yet").waitFor();
     assert.equal(await main.getByRole("link").count(),4);
+    assert.equal(await p.locator(".kindSwitch button").last().evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)");
     assert.equal(await p.locator(".vinylArt").evaluate(el => getComputedStyle(el).animationName),"none");
     await check("charts");
     const missing = await p.request.get(origin + "/missing-page");
@@ -54,13 +55,21 @@ try {
     await p.getByText("No recent releases from your follows.").waitFor();
     await check("following");
     role = "admin";
+    await p.emulateMedia({reducedMotion:"no-preference"});
+    let release;
+    const gate = new Promise(resolve=>{release=resolve});
+    await p.route("**/v1/me/role",async route=>{await gate;await route.fulfill({json:{role}})});
     await p.goto(origin + "/account");
+    await p.locator(".overlayCC").first().waitFor();
+    assert(await p.locator(".overlayCC i").first().evaluate(el=>el.getAnimations().length>0));
+    release();
     await p.getByText("Admin Dashboard").waitFor();
-    assert.deepEqual(await main.getByRole("link").allTextContents(), ["Charts"]);
+    assert.equal(await main.count(),0);
     await check("account");
-    await main.getByRole("link", {name:"Charts"}).click();
+    await p.getByRole("button",{name:/Workspace menu/}).click();
+    await p.getByRole("link",{name:"Public charts"}).click();
     await p.getByText("No charts published yet").waitFor();
-    assert.deepEqual(await main.getByRole("link").allTextContents(), ["Charts"]);
+    assert.equal(await main.count(),0);
     await p.close();
     console.log("Record screens passed",width);
   }

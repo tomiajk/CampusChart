@@ -1,3 +1,4 @@
+import { ImagePlus, Crop as CropIcon, Trash2, Camera } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -182,11 +183,13 @@ export function Edit({
               />
             </>
           )}
-          <Avatar p={draft} />
+          {!mediaEnabled && <Avatar p={draft} />}
           {mediaEnabled &&
             (["photo", "cover"] as const).map((k) =>
               k === "cover" && !artist ? null : (
-                <div key={k}>
+                <div key={k} className="imageField">
+                  <label className="pickImage">
+                  {k === "photo" ? <Avatar p={draft}/> : !draft.cover && <ImagePlus size={32}/>}
                   {k === "cover" && draft.cover && (
                     <img
                       alt="Cover preview"
@@ -194,10 +197,9 @@ export function Edit({
                       src={draft.cover}
                     />
                   )}
-                  <label>
-                    {k === "photo" ? "Profile photo" : "Cover image"}
+                  <strong>{k === "photo" ? "Profile photo" : "Cover image"}</strong><Camera size={20}/>
                     <input
-                      type="file"
+                      type="file" aria-label={k === "photo" ? "Profile photo" : "Cover image"}
                       accept="image/png,image/jpeg,image/webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
@@ -236,7 +238,7 @@ export function Edit({
                         className="textButton"
                         onClick={() => frame(k)}
                       >
-                        Crop {k}
+                        <CropIcon size={16}/> Crop {k}
                       </button>
                     ))}
                   {draft[k] && (
@@ -245,7 +247,7 @@ export function Edit({
                       type="button"
                       onClick={() => select(k)}
                     >
-                      Remove {k}
+                      <Trash2 size={16}/> Remove {k}
                     </button>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
@@ -265,7 +266,7 @@ function Review({
                     </button>
                   ))}
                 </div>
-                {loading && <p role="status">Loading artwork…</p>}
+                {loading && <Loading label="Loading artwork…" />}
                 {ready && <p>Cover loaded for inspection.</p>}
               </>
             ) : (
@@ -538,7 +539,7 @@ export function Submissions({ sample }: { sample: boolean }) {
       {error && <p role="alert">{error}</p>}
       {login && <Session />}
       {notice && <p role="status">{notice}</p>}
-      {busy && <p role="status">Checking submissions…</p>}
+      {busy && <Loading label="Checking submissions…" />}
       {selected ? (
         <Review
           key={selected.submission.id}

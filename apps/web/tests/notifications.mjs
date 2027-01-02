@@ -111,6 +111,7 @@ try {
   p.setDefaultTimeout(12000);
   const id = "00000000-0000-4000-8000-000000000011";
   const cutoff = "9007199254740993";
+  let accountMarked=false;
   let marked = false,
     conflict = true,
     patched = false;
@@ -140,19 +141,19 @@ try {
         institution_id: id,
       });
     if (path === "me/notifications/unread-count")
-      return respond({ unread: marked ? 0 : 2, account_unread: 1 });
+      return respond({ unread: marked ? 0 : 2, account_unread: accountMarked?0:1 });
     if (path === "me/notifications") {
       if (url.searchParams.get("role") === "account")
         return respond({
           items: [
             {
               ...notice,
-              role: "account",
+              role: "account", id:"8", read_at:accountMarked?notice.created_at:null,
               title: "Security alert",
               topic: "security",
             },
           ],
-          through: cutoff,
+          through: "8",
           next_cursor: "",
         });
       if (url.searchParams.has("cursor"))
@@ -168,6 +169,11 @@ try {
       });
     }
     if (path === "me/notifications/read-all") {
+      if(req.postDataJSON().role==="account"){
+        assert.equal(req.postDataJSON().through,"8");
+        accountMarked=true;
+        return route.fulfill({status:204});
+      }
       assert.deepEqual(req.postDataJSON(), { role: "fan", through: cutoff });
       marked = true;
       return route.fulfill({ status: 204 });
@@ -200,7 +206,8 @@ try {
   assert(marked);
   await p.getByText("Local edition", { exact: true }).click();
   await p.getByText(/no longer available/).waitFor();
-  await p.getByText(/Account alerts/).click();
+  assert(accountMarked);
+  assert.equal(await p.locator(".switchInbox").count(),0);
   await p.getByText("Security alert").waitFor();
   await p.getByRole("link", { name: "Notification preferences" }).click();
   const award = p.getByRole("switch", { name: /Achievements/ });

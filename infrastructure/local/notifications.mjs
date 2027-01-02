@@ -256,7 +256,7 @@ export async function checkNotifications({
   );
   await page.goto(url);
   assert.equal((await fallback).status(), 200);
-  await button(new RegExp("^Unread " + before.unread + "$")).waitFor();
+  await button(new RegExp("^Unread " + (before.unread+before.account_unread) + "$")).waitFor();
   // A second signed-in device changes the same notice while this inbox stays open.
   for (const read of [true, false]) {
     await api(root + "/" + notice.id, "PATCH", { role: "fan", read }, 204);
@@ -268,7 +268,7 @@ export async function checkNotifications({
       /text\/event-stream/,
     );
     await button(
-      new RegExp("^Unread " + (before.unread - Number(read)) + "$"),
+      new RegExp("^Unread " + (before.unread + before.account_unread - Number(read)) + "$"),
     ).waitFor();
     await button(
       new RegExp("^Mark as " + (read ? "unread" : "read") + " · New music"),
@@ -282,7 +282,7 @@ export async function checkNotifications({
       ).click(),
     );
     await button(
-      new RegExp("^Unread " + (before.unread - Number(read)) + "$"),
+      new RegExp("^Unread " + (before.unread + before.account_unread - Number(read)) + "$"),
     ).waitFor();
     assert.equal((await counts()).unread, before.unread - Number(read));
     assert.equal(Boolean((await releases())[0].read_at), read);
@@ -299,15 +299,15 @@ export async function checkNotifications({
     .waitFor();
   assert.equal((await counts()).unread, before.unread - 1);
   await page.goto(url);
-  await change(root + "/read-all", () => button("Mark all as read").click());
-  assert.deepEqual(await counts(), { unread: 0, account_unread: 1 });
-  await page.locator(".switchInbox").click();
+  assert.equal(await page.locator(".switchInbox").count(), 0);
   await page
     .locator(".noticeOpen")
     .filter({ hasText: "Account security" })
     .waitFor();
-  await change(root + "/read-all", () => button("Mark all as read").click());
-  assert.equal((await counts()).account_unread, 0);
+  const replies = ["account","fan"].map(role=>page.waitForResponse(r=>r.url().endsWith("/read-all") && r.request().postDataJSON().role===role));
+  await button("Mark all as read").click();
+  for(const reply of await Promise.all(replies)) assert.equal(reply.status(),204);
+  assert.deepEqual(await counts(), {unread:0, account_unread:0});
   await api(
     root + "/" + notice.id,
     "PATCH",

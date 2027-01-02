@@ -255,6 +255,13 @@ export async function checkCharts({
         exact: true,
       })
       .click();
+    if (item.institution) {
+      await page.getByRole("button", {name:"Filters",exact:true}).click();
+      const dialog = page.getByRole("dialog", {name:"Chart filters"});
+      assert.equal(await dialog.getByText("All campuses").count(),0);
+      await dialog.locator(".choices").first().getByRole("button").nth(1).click();
+      await dialog.getByText("Apply filters").click();
+    }
     await page
       .locator('a[href="/editions/' + item.id + '"]')
       .first()

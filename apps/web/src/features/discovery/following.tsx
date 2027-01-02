@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { Scene } from "../../components/scene";
 import { sample, artists } from "../charts/sample";
@@ -13,7 +14,7 @@ export function PreviewFollowing() {
     <>
       <p>Weekly artist rankings</p>
       {!follows ? (
-        <p role="status">Loading follows…</p>
+        <Loading label="Loading follows…" />
       ) : !rows.length ? (
         <Scene kind="following" title="Follow your favourite artists"
           action={<Link href="/explore">Explore artists →</Link>}>

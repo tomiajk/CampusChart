@@ -56,9 +56,12 @@ try {
   const page = await browser.newPage();
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto(origin + "/?kind=artist");
-  await page.getByRole("link", { name: "Show all charts" }).click();
+  assert.equal(await page.locator(".kindSwitch button").count(),2);
+  await page.getByRole("button", {name:"Songs",exact:true}).click();
   await page.locator('a[href="' + path + '"]').first().waitFor();
   await page.goto(origin + "/?kind=obsolete");
+  await page.getByRole("button",{name:"Artists",pressed:true}).waitFor();
+  await page.getByRole("button",{name:"Songs",exact:true}).click();
   await page.locator('a[href="' + path + '"]').first().waitFor();
   await page.goto(origin + "/manifest.webmanifest");
   await page.evaluate(async () => {

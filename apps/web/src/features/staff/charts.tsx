@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -398,7 +399,7 @@ export function StaffCharts({
             </div>
           </div>
         )}
-        {busy && <p role="status">Checking chart records…</p>}
+        {busy && <Loading label="Checking chart records…" />}
         {row && <Placements row={row} />}
         {review && row && row.candidates.length > 0 && (
           <section className="staffPanel">

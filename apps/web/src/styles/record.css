@@ -210,3 +210,65 @@ body .personal .recordScene.compact p {margin:8px 0}
 @keyframes openWorkspace {from {opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce) {.workspaceDialog[open] {animation:none}}
 .quietCC .workspaceDialog[open] {animation:none}
+
+/* A shared beat for navigation and inline waits. */
+.pulseCC,.meterCC,.kindSwitch button,.adminSeal,.identityCC p,.identityCC p :is(a,span) {display:flex;align-items:center;gap:7px}
+.pulseCC {justify-content:center;padding:8px;color:inherit}
+body .overlayCC {position:fixed;inset:0;z-index:1200;background:rgb(255 249 239 / .66);backdrop-filter:blur(14px);color:var(--ink);pointer-events:auto}
+.meterCC {height:24px;gap:3px}
+.meterCC i {height:100%;width:4px;background:currentColor;border-radius:10px;animation:beatCC .84s ease-in-out infinite alternate}
+.overlayCC .meterCC {height:56px;gap:6px}
+.overlayCC i {width:8px}
+.overlayCC i:nth-child(even) {background:#ac641f}
+@keyframes beatCC {0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
+.kindSwitch {display:flex;width:fit-content;margin:14px 0 22px;background:#eee8df;padding:4px;border-radius:32px;position:relative}
+.kindSwitch:before {content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);background:var(--ink);border-radius:24px;transition:transform .24s ease}
+.kindSwitch:has(button:last-child[aria-pressed=true]):before {transform:translateX(100%)}
+body .kindSwitch button {background:transparent;color:var(--ink);border:none;padding:0;position:relative;justify-content:center;font-weight:700;font-size:14px;width:110px;height:40px;border-radius:24px;transition:color .2s}
+body .kindSwitch button[aria-pressed=true] {color:var(--gold)}
+body :is(input:not([type=file],[type=radio],[type=checkbox],[type=range]),textarea,select):focus {outline:none;border-color:#96520d;box-shadow:inset 0 0 0 1px #96520d}
+@media(forced-colors:active){body :is(input,textarea,select):focus-visible{outline:2px solid Highlight!important}}
+.joinForm fieldset button:is(.resendCC,.resendCC + .changeCC),.joinForm .imageField button.textButton {width:auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 9px;font-size:13px;border-radius:14px;background:var(--soft);color:var(--ink);min-height:40px;margin:6px 4px 6px 0}
+.joinForm fieldset button.resendCC + .changeCC {background:transparent}
+body .discoverRow {padding-inline:10px;margin-inline:-10px;border-radius:16px;transition:background .2s,color .2s}
+body .discoverRow:is(:hover,:focus-visible,:active) {background:#f8ecdb;color:#743e08;text-decoration:none;outline-offset:0}
+.discoverRow>svg:last-child {transition:transform .2s}
+.discoverRow:hover>svg:last-child {transform:translateX(3px)}
+.profileBackdrop {position:relative;overflow:hidden;aspect-ratio:3;background:linear-gradient(120deg,#171517,#553825 60%,#cb8546);border-radius:22px}
+.profileBackdrop img,.profileGrooves {width:100%;height:100%;object-fit:cover}
+.profileGrooves {background:radial-gradient(circle at 73% 70%,#191716 2%,var(--gold) 2.5% 12%,transparent 12.5%),repeating-radial-gradient(circle at 73% 70%,#efc28c66 0 1px,transparent 2px 8px);mask-image:linear-gradient(105deg,transparent,#000 65%)}
+body .identityCC {position:relative;display:block;margin:-42px 14px 14px}
+body .identityCC .avatarCC {width:88px;height:88px;border:4px solid white;box-shadow:var(--lift)}
+body .identityCC h1 {margin:12px 0 4px;line-height:1.08;font-size:clamp(28px,4vw,38px);overflow-wrap:anywhere}
+body .identityCC p {flex-wrap:wrap;margin:0;font-size:14px;color:#645747;font-weight:600;gap:6px 14px}
+.identityCC p svg {color:#96520d}
+.identityPanel .bioCC {margin:12px 14px;line-height:1.55}
+.adminSeal {font-weight:700;color:#86501b}
+.adminAccount .workspaceOpen {width:100%;justify-content:center;margin-top:12px}
+body .personal button.dashButton.logoutCC,.joinForm .imageField button.textButton:has(.lucide-trash-2) {color:#9f2b25;background:#fff1ee;border:1px solid #f5d1c9;justify-content:center;gap:8px}
+body .personal button.dashButton.logoutCC:hover {color:white;background:#922720}
+.staffCC .overviewStats>div {border-radius:18px;background:linear-gradient(135deg,#fffbf6,#f8efe2);border:1px solid #ede1d0}
+.overviewStats svg {color:#92500b}
+.joinForm .imageField {padding:14px;border-radius:18px;border:1px solid var(--rule);background:white;margin-bottom:12px}
+.joinForm .imageField label.pickImage {display:flex;align-items:center;gap:12px;position:relative;margin:0 0 10px;cursor:pointer;border-radius:12px}
+.pickImage strong {flex:1}
+.pickImage .coverCC {width:26%;aspect-ratio:2;height:auto;object-fit:cover;margin:0;border-radius:9px}
+.joinForm .imageField .pickImage input[type=file] {position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}
+.pickImage:focus-within {outline:2px solid #96520d}
+.pickImage:hover,.imageField button.textButton:hover {color:#96520d}
+.imageField small {display:block;font-size:12px;color:#62584b}
+.cropEditor {margin-top:14px;text-align:center}
+.cropEditor canvas {width:100%;touch-action:none;cursor:grab;margin:12px auto;border-radius:12px}
+.cropEditor canvas.photo {max-width:320px;border-radius:50%}
+.cropEditor canvas:active {cursor:grabbing}
+.joinForm .cropEditor div button {display:inline-grid;place-items:center;margin:4px;width:44px;height:44px;padding:0}
+.quietCC .meterCC i {animation:none}
+@media(prefers-reduced-motion:reduce){.meterCC i {animation:none}.kindSwitch:before,.discoverRow>svg:last-child {transition:none}}
+
+.staffCC .overviewStats>div[data-attention=overdue] {background:#fff0eb;border-color:#edc2b8}
+.overviewStats [data-attention=overdue] :is(svg,strong,small) {color:#9c3026}
+.staffCC .overviewStats>div[data-attention=pending_approvals] {background:#ffedce;border-color:#e5bb86}
+.reviewLinks a svg {flex:none}
+.reviewLinks a svg:first-child {color:var(--amber)}
+.reviewLinks a svg:last-child {margin-left:auto}
+@media(max-width:480px){body .reviewLinks {grid-template-columns:1fr}}

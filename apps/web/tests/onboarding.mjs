@@ -36,6 +36,11 @@ try {
     const verify = async (heading) => {
       await p.getByRole("heading", { name: heading }).waitFor();
       await p.fill("[name=code]", "000000");
+      const resend = p.locator(".resendCC");
+      if (await resend.count()) {
+        assert.equal((await resend.boundingBox()).y,(await p.locator(".changeCC").boundingBox()).y);
+        assert.equal(await p.locator("[name=code]").evaluate(el=>getComputedStyle(el).outlineStyle),"none");
+      }
       await button("Verify and continue").click();
       await p.locator("form").getByRole("alert").waitFor();
       await p.fill("[name=code]", await p.innerText(".demoCode b"));
@@ -125,7 +130,9 @@ try {
     await p.getByRole("link", { name: "Edit profile" }).click();
     await p.getByLabel("Profile photo").setInputFiles(picture);
     await button("Crop photo").click();
-    await p.getByLabel("Zoom").fill("150");
+    await button("Zoom in").click();
+    await p.locator("canvas.photo").press("ArrowLeft");
+    if (process.env.CC_SCREEN) await p.screenshot({path:".next/crop-"+width+".png"});
     await button("Apply crop").click();
     await button("Crop photo").waitFor();
     if (artist) await p.getByLabel("Cover image").setInputFiles(picture);
@@ -136,7 +143,8 @@ try {
     await button("Save changes").click();
     await p.getByText("New biography").waitFor();
     await p.locator(".avatarCC img[src^='data:image/jpeg']").waitFor();
-    if (artist) await p.locator(".coverCC").waitFor();
+    if (process.env.CC_SCREEN) await p.screenshot({path:".next/profile-"+width+".png"});
+    if (artist) await p.locator(".profileBackdrop img").waitFor();
     else {
       await p.locator(".recordCC").click();
       await p.getByText(/Sample recap based/).waitFor();

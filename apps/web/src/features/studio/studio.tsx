@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { Invitations } from "./invitations";
 import Link from "next/link";
 import { Report } from "../moderation/report";
@@ -261,7 +262,7 @@ export function Studio({ sample, id }: { sample: boolean; id?: string }) {
         <span />
       </div>
       {!artist ? (
-        !error && <p role="status">Loading studio…</p>
+        !error && <Loading label="Loading studio…" overlay />
       ) : !id ? (
         <>
           <Link className="analyticsEntry" href="/account/analytics">

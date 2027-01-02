@@ -31,7 +31,7 @@ test("decimal cutoff leaves newer arrivals unread and groups retain all members"
       new Date(row.created_at),
     )
       .get("Today")
-      ?.get("chart")?.length,
+      ?.get("fan:chart")?.length,
     2,
   );
 });

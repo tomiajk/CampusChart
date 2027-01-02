@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import { Users, Mic2, Music2, School, ClipboardList, Hourglass, ShieldCheck,
   Disc3, Radio, ChartColumn, ArrowUpRight, RefreshCw, LogOut } from "lucide-react";
 import Link from "next/link";
@@ -367,7 +368,7 @@ export function Administration({
           <Session />
         </>
       )}
-      {!error && !data && <p role="status">Loading staff records…</p>}
+      {!error && !data && <Loading label="Loading staff records…" overlay />}
       {data?.snapshot && (
         <>
           <div className="snapshotTitle">
@@ -381,7 +382,7 @@ export function Administration({
             {metrics.map(([key, Icon, label]) => {
               const value = data.snapshot?.[key];
               return value === undefined ? null : (
-                <div key={key}>
+                <div key={key} data-attention={value > 0 ? key : undefined}>
                   <Icon aria-hidden size={18} />
                   <small>{label}</small>
                   <strong>{value.toLocaleString()}</strong>
@@ -391,11 +392,11 @@ export function Administration({
           </div>
           <h2>Review queues</h2>
           <div className="reviewLinks">
-            {[
-              ["Music submissions", "submissions"], ["Artist verification", "artists"],
-              ["Moderation cases", "moderation"], ["Edition review", "charts/review"],
-            ].map(([name, slug]) =>
-              <Link key={slug} prefetch={false} href={"/staff/" + slug}>{name}<ArrowUpRight size={17} /></Link>
+            {([
+              ["Music submissions", "submissions", Music2], ["Artist verification", "artists", ShieldCheck],
+              ["Moderation cases", "moderation", ClipboardList], ["Edition review", "charts/review", Disc3],
+            ] as const).map(([name, slug, Icon]) =>
+              <Link key={slug} prefetch={false} href={"/staff/" + slug}><Icon size={18} aria-hidden />{name}<ArrowUpRight size={17} /></Link>
             )}
           </div>
           {data.snapshot.chart_editions === 0 && (

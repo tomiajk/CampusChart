@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { Disc3 } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -147,7 +148,7 @@ export function Library({ sample }: { sample: boolean }) {
           }}>Retry song list</button>
         </p>
       ) : !list ? (
-        <p>Loading…</p>
+        <Loading label="Loading…" />
       ) : list.length ? (
         list.slice(0, sample ? list.length : 5).map((s, i) =>
           !("metadata" in s) ? (

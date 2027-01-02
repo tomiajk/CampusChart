@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -285,7 +286,7 @@ export function Cases({
           ))}
         </>
       ) : (
-        <p role="status">Loading cases…</p>
+        <Loading label="Loading cases…" overlay />
       )}
       {!sample && mode !== "music" && (
         <button

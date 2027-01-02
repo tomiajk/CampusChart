@@ -1,3 +1,4 @@
+import { Loading } from "../../components/loading";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -344,7 +345,7 @@ export function Versions({
           Refresh versions
         </button>
       )}
-      {loading && <p role="status">Loading platform versions…</p>}
+      {loading && <Loading label="Loading platform versions…" />}
       {id && !loading && !error && !list.length && offset === 0 && (
         <p>
           No versions linked yet.{" "}

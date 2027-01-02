@@ -1415,3 +1415,17 @@ Show only Charts in the administrator's main navigation. Group staff routes
 in a keyboard-accessible menu and keep role checks on the server. Check the
 dashboard, keyboard focus, compact widths, deep links and role transitions.
 See [frontend checks](testing/phase-21.md).
+
+### 2027-01-02 — Profile, chart and inbox navigation
+
+Adopted to reduce duplicate choices and keep account activity in context.
+The live chart browser selects one type at a time, starting with Artists.
+Nationwide selects editions without a campus. Selecting a campus shows only
+that campus. Staff reach public charts through the workspace menu and have
+no personal tab bar. This changes navigation only and grants no privileges.
+
+Combine account notices with the active profile's timeline and unread count.
+Keep permissions, item actions, pagination and mark-all boundaries per channel.
+Older pages must never advance either read boundary. Profile images support
+direct framing before save. Use a shared progress indicator with a static
+reduced-motion alternative. See [interaction checks](testing/phase-21.md).
