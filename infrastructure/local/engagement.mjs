@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 
-export async function checkEngagement({ page, origin, audit }) {
+export async function checkEngagement({
+  page,
+  origin,
+  audit,
+  email = "fan@example.com",
+}) {
   const ctx = page.context();
   const {
     rows: [{ song, artist, campus, genre }],
@@ -8,7 +13,7 @@ export async function checkEngagement({ page, origin, audit }) {
     "select s.id song,s.artist,a.institution_id campus,s.metadata->'genres'->>0 genre from music.catalogue s join music.artist a on a.id=s.artist",
   );
   const api = origin + "/v1/";
-  const headers = { "X-CC-Request": "1" };
+  const headers = { Origin: origin, "X-CC-Request": "1" };
   async function read(path) {
     const res = await page.request.get(api + path);
     assert.equal(res.status(), 200, path);
@@ -213,7 +218,8 @@ export async function checkEngagement({ page, origin, audit }) {
     "Single history removal, category isolation and library retention passed",
   );
   const daily = await audit.query(
-    "select d.action,d.kind,count(*)::int n from engagement.daily d join identity.account a on a.id=d.actor where a.email='fan@example.com' group by d.action,d.kind",
+    "select d.action,d.kind,count(*)::int n from engagement.daily d join identity.account a on a.id=d.actor where a.email=$1 group by d.action,d.kind",
+    [email],
   );
   assert.deepEqual(
     daily.rows.map((r) => r.action + "/" + r.kind + "/" + r.n).sort(),
@@ -227,12 +233,53 @@ export async function checkEngagement({ page, origin, audit }) {
   );
   // Analytics distinguishes destinations even when engagement counts one daily open.
   const opens = await audit.query(
-    "select d.provider from analytics.daily d join identity.account a on a.id=d.actor where a.email='fan@example.com' and d.target=$1 and d.action='outbound'",
-    [song],
+    "select d.provider from analytics.daily d join identity.account a on a.id=d.actor where a.email=$2 and d.target=$1 and d.action='outbound'",
+    [song, email],
   );
   assert.deepEqual(
     opens.rows.map((r) => r.provider).sort(),
     providers.map((p) => p.provider).sort(),
   );
   console.log("History preferences, clearing and daily deduplication passed");
+}
+
+// A mute preserves the follow. Blocking removes it and unblocking must not
+// manufacture a replacement follow or expose another account's library.
+export async function checkExclusions({ page, origin, browser }) {
+  const mine = page.request;
+  const root = origin + "/v1/me/library";
+  const headers = { Origin: origin, "X-CC-Request": "1" };
+  const list = async (action, client = mine) => {
+    const response = await client.get(root + "?type=artist&action=" + action);
+    assert.equal(response.status(), 200);
+    return (await response.json()).items.map((row) => row.id);
+  };
+  const [artist] = await list("follow");
+  assert.ok(artist);
+  const change = async (action, method = "PUT", status = 204) => {
+    const r = await mine.fetch(root + "/" + action + "/artist/" + artist, {
+      method,
+      headers,
+    });
+    assert.equal(r.status(), status, action);
+  };
+  const anonymous = await browser.newContext({ ignoreHTTPSErrors: true });
+  try {
+    assert.equal((await anonymous.request.get(root)).status(), 401);
+  } finally {
+    await anonymous.close();
+  }
+  await change("mute");
+  assert.deepEqual(await list("mute"), [artist]);
+  assert.deepEqual(await list("follow"), [artist]);
+  await change("mute", "DELETE");
+  await change("block");
+  assert.deepEqual(await list("block"), [artist]);
+  assert.deepEqual(await list("follow"), []);
+  await change("follow", "PUT", 403);
+  await change("block", "DELETE");
+  assert.deepEqual(await list("follow"), []);
+  await change("follow");
+  assert.deepEqual(await list("follow"), [artist]);
+  console.log("Fan mute, block, isolation and explicit refollow passed");
 }

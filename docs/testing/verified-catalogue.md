@@ -43,3 +43,13 @@ Channel connection, import, refresh and provider analytics require separate
 credentials and remain off. For local simulated consent and OAuth replay,
 run node stack.mjs --test --production-web --providers-only separately.
 Google login credentials must remain separate from channel credentials.
+
+## 20.11 • Fan library on the verified release
+
+Use the same catalogue command. The separate fan account follows the artist
+at onboarding. Confirm follow changes, likes, saves, favourites, shares,
+destination clicks and private history. The browser intercepts all external
+navigation. Compare distinct analytics providers against a single eligible
+daily outbound action. Test paused history, category clearing and anonymous
+library rejection. Muting preserves follows. Blocking removes them and
+requires explicit refollow after unblocking.

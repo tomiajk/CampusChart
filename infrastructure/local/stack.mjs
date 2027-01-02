@@ -93,7 +93,8 @@ async function listen(server, port) {
   return server.address().port;
 }
 async function ready(url, status) {
-  for (let i = 0; i < 100 && !stopping; i++) {
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline && !stopping) {
     const res = await fetch(url, { signal: AbortSignal.timeout(10000) }).catch(
       () => null,
     );

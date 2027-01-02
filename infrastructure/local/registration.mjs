@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { checkStudio, seedReviewer } from "./studio.mjs";
 import { withCollaborator } from "./collaborators.mjs";
 import { randomBytes } from "node:crypto";
+import { checkEngagement, checkExclusions } from "./engagement.mjs";
 import { checkMedia } from "./media.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -418,6 +419,21 @@ export async function rehearse({
             1,
           );
           console.log("Verified catalogue publication passed");
+        } finally {
+          await db.end();
+        }
+      }
+      if (catalogue && role === "fan") {
+        const db = newAdmin();
+        await db.connect();
+        try {
+          await checkEngagement({
+            page: current,
+            origin: site,
+            audit: db,
+            email,
+          });
+          await checkExclusions({ page: current, origin: site, browser });
         } finally {
           await db.end();
         }
