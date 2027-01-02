@@ -1,10 +1,11 @@
 # CampusCharts proposed roadmap • 2 January 2027
 
-The last deployed milestone is 20.8. Phases 20.9 through 20.13 passed the
+Phases 20.9 through 20.13 passed the
 [disposable catalogue rehearsal](testing/verified-catalogue.md). Live artwork
 storage and chart publication still need evidence from normal use. Manual
 links work independently of provider OAuth, which remains disabled.
-The next local target is 20.14.
+Phases 20.14 through 20.18 extend the same rehearsal through account erasure.
+The next target is 20.19, operational recovery.
 Existing functionality should be verified before adding new implementation.
 Track frontend defects now with page, account role, device, expected result
 and reproduction steps. During staging, fix only blockers, access failures,

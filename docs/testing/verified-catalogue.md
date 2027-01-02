@@ -116,3 +116,12 @@ appeal and visibility after reinstatement. Recheck access and notification
 redaction after an overturn. TestModeration covers incomplete and complete
 rights declarations. Use --staff-only to check independent grants, a fresh
 staff session, immediate revocation and auditor-only access.
+
+## 20.18 • Campus and account lifecycle
+
+Run --membership-only for transfers and retirement. Run --lifecycle-only in
+a fresh disposable cluster for deletion, restoration and artist deactivation.
+Require a single active role after each transition. Check expired restoration,
+revoked devices, preserved chart history and worker replay. Run --media-only
+--with-release to verify storage cleanup. Run the full browser workflow
+for recovery and cross-session isolation.

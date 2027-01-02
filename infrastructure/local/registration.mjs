@@ -239,6 +239,10 @@ export async function rehearse({
       ["moderation.reports", "moderation.appeals", "moderation.evidence", "moderation.rights"],
       ["moderation.escalation", "moderation.cleanup", "staff.operations"],
     );
+    requireModules(
+      ["identity.recovery", "institutions.directory", "institutions.membership", "profiles.fan", "profiles.artist"],
+      ["identity.recovery", "identity.delivery", "music.cleanup", "profiles.cleanup"],
+    );
     for (const flag of ["profiles.media", "music.artwork"])
       assert.equal(caps.includes(flag), media);
     assert.ok(

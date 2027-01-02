@@ -266,6 +266,7 @@ export async function checkLifecycle({
       0,
     );
     await api(converted, "me/profiles/fan");
+    assert.equal((await api(converted, "me/role")).role, "fan");
     await api(converted, "me/profiles/artist/reactivate", 409, "POST");
     await admin.query(
       "update profiles.artist set inactive_since=now()-interval '31 days' where id=$1",
@@ -283,6 +284,8 @@ export async function checkLifecycle({
       converted.artist,
     );
     await visible(converted, 200, 404);
+    assert.equal((await api(converted, "me/role")).role, "artist");
+    await api(converted, "me/profiles/fan", 403);
     console.log(
       "Artist conversion, cooldown, reactivation and archived release passed",
     );
@@ -321,6 +324,8 @@ export async function checkLifecycle({
     await change(restored, "Restore account", "me/restore", 204, "POST");
     await worker();
     await visible(restored, 200);
+    assert.equal((await api(restored, "me/role")).role, "artist");
+    await api(restored, "me/profiles/fan", 403);
     await api(restored, "me/restore", 409, "POST");
     assert.equal(
       (
