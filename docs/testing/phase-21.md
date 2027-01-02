@@ -59,3 +59,14 @@ Use a local production build in apps/web and disposable fixtures only.
 - Run notifications.mjs and the disposable notifications-only stack to
   check both sources in one timeline, distinct read boundaries, combined
   counts, updates from another session and session expiry.
+
+## Public and access layouts — 2027-01-02
+
+- Check sign-in and sign-up at 320, 390 and 1280 pixels with onboarding.mjs.
+  Browse charts stays in the header. On narrow screens its icon retains
+  the accessible name. Recovery and registration share a row.
+- Run moderation.mjs for the artist portrait beside the name and both
+  reporting flows. Run the disposable media-only stack for the public
+  cover, portrait placement and decoded image sizes.
+- Run browser.mjs for distinct campus colours and waveform shapes.
+  Filtering and reopening a campus must preserve its appearance.

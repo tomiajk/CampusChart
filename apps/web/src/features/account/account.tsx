@@ -214,11 +214,6 @@ export function AccountPage({
           }}
         />
         {error && <p role="alert">{error}</p>}
-        {!addingArtist && (
-          <button disabled={busy} onClick={logout}>
-            <LogOut size={17} aria-hidden /> Sign out
-          </button>
-        )}
       </div>
     );
   const signOut = (

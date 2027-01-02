@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NotificationBell } from "../notifications/bell";
-import { UserRound } from "lucide-react";
+import { ChartNoAxesColumn, UserRound } from "lucide-react";
 import { useDemo } from "./demo";
 export function AccountEntry({
   sample,
@@ -24,6 +24,10 @@ export function AccountEntry({
   const path = usePathname();
   if (path === "/sign-in" || path === "/sign-up")
     return (
+      <div className="accessTools">
+        <Link href="/" className="browseCharts" aria-label="Browse charts" title="Browse charts">
+          <ChartNoAxesColumn size={18} aria-hidden /><span>Browse charts</span>
+        </Link>
       <nav className="accessNav" aria-label="Account access">
         <Link
           href="/sign-in"
@@ -38,6 +42,7 @@ export function AccountEntry({
           Sign up
         </Link>
       </nav>
+      </div>
     );
   return (
     <div className="accountEntry">

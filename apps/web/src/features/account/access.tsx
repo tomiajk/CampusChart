@@ -389,6 +389,7 @@ export function Access({
               </svg>
               Continue with Google
             </button>
+            <div className="accessHelp">
             {!register && enabled("recovery") && (
               <button
                 type="button"
@@ -400,9 +401,10 @@ export function Access({
             )}
             <Link href={register ? "/sign-in" : "/sign-up"}>
               {register
-                ? "Already have an account? Sign in"
-                : "New to CampusCharts? Sign up"}
+                ? <>Already have an account? <strong>Sign in</strong></>
+                : <><span>New to CampusCharts? </span><strong>Sign up</strong></>}
             </Link>
+            </div>
             <small>
               {sample
                 ? "Use sample details. No messages are sent. Google is simulated. Completing sign-up replaces the saved demo profile."

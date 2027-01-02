@@ -95,6 +95,12 @@ export async function checkMedia(options) {
     );
     const review = await staff.newPage();
     await review.goto("/artists/" + joined.artist_id);
+    await review.locator(".artistHero .heroCover").waitFor();
+    const photoBox = await review.getByAltText("Artist photo").boundingBox();
+    const coverBox = await review.getByAltText("Artist cover").boundingBox();
+    const nameBox = await review.locator(".artistHero h1").boundingBox();
+    assert(photoBox.x >= coverBox.x && photoBox.x + photoBox.width <= nameBox.x);
+    assert(photoBox.y + photoBox.height <= coverBox.y + coverBox.height);
     for (const label of ["Artist photo", "Artist cover"])
       assert.equal(
         await review.getByAltText(label).evaluate(async (img) => {

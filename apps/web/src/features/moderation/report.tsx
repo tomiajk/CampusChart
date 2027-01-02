@@ -1,4 +1,5 @@
 "use client";
+import { Flag, Scale } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { request } from "../../services/account";
@@ -90,13 +91,14 @@ export function Report({
   return (
     <div className="reportLinks">
       <button onClick={() => start(options(kind, false)[0])}>
+        <Flag size={16} aria-hidden />
         {kind === "artist"
           ? "Report artist"
           : kind === "song"
             ? "Report incorrect attribution"
             : "Report song link"}
       </button>
-      <button onClick={() => start("rights")}>Dispute ownership</button>
+      <button onClick={() => start("rights")}><Scale size={16} aria-hidden /> Dispute ownership</button>
       <dialog
         className="caseBox"
         aria-labelledby={heading}

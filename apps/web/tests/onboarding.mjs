@@ -51,18 +51,19 @@ try {
     await p.getByRole("heading", { name: "Sign up" }).waitFor();
     const browse = p.getByRole("link", { name: "Browse charts", exact: true });
     await browse.waitFor();
+    assert.equal(await p.locator("main .browseCharts").count(),0);
     await button("Continue with Google")
       .locator('svg[aria-hidden="true"]')
       .waitFor();
     await fits();
     if (width === 320) {
       await button("Continue with Google").click();
-      await browse.waitFor({ state: "hidden" });
+      await browse.waitFor();
       await button("Ada · ada@example.com").click();
       await p.check("[value=artist]");
       await p.locator(".primary").click();
       await p.fill("[name=name]", "Discard me");
-      assert.equal(await browse.count(), 0);
+      assert.equal(await p.locator("header .browseCharts").count(), 1);
       await p.getByRole("link", { name: "CampusCharts", exact: true }).click();
       await p.getByRole("heading", { name: "Weekly charts" }).waitFor();
       assert.equal(
@@ -210,7 +211,13 @@ try {
     }
     await p.getByRole("heading", { name: "Ada", exact: true }).waitFor();
     await button("Sign out").click();
-    await button("Recover account").click();
+    const recover = button("Recover account");
+    const signup = p.locator(".accessHelp a");
+    assert.equal((await recover.boundingBox()).y,(await signup.boundingBox()).y);
+    assert.equal(await p.locator("header .browseCharts").count(),1);
+    await fits();
+    if (process.env.CC_SCREEN) await p.screenshot({path:".next/signin-"+width+".png"});
+    await recover.click();
     if (artist) await p.getByLabel("Recovery phone").check();
     await p.fill("[name=target]", artist ? "08012345678" : "ada@example.com");
     await button("Send recovery code").click();

@@ -141,13 +141,10 @@ export async function Details({
       </Link>
       <div className="columns">
         <div>
-          {m.cover && flags.has("profiles.media") && (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.cover} alt="Artist cover" className="coverCC" />
-            </>
-          )}
-          <div className="identity">
+          <div className={kind === "artist" ? "identity artistHero" : "identity"}>
+            {kind === "artist" && m.cover && flags.has("profiles.media") && (
+              <img src={m.cover} alt="Artist cover" className="heroCover" />
+            )}
             {m.image &&
             flags.has(
               kind === "artist" ? "profiles.media" : "music.artwork",

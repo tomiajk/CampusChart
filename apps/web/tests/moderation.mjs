@@ -37,6 +37,10 @@ try {
     await modal.getByRole("link", { name: /View report status/ }).click();
     await p.getByText(/Missing featured artist/).waitFor();
     await p.goto(origin + "/artists/sample-0");
+    const avatar = await p.locator(".artistHero .portrait").boundingBox();
+    const heading = await p.locator(".artistHero h1").boundingBox();
+    assert(avatar.x + avatar.width <= heading.x);
+    if (process.env.CC_SCREEN) await p.screenshot({path:".next/artist-"+width+".png"});
     await click("Report artist");
     await modal.getByLabel("Issue").selectOption("rights");
     for (const key of [

@@ -18,7 +18,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 850 } });
     page.setDefaultTimeout(10000);
     await page.goto("http://127.0.0.1:" + server.address().port);
-    await page.getByText("Sample data").waitFor();
+    await page.getByRole("heading", { name: "Weekly charts" }).waitFor();
     await page.waitForFunction(() => {
       const img = document.querySelector("aside img");
       return img?.complete && img.naturalWidth > 0;
@@ -256,6 +256,10 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    const cards = await page.locator(".schoolCards .campusBanner").evaluateAll(nodes =>
+      nodes.map(node => [getComputedStyle(node).backgroundColor, node.querySelector("rect").getAttribute("height")]));
+    assert(new Set(cards.map(([color]) => color)).size > 1);
+    assert(new Set(cards.map(([,height]) => height)).size > 1);
     await page.getByRole("searchbox").fill("Akure");
     await page.getByRole("button", { name: "Search" }).click();
     await page.getByText("All campuses", { exact: false }).waitFor();
