@@ -80,3 +80,13 @@ For staff revocation and reconsideration, reject self-approval and changes
 to the approved reason. Require a second authorized reviewer. Confirm the
 award stays hidden until reconsideration and worker processing restore it
 exactly once. All changes use disposable accounts and local storage.
+
+## 20.14 • Discovery and editorial review
+
+Run node stack.mjs --test --production-web --integration-db for the entire
+PostgreSQL integration package. Run node stack.mjs --test --production-web
+for the browser scenarios. Use the verified registration command above to
+check the deployed module manifest independently of the synthetic fixtures.
+TestDiscovery checks campus and national thresholds at 10 and 20 selections,
+independent approval and immediate disappearance of archived songs. The
+browser scenario checks filters, suggestions, personalization and opt-out.

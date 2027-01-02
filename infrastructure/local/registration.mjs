@@ -207,6 +207,17 @@ export async function rehearse({
     const headers = { origin: site, "X-CC-Request": "1" };
     const caps = (await (await ctx.request.get("/v1/capabilities")).json())
       .capabilities;
+    const requireModules = (apiFlags, workerFlags) => {
+      for (const flag of apiFlags) assert.ok(caps.includes(flag), flag);
+      const workers = flags.WORKER_MODULES.split(",");
+      for (const flag of workerFlags) assert.ok(workers.includes(flag), flag);
+    };
+    requireModules([
+      "discovery.search", "discovery.suggestions", "discovery.filters",
+      "discovery.genres", "discovery.releases", "discovery.emerging",
+      "discovery.rising", "discovery.trends", "discovery.history",
+      "discovery.recommendations", "discovery.following", "discovery.editorial",
+    ], ["discovery.cleanup"]);
     for (const flag of ["profiles.media", "music.artwork"])
       assert.equal(caps.includes(flag), media);
     assert.ok(

@@ -255,6 +255,11 @@ async function main() {
     MIGRATION_DATABASE_URL: url("postgres", password),
   });
   // The URL always belongs to the ephemeral cluster initialized above.
+  if (test && process.argv.includes("--integration-db")) {
+    return run("go", ["test", "-count=1", "-v", "./tests/integration"], api, {
+      TEST_DATABASE_URL: url("postgres", password),
+    });
+  }
   if (test && process.argv.includes("--catalogue-db")) {
     return run("go", ["test", "-count=1", "-run",
       "^Test(Media|Profiles|Music|Integration|Provider|Engagement|Chart|Ranking|Badge|Award)",
