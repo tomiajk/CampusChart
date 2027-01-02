@@ -131,7 +131,12 @@ try {
         }
         return respond({}, 404);
       });
+      await p.route("**/v1/me/songs?*", (route) =>
+        route.fulfill({ status: 503, json: {} }), { times: 1 });
       await p.goto(origin + "/account");
+      await click("Retry song list");
+      await p.getByText(/Add your first song/).waitFor();
+      assert.equal(await p.getByRole("link", { name: /Link a track/ }).count(), 0);
     }
     await link("Artist studio ↗");
     if (width === 320) {

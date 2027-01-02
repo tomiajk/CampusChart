@@ -88,6 +88,7 @@ function OwnerRow({
 }
 export function Library({ sample }: { sample: boolean }) {
   const [offset, move] = useState(0);
+  const [revision, refresh] = useState(0);
   const [list, set] = useState<(z.infer<typeof summary> | DemoSong)[] | null>();
   useEffect(() => {
     let active = true;
@@ -109,7 +110,7 @@ export function Library({ sample }: { sample: boolean }) {
     return () => {
       active = false;
     };
-  }, [sample, offset]);
+  }, [sample, offset, revision]);
   function page(i: number) {
     set(undefined);
     move(i);
@@ -125,15 +126,28 @@ export function Library({ sample }: { sample: boolean }) {
       {sample && <small>Artist demo · Sample data</small>}
       <Link className="lineCC" href="/account/platforms">
         <span>
-          Connect platforms<small>Manage optional account access</small>
+          {sample ? "Connect platforms" : "Artist platform links"}
+          <small>{sample ? "Manage optional account access" : "Manage links on your public artist profile"}</small>
         </span>
         ›
       </Link>
-      <Link className="lineCC" href={root + "/new"}>
-        Link a track ›
-      </Link>
-      {!list ? (
-        <p>{list === null ? "Music unavailable." : "Loading…"}</p>
+      {sample ? (
+        <Link className="lineCC" href={root + "/new"}>
+          Link a track ›
+        </Link>
+      ) : list?.length ? (
+        <p>Choose a song below to manage its platform versions.</p>
+      ) : null}
+      {list === null ? (
+        <p role="alert">
+          Music unavailable.{" "}
+          <button className="dashButton" onClick={() => {
+            set(undefined);
+            refresh((n) => n + 1);
+          }}>Retry song list</button>
+        </p>
+      ) : !list ? (
+        <p>Loading…</p>
       ) : list.length ? (
         list.slice(0, sample ? list.length : 5).map((s, i) =>
           !("metadata" in s) ? (
@@ -153,7 +167,7 @@ export function Library({ sample }: { sample: boolean }) {
           ),
         )
       ) : (
-        <p>No releases on this page.</p>
+        <p>{offset || sample ? "No releases on this page." : "Add your first song and save its details to link platform versions."}</p>
       )}
       {!sample && offset > 0 && (
         <button className="dashButton" onClick={() => page(offset - 5)}>
