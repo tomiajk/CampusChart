@@ -90,3 +90,12 @@ check the deployed module manifest independently of the synthetic fixtures.
 TestDiscovery checks campus and national thresholds at 10 and 20 selections,
 independent approval and immediate disappearance of archived songs. The
 browser scenario checks filters, suggestions, personalization and opt-out.
+
+## 20.15 • Notification scheduling and delivery
+
+Use --notifications-only for isolated replay. Check Monday at 18:00 in
+Africa/Lagos and an account-specific digest bundle before advancing the
+queue. The HTTPS sink simulates an ambiguous response. Require the same
+delivery key and provider reference on retry. Check inbox counts across
+devices, reconnection, stale preferences and sign-out. This does not send
+messages through a real mail provider.

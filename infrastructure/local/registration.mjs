@@ -218,6 +218,10 @@ export async function rehearse({
       "discovery.rising", "discovery.trends", "discovery.history",
       "discovery.recommendations", "discovery.following", "discovery.editorial",
     ], ["discovery.cleanup"]);
+    requireModules(
+      ["notifications.inbox", "notifications.preferences"],
+      ["notifications.delivery", "notifications.digests", "notifications.grouping", "notifications.cleanup", "notifications.charts", "notifications.awards", "notifications.releases"],
+    );
     for (const flag of ["profiles.media", "music.artwork"])
       assert.equal(caps.includes(flag), media);
     assert.ok(

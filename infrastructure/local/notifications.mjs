@@ -162,6 +162,7 @@ export async function checkNotifications({
   const settings = await api(prefs);
   const patch = {
     version: settings.version,
+    digest: "weekly",
     quiet_start: 0,
     quiet_end: 0,
     email: { "fan.releases": true },
@@ -215,6 +216,13 @@ export async function checkNotifications({
       "update notifications.mail set available_at=now() where notice=$1 and state='queued'",
       [notice.id],
     );
+  // Check the actual scheduled job before fast-forwarding the local queue.
+  const { rows: [schedule] } = await admin.query(
+    "select bundle, to_char(available_at at time zone 'Africa/Lagos', 'ID HH24:MI') slot from notifications.mail where notice=$1",
+    [notice.id],
+  );
+  assert.ok(schedule.bundle.startsWith(id + ":digest:"));
+  assert.equal(schedule.slot, "1 18:00");
   assert.equal((await job()).pending, true);
   await due();
   await worker();
