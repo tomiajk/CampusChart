@@ -36,6 +36,7 @@ export async function profileLinks({
   mutate,
   button,
   verificationCode,
+  manualOnly,
 }) {
   const { capabilities } = await read("capabilities");
   for (const provider of [
@@ -51,68 +52,89 @@ export async function profileLinks({
     waitUntil: "domcontentloaded",
   });
   const paused = page.getByText(/Channel connections are unavailable/);
-  await button("Connect YouTube").waitFor();
-  // Simulate a pause, then restore the real server configuration.
-  const endpoint = "**/v1/capabilities";
-  await page.route(endpoint, (route) =>
-    route.fulfill({
-      json: {
-        capabilities: capabilities.filter(
-          (c) => c !== "integrations.account_connections",
-        ),
-      },
-    }),
-  );
-  await button("Refresh connections").click();
-  await paused.waitFor();
-  assert.equal(await button("Connect YouTube").count(), 0);
-  await page.unroute(endpoint);
-  await button("Refresh connections").click();
-  await button("Connect YouTube").waitFor();
-  for (const flag of [
-    "integrations.analytics",
-    "integrations.manual_refresh",
-    "analytics.providers",
-  ])
-    assert.ok(capabilities.includes(flag), flag);
-  await mutate(
-    "POST",
-    "/me/connections/youtube",
-    () => button("Connect YouTube").click(),
-    403,
-  );
-  await mutate(
-    "POST",
-    "/auth/challenges",
-    () => button("Send verification code").click(),
-    202,
-  );
-  await page
-    .getByLabel("Verification code", { exact: true })
-    .fill(await verificationCode());
-  await mutate(
-    "POST",
-    "/auth/verify",
-    () => button("Verify account").click(),
-    204,
-  );
-  const { authorization_url } = await mutate(
-    "POST",
-    "/me/connections/youtube",
-    () => button("Connect YouTube").click(),
-  );
-  const urlParams = new URL(authorization_url).searchParams;
-  assert.equal(urlParams.get("client_id"), "local-channel");
-  assert.ok(urlParams.get("code_challenge"));
-  const callback =
-    origin +
-    "/v1/connections/youtube/callback?code=local-consent&state=" +
-    encodeURIComponent(urlParams.get("state"));
-  assert.equal((await page.request.get(callback)).status(), 200);
-  assert.equal((await page.request.get(callback)).status(), 409);
-  await button("Refresh connections").click();
-  await button("Disconnect").waitFor();
-  console.log("Local channel consent and callback replay protection passed");
+  if (manualOnly) {
+    await paused.waitFor();
+    await page.getByRole("link", { name: "Link an artist profile" }).click();
+    await page.waitForURL("**/account/platforms#profile-links");
+    assert.equal(await button("Connect YouTube").count(), 0);
+    for (const feature of [
+      "account_connections",
+      "imports",
+      "analytics",
+      "manual_refresh",
+    ]) {
+      assert.ok(!capabilities.includes("integrations." + feature));
+    }
+    // Owners can still inspect and revoke prior grants while OAuth is paused.
+    assert.deepEqual(await read("me/connections"), []);
+    const denied = await page.request.post(origin + "/v1/me/connections/youtube", {
+      headers: { Origin: origin, "X-CC-Request": "1" }, data: {},
+    });
+    assert.equal(denied.status(), 405);
+  } else {
+    await button("Connect YouTube").waitFor();
+    // Simulate a pause, then restore the real server configuration.
+    const endpoint = "**/v1/capabilities";
+    await page.route(endpoint, (route) =>
+      route.fulfill({
+        json: {
+          capabilities: capabilities.filter(
+            (c) => c !== "integrations.account_connections",
+          ),
+        },
+      }),
+    );
+    await button("Refresh connections").click();
+    await paused.waitFor();
+    assert.equal(await button("Connect YouTube").count(), 0);
+    await page.unroute(endpoint);
+    await button("Refresh connections").click();
+    await button("Connect YouTube").waitFor();
+    for (const flag of [
+      "integrations.analytics",
+      "integrations.manual_refresh",
+      "analytics.providers",
+    ])
+      assert.ok(capabilities.includes(flag), flag);
+    await mutate(
+      "POST",
+      "/me/connections/youtube",
+      () => button("Connect YouTube").click(),
+      403,
+    );
+    await mutate(
+      "POST",
+      "/auth/challenges",
+      () => button("Send verification code").click(),
+      202,
+    );
+    await page
+      .getByLabel("Verification code", { exact: true })
+      .fill(await verificationCode());
+    await mutate(
+      "POST",
+      "/auth/verify",
+      () => button("Verify account").click(),
+      204,
+    );
+    const { authorization_url } = await mutate(
+      "POST",
+      "/me/connections/youtube",
+      () => button("Connect YouTube").click(),
+    );
+    const urlParams = new URL(authorization_url).searchParams;
+    assert.equal(urlParams.get("client_id"), "local-channel");
+    assert.ok(urlParams.get("code_challenge"));
+    const callback =
+      origin +
+      "/v1/connections/youtube/callback?code=local-consent&state=" +
+      encodeURIComponent(urlParams.get("state"));
+    assert.equal((await page.request.get(callback)).status(), 200);
+    assert.equal((await page.request.get(callback)).status(), 409);
+    await button("Refresh connections").click();
+    await button("Disconnect").waitFor();
+    console.log("Local channel consent and callback replay protection passed");
+  }
   const edit = page.getByRole("button", { name: /Spotify/ });
   await edit.click();
   await page.locator("input[name=url]").fill(url + "?si=removed");
@@ -132,6 +154,7 @@ export async function profileLinks({
 }
 
 export function platformVersions({
+  manualOnly,
   page,
   browser,
   origin,
@@ -147,7 +170,11 @@ export function platformVersions({
   const area = page.locator(".songLinksCC");
   const card = (url) => area.locator(".versionCC").filter({ hasText: url });
   const api = origin + "/v1/";
-  const headers = { "X-CC-Request": "1", "X-CC-Reason": "local-attribution" };
+  const headers = {
+    Origin: origin,
+    "X-CC-Request": "1",
+    "X-CC-Reason": "local-attribution",
+  };
   const evidence = "Private fixture authorization";
   const post = async (path, data, status) => {
     const r = await page.request.post(api + path, { headers, data });
@@ -322,61 +349,73 @@ export function platformVersions({
         report = "me/songs/" + id + "/provider-stats";
       const click = (name) =>
         preferred.getByRole("button", { name, exact: true }).click();
-      await read(stats, 404);
-      await click("Check statistics");
-      await mutate(
-        "POST",
-        stats,
-        () =>
-          preferred.getByRole("button", { name: /Enable statistics/ }).click(),
-        204,
-      );
-      assert.equal((await read(stats)).status, "pending");
-      await worker();
-      await click("Check statistics");
-      await preferred.getByText("4321", { exact: true }).waitFor();
-      await preferred.getByText("hidden", { exact: true }).waitFor();
-      await preferred.getByText("0", { exact: true }).waitFor();
-      const current = await read(stats);
-      assert.equal(current.status, "current");
-      assert.equal(current.comments, 0);
-      assert.equal(current.likes, null);
-      assert.equal(current.unavailable.likes, "hidden");
-      await button("View provider report").click();
-      await page
-        .getByRole("heading", { name: "Provider observations" })
-        .waitFor();
-      const [observation] = (await read(report)).observations;
-      assert.equal(observation.views, 4321);
-      assert.equal(observation.likes_reason, "hidden");
-      const refreshStats = () => click("Refresh from YouTube");
-      await mutate("POST", "/refresh", refreshStats, 204);
-      await mutate("POST", "/refresh", refreshStats, 429);
-      await preferred.getByText(/Allow one hour/).waitFor();
-      await worker();
-      assert.notEqual((await read(stats)).succeeded_at, current.succeeded_at);
-      await click("Check statistics");
-      await mutate("DELETE", stats, () => click("Remove statistics"), 204);
-      await read(stats, 404);
-      assert.deepEqual((await read(report)).observations, []);
-      const settings = await page.context().newPage();
-      await settings.goto(origin + "/account/platforms");
-      await settings
-        .getByRole("button", { name: "Disconnect", exact: true })
-        .click();
-      await settings
-        .getByRole("button", { name: "Confirm disconnect" })
-        .click();
-      await settings
-        .getByRole("button", { name: "Disconnect", exact: true })
-        .waitFor({ state: "detached" });
-      await settings.close();
-      assert.deepEqual(await read("me/connections"), []);
-      await worker();
-      assert.ok((await read(published)).some((l) => l.id === videoClaim));
-      console.log(
-        "Provider consent, sync, reporting, refresh cooldown, withdrawal and disconnect passed",
-      );
+      await read(stats, manualOnly ? 405 : 404);
+      if (manualOnly) {
+        assert.equal(
+          await preferred
+            .getByRole("button", { name: "Check statistics" })
+            .count(),
+          0,
+        );
+        await read(report, 404);
+      } else {
+        await click("Check statistics");
+        await mutate(
+          "POST",
+          stats,
+          () =>
+            preferred
+              .getByRole("button", { name: /Enable statistics/ })
+              .click(),
+          204,
+        );
+        assert.equal((await read(stats)).status, "pending");
+        await worker();
+        await click("Check statistics");
+        await preferred.getByText("4321", { exact: true }).waitFor();
+        await preferred.getByText("hidden", { exact: true }).waitFor();
+        await preferred.getByText("0", { exact: true }).waitFor();
+        const current = await read(stats);
+        assert.equal(current.status, "current");
+        assert.equal(current.comments, 0);
+        assert.equal(current.likes, null);
+        assert.equal(current.unavailable.likes, "hidden");
+        await button("View provider report").click();
+        await page
+          .getByRole("heading", { name: "Provider observations" })
+          .waitFor();
+        const [observation] = (await read(report)).observations;
+        assert.equal(observation.views, 4321);
+        assert.equal(observation.likes_reason, "hidden");
+        const refreshStats = () => click("Refresh from YouTube");
+        await mutate("POST", "/refresh", refreshStats, 204);
+        await mutate("POST", "/refresh", refreshStats, 429);
+        await preferred.getByText(/Allow one hour/).waitFor();
+        await worker();
+        assert.notEqual((await read(stats)).succeeded_at, current.succeeded_at);
+        await click("Check statistics");
+        await mutate("DELETE", stats, () => click("Remove statistics"), 204);
+        await read(stats, 404);
+        assert.deepEqual((await read(report)).observations, []);
+        const settings = await page.context().newPage();
+        await settings.goto(origin + "/account/platforms");
+        await settings
+          .getByRole("button", { name: "Disconnect", exact: true })
+          .click();
+        await settings
+          .getByRole("button", { name: "Confirm disconnect" })
+          .click();
+        await settings
+          .getByRole("button", { name: "Disconnect", exact: true })
+          .waitFor({ state: "detached" });
+        await settings.close();
+        assert.deepEqual(await read("me/connections"), []);
+        await worker();
+        assert.ok((await read(published)).some((l) => l.id === videoClaim));
+        console.log(
+          "Provider consent, sync, reporting, refresh cooldown, withdrawal and disconnect passed",
+        );
+      }
       await preferred.getByText(/Preferred/).waitFor();
       await preferred
         .getByRole("button", { name: "Unlink", exact: true })

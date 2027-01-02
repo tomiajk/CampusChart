@@ -45,7 +45,7 @@ export async function checkStudio({
   worker,
   collaborator,
   verificationCode,
-  catalogueOnly = false,
+  manualOnly = false,
 }) {
   const staff = await browser.newContext({
     ignoreHTTPSErrors: true,
@@ -95,15 +95,15 @@ export async function checkStudio({
   };
   page.setDefaultTimeout(25000);
   page.on("dialog", (dialog) => dialog.accept());
-  if (!catalogueOnly)
-    await profileLinks({
-      page,
-      origin,
-      read,
-      mutate,
-      button,
-      verificationCode,
-    });
+  await profileLinks({
+    manualOnly,
+    page,
+    origin,
+    read,
+    mutate,
+    button,
+    verificationCode,
+  });
   await page.goto(root, { waitUntil: "domcontentloaded" });
   const create = async (title) => {
     await page.locator('a[href="/account/studio/new"]').first().click();
@@ -166,6 +166,7 @@ export async function checkStudio({
   await mutate("POST", "/withdraw", () => button("Withdraw").click());
   assert.equal((await read(path)).submissions[0].state, "withdrawn");
   const providers = platformVersions({
+    manualOnly,
     page,
     browser,
     origin,
@@ -176,7 +177,7 @@ export async function checkStudio({
     worker,
     id,
   });
-  if (!catalogueOnly) await providers.beforePublication();
+  await providers.beforePublication();
   const publicPath = "songs/" + id;
   await read(publicPath, 404);
   async function schedule(delay) {
@@ -294,10 +295,10 @@ export async function checkStudio({
     await (await page.request.get(artURL + 64)).body(),
     originalCover,
   );
-  if (!catalogueOnly) await providers.afterPublication();
+  await providers.afterPublication();
   await page.goto(root, { waitUntil: "domcontentloaded" });
   const discard = await create("Discarded draft");
-  if (!catalogueOnly) await providers.conflict(discard);
+  await providers.conflict(discard);
   await mutate(
     "DELETE",
     "me/songs/" + discard,

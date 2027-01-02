@@ -78,8 +78,9 @@ export function Platforms({
       {sample && <small>Artist demo · Sample data · No live connections</small>}
       <h1>Artist accounts</h1>
       <p>
-        Connecting is optional. Link songs separately. Neither action earns
-        chart points.
+        <a href="#profile-links">Link an artist profile</a> with its public URL,
+        or <Link href="/account/studio">choose a song in Studio</Link> to add a
+        recording. Neither requires account access or earns chart points.
       </p>
       {platforms.map(([key, name, icon]) => (
         <section className={"providerCC " + key} key={key}>
@@ -103,8 +104,8 @@ export function Platforms({
                   ? "Track links only. No play or like counts."
                   : "Account access is unavailable. Paste a track link instead."}
               </p>
-              <Link className="dashButton" href={song}>
-                Add song link
+              <Link className="dashButton" href="/account/studio">
+                Choose a song to link
               </Link>
             </>
           )}
@@ -120,7 +121,9 @@ export function Platforms({
         </span>
         ›
       </Link>
-      <h2>Public profile links</h2>
+      <h2 id="profile-links" tabIndex={-1}>
+        Public profile links
+      </h2>
       <p>
         These links do not verify ownership.{" "}
         {sample

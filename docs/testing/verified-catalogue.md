@@ -31,3 +31,15 @@ showed two successful profile media uploads (201) and two successful private
 image reads (200). No artwork POST was observed in that window. Do not infer
 a live release, cross-account identity or cloud cleanup from those events.
 No synthetic release or staff decisions should be written to the shared database.
+
+## 20.10 • Manual links with provider authorization disabled
+
+The catalogue run uses the actual verified switches. Check the in-page profile
+link, Spotify URL normalization, persistence and removal. Confirm track versions
+on Spotify, Apple Music, YouTube, SoundCloud and Audiomack. Test a rejected
+host, private ownership evidence, resubmission, duplicate assignment, a stale
+review, preferred destination changes, public ordering and unlinking.
+Channel connection, import, refresh and provider analytics require separate
+credentials and remain off. For local simulated consent and OAuth replay,
+run node stack.mjs --test --production-web --providers-only separately.
+Google login credentials must remain separate from channel credentials.

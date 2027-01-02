@@ -410,7 +410,7 @@ export async function rehearse({
               worker,
               reviewer,
               page: current,
-              catalogueOnly: true,
+              manualOnly: true,
             }),
           );
           assert.equal(
