@@ -109,7 +109,18 @@ export async function checkStaff({
     const stats = await call(operator, "operations");
     assert.equal(stats.environment, "staging");
     assert.equal(stats.heartbeat.healthy, true);
-    await call(operator, "operations/alerts");
+    const alerts = "operations/alerts";
+    const { rows: [alert] } = await admin.query(
+      "insert into staff.alert(account, kind) values(gen_random_uuid(),'recovery_drill') returning id",
+    );
+    const pending = async () => (await call(operator, alerts)).items.some(
+      (item) => String(item.id) === alert.id,
+    );
+    assert.ok(await pending());
+    const review = alerts + "/" + alert.id + "/review";
+    await call(operator, review, 204, "POST");
+    await call(operator, review, 409, "POST");
+    assert.equal(await pending(), false);
     await call(operator, "audit", 403);
     await view(operator, "operations", "Service snapshot");
     await call(approver, "grants/" + grant.id, 204, "DELETE");

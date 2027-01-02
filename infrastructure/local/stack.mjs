@@ -16,7 +16,7 @@ import { checkCharts } from "./charts.mjs";
 import { checkEngagement } from "./engagement.mjs";
 import { checkStudio, seedReviewer } from "./studio.mjs";
 import { randomBytes, X509Certificate, createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import http from "node:http";
@@ -42,8 +42,8 @@ const reviewer = randomBytes(32).toString("base64url");
 const password = secret(),
   token = secret(),
   key = randomBytes(32).toString("base64");
-const db = new EmbeddedPostgres({
-  databaseDir: join(dir, "data"),
+const cluster = (name) => new EmbeddedPostgres({
+  databaseDir: join(dir, name),
   port: 55432,
   user: "postgres",
   password,
@@ -57,6 +57,7 @@ const db = new EmbeddedPostgres({
     if (test && grant) console.error(grant[0]);
   },
 });
+let db = cluster("data");
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
     ([name]) => !/^(CC_|PG|BREVO_API_KEY|RESEND_API_KEY|.*DATABASE_URL|NODE_OPTIONS)/i.test(name),
@@ -254,6 +255,80 @@ async function main() {
   await run("go", ["run", "./cmd/migrate"], api, {
     MIGRATION_DATABASE_URL: url("postgres", password),
   });
+  if (test && process.argv.includes("--recovery-drill")) {
+    const binary = join(dir, process.platform === "win32" ? "worker.exe" : "worker");
+    await run("go", ["build", "-o", binary, "./cmd/worker"], api);
+    const database = url("postgres", password);
+    const tick = () => run(binary, [], api, {
+      DATABASE_URL: database,
+      CC_STAFF_ENVIRONMENT: "staging",
+      CC_MODULES: "staff.operations",
+      CC_IDENTITY_KEY: key,
+    });
+    async function query(sql) {
+      const client = db.getPgClient("postgres", host);
+      await client.connect();
+      try {
+        return (await client.query(sql)).rows;
+      } finally {
+        await client.end();
+      }
+    }
+    await query("insert into staff.deployment(environment) values ('staging')");
+    await tick();
+    const health = "select healthy, observed_at from staff.heartbeat where environment='staging'";
+    const [before] = await query(health);
+    assert.ok(before.healthy);
+    await db.stop();
+    started = false;
+    // Only copy a shut-down cluster. Leave the source and backup untouched on restore.
+    cpSync(join(dir, "data"), join(dir, "backup"), { recursive: true });
+    await assert.rejects(tick, /failed$/);
+    cpSync(join(dir, "backup"), join(dir, "restored"), { recursive: true });
+    db = cluster("restored");
+    await db.start();
+    started = true;
+    assert.deepEqual(await query(health), [before]);
+    await run("go", ["run", "./cmd/migrate"], api, { MIGRATION_DATABASE_URL: database });
+    await tick();
+    const [after] = await query(health);
+    assert.ok(after.healthy && after.observed_at > before.observed_at);
+    console.log("Cold restore, database outage and worker recovery passed");
+    // Exercise the last deployed API against the restored schema, without
+    // checking out a branch or touching an external database.
+    const archive = join(dir, "previous.tar");
+    execFileSync("git", ["-C", resolve(api, "../.."), "archive", "--format=tar", "-o", archive,
+      "0ffc81fa7936db282ee92910b00cfa73238d2f06", "apps/api"]);
+    execFileSync("tar", ["-xf", archive, "-C", dir]);
+    const port = await freePort();
+    const base = "http://" + host + ":" + port;
+    const reader = secret();
+    await query("create role campuscharts_reader login password '" + reader + "'");
+    await query(readFileSync(new URL("../public-reader.sql", import.meta.url), "utf8"));
+    for (const [label, root] of [["candidate", api], ["previous", join(dir, "apps/api")]]) {
+      const server = join(dir, label + (process.platform === "win32" ? ".exe" : ""));
+      await run("go", ["build", "-o", server, "./cmd/server"], root);
+      const child = launch(server, [], root, {
+        CC_LISTEN: host + ":" + port,
+        CC_MODULES: "badges.catalogue,charts.current,charts.history",
+        DATABASE_URL: url("campuscharts_reader", reader),
+      });
+      const stopped = once(child, "exit");
+      try {
+        await ready(base + "/health/ready", 204);
+        assert.equal(child.exitCode, null);
+        const caps = await (await fetch(base + "/v1/capabilities")).json();
+        assert.ok(caps.capabilities.includes("charts.current"));
+        assert.equal((await fetch(base + "/v1/charts")).status, 200);
+      } finally {
+        child.kill();
+        await stopped;
+      }
+    }
+    assert.deepEqual(await query(health), [after]);
+    console.log("Candidate to previous public API rollback passed");
+    return;
+  }
   // The URL always belongs to the ephemeral cluster initialized above.
   if (test && process.argv.includes("--integration-db")) {
     return run("go", ["test", "-count=1", "-v", "./tests/integration"], api, {
