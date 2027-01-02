@@ -99,3 +99,12 @@ queue. The HTTPS sink simulates an ambiguous response. Require the same
 delivery key and provider reference on retry. Check inbox counts across
 devices, reconnection, stale preferences and sign-out. This does not send
 messages through a real mail provider.
+
+## 20.16 • Artist and audience reports
+
+Use --analytics-only to compare daily view totals with ten listeners and
+their thirty attributed interactions. Check suppression at nine listeners,
+release comparisons and artist and song exports. Download each CSV twice,
+validate each generation timestamp and compare all other rows with unchanged
+source data. Reject listener identifiers and contact information.
+Check cross-account denial and expiry.

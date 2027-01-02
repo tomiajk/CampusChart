@@ -274,7 +274,20 @@ export async function checkAnalytics({
     const csv = await readFile(await download.path(), "utf8");
     assert.ok(csv.startsWith("field,start,end_exclusive,value"));
     assert.match(csv, /current\.metrics\.views,[^\n]*,10\r?\n/);
+    // Aggregate downloads must not expose listener identity or contact details.
     for (const id of fans) assert.ok(!csv.includes(id));
+    assert.doesNotMatch(csv, /@example\.test|listener[0-9]/i);
+    const replay = await studio.request.get("/v1/me/" + job + "/download");
+    assert.equal(replay.status(), 200);
+    // Reports are rebuilt on download so that privacy changes take effect.
+    function reportRows(text) {
+      const rows = text.split(/\r?\n/);
+      const stamps = rows.filter((row) => row.startsWith("generated_at,,,"));
+      assert.equal(stamps.length, 1);
+      assert.ok(Number.isFinite(Date.parse(stamps[0].split(",")[3])));
+      return rows.filter((row) => row !== stamps[0]);
+    }
+    assert.deepEqual(reportRows(await replay.text()), reportRows(csv));
     assert.equal((await api(studio, job)).status, "ready");
     await api(outsider, job + "/download", 404);
   }

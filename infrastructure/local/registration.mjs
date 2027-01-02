@@ -222,6 +222,10 @@ export async function rehearse({
       ["notifications.inbox", "notifications.preferences"],
       ["notifications.delivery", "notifications.digests", "notifications.grouping", "notifications.cleanup", "notifications.charts", "notifications.awards", "notifications.releases"],
     );
+    requireModules(
+      ["analytics.reports", "analytics.songs", "analytics.audience", "analytics.referrals", "analytics.releases", "analytics.export"],
+      ["analytics.cleanup"],
+    );
     for (const flag of ["profiles.media", "music.artwork"])
       assert.equal(caps.includes(flag), media);
     assert.ok(
