@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "CampusCharts",
     short_name: "CampusCharts",
-    description: "Nigerian campus music charts and recent offline editions.",
+    description: "Nigerian campus music charts and live editions.",
     start_url: "/",
     scope: "/",
     display: "standalone",

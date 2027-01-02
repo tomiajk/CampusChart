@@ -219,16 +219,6 @@ export async function checkCharts({
   }
   await ctx.close();
   console.log("Chart browsing passed");
-  if (process.argv.includes("--production-web")) {
-    const { checkOffline } = await import("./offline.mjs");
-    await checkOffline({
-      browser,
-      origin,
-      admin,
-      key,
-      edition: latest.items.find((item) => item.kind === "song").id,
-    });
-  }
   if (lifecycleInbox) {
     const { checkLifecycle } = await import("./lifecycle.mjs");
     return checkLifecycle({

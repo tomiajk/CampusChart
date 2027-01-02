@@ -364,21 +364,8 @@ On a disposable deployment follow [M15](../modules/staff.md). Check fresh
 authenticator proof, support scope, denied reads and the audit reference.
 Confirm that contact data stays out of audit summaries.
 
-## Offline charts
+## Live charts
 
-From `apps/web` after a production build, run `node tests/offline.mjs`.
-CI uses Chrome on loopback with a disposable edition fixture.
-
-- Check manifest launch mode and icon dimensions. Wait for worker control
-  and turn off the network. Follow the offline banner and reload Charts.
-- Reconnect, switch tabs and navigate through six editions. Confirm five
-  remain, select another copy, check accessibility and clear the list.
-- Open a published edition. Check that an unrelated query value stays
-  out of storage. Disconnect, revisit the edition and verify revision,
-  points and safe rendering of markup-like names as text.
-- Confirm only the static reader is in Cache Storage. Check private pages
-  and API requests fail offline. Test missing, expired and damaged data.
-- Before deployment, manually install on target devices, relaunch in
-  airplane mode and verify an updated reader takes over after old tabs
-  close. Check browsers with storage disabled and previously installed
-  workers separately. Use a fresh origin for development.
+Run node tests/live-charts.mjs from apps/web after the production build.
+Verify the published edition is fetched online, the previous reader and
+saved chart data are removed, unrelated caches survive and offline reload fails.

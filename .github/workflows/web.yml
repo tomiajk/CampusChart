@@ -19,7 +19,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node tests/browser.mjs
-      - run: node tests/offline.mjs
+      - run: node tests/live-charts.mjs
       - run: node tests/onboarding.mjs
       - run: node tests/studio.mjs
       - run: node tests/analytics.mjs

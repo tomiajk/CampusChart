@@ -65,7 +65,6 @@ try {
         .map((a) => a.pathname),
     );
     for (const url of links) {
-      if (url === "/offline.html") continue; // Static reader exercised by offline.mjs.
       const route = match(url);
       if (!route) {
         errors.add(path + " links to unknown " + url);

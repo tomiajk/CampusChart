@@ -5,7 +5,6 @@ import { date } from "../../lib/charts";
 import { periods } from "../campuses/model";
 import { Editions, Filters } from "./controls";
 import type { Summary } from "../../services/charts";
-import { OfflineCharts } from "./offline";
 
 export function Current({
   items,
@@ -67,7 +66,11 @@ export function Current({
         <small>Filters apply to this page of published charts.</small>
       )}
       {!visible.length && (
-        <p role="status">No matching editions on this page.</p>
+        <p role="status">
+          {items.length === 0 && offset === 0
+            ? "No charts have been published yet. The first edition will appear here after review."
+            : "No matching editions on this page."}
+        </p>
       )}
       {visible.map((item) => (
         <Link
@@ -94,7 +97,6 @@ export function Current({
           <Link href={url(offset + 50)}>More charts →</Link>
         )}
       </nav>
-      <OfflineCharts />
     </>
   );
 }

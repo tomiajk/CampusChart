@@ -10,7 +10,6 @@ import { sample } from "./sample";
 import { editionCounts } from "./history";
 import { chartUrl, selection, type Choice } from "./selection";
 import { Filters, Editions } from "./controls";
-import { OfflineCharts } from "./offline";
 export default function Preview() {
   const params = useSearchParams();
   const choice = selection(params);
@@ -79,20 +78,6 @@ export default function Preview() {
           )}
         </Tabs.Content>
       ))}
-      <OfflineCharts
-        snapshot={{
-          path: chartUrl(choice),
-          title:
-            "Sample · " +
-            periods[period] +
-            (song ? " songs" : " artists") +
-            " · " +
-            scope +
-            " · " +
-            dates[offset],
-          entries,
-        }}
-      />
     </Tabs.Root>
   );
 }

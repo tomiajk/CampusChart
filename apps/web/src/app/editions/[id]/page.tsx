@@ -5,7 +5,6 @@ import Board from "../../../components/board";
 import { PublicHistory } from "../../../features/charts/public";
 import { published, archive, pageOffset } from "../../../services/charts";
 import { date } from "../../../lib/charts";
-import { OfflineCharts } from "../../../features/charts/offline";
 type Props = {
   searchParams: Promise<{ archive?: string }>;
   params: Promise<{ id: string }>;
@@ -62,22 +61,6 @@ export default async function Edition({ params, searchParams }: Props) {
         <Link href={"/campuses/" + c.institution}>Campus overview →</Link>
       )}
       <Board edition={c.edition.id} kind={c.kind} entries={c.entries} />
-      <OfflineCharts
-        snapshot={{
-          path: "/editions/" + c.edition.id,
-          title:
-            c.cadence +
-            " " +
-            c.kind +
-            "s · " +
-            (c.institution ? "Campus " + c.institution : "Nationwide") +
-            " · " +
-            date(c.edition.starts_at) +
-            " · Revision " +
-            c.edition.number,
-          entries: c.entries,
-        }}
-      />
     </>
   );
 }

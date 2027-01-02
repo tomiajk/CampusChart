@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { AccountEntry } from "../features/account/entry";
 import { Navigation } from "../components/navigation";
-import { RegisterWorker } from "../features/charts/offline";
+import { LiveCharts } from "../features/charts/live";
 import Link from "next/link";
 import { ChartNoAxesColumn } from "lucide-react";
 import "../styles/global.css";
@@ -44,7 +44,7 @@ export default async function Layout({
             <AccountEntry sample={sample} session={session} />
           </div>
         </header>
-        <RegisterWorker />
+        <LiveCharts />
         <main className="wrap" id="content" tabIndex={-1}>
           {process.env.CC_WEB_ORIGIN && process.env.CC_DEMO === "synthetic" && (
             <aside className="my-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
