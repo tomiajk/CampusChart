@@ -108,3 +108,11 @@ release comparisons and artist and song exports. Download each CSV twice,
 validate each generation timestamp and compare all other rows with unchanged
 source data. Reject listener identifiers and contact information.
 Check cross-account denial and expiry.
+
+## 20.17 • Case review and staff access
+
+Use --moderation-only for reports, private evidence, enforcement, independent
+appeal and visibility after reinstatement. Recheck access and notification
+redaction after an overturn. TestModeration covers incomplete and complete
+rights declarations. Use --staff-only to check independent grants, a fresh
+staff session, immediate revocation and auditor-only access.

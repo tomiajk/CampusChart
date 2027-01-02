@@ -289,7 +289,11 @@ export async function checkModeration({
   await ownerPage.getByText("Outcome · overturn").waitFor();
   const notices = await api(artist, "me/notifications?role=account");
   assert.ok(notices.items.some((n) => n.template === "case_update"));
-  assert.ok(!JSON.stringify(notices).includes(reason));
+  for (const secret of [reason, explanation, reply, reference, reporter])
+    assert.ok(!JSON.stringify(notices).includes(secret));
+  // Reinstatement must not broaden access to the appeal or private response.
+  await api(fan, appealPath, undefined, 404);
+  assert.ok(!JSON.stringify(await api(fan, status)).includes(reply));
   await Promise.all(contexts.map((c) => c.close()));
   console.log(
     "Independent appeal, private response, outcome and reinstatement passed",

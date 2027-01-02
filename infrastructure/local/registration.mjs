@@ -207,6 +207,15 @@ export async function rehearse({
     const headers = { origin: site, "X-CC-Request": "1" };
     const caps = (await (await ctx.request.get("/v1/capabilities")).json())
       .capabilities;
+    // Staff grants and collection switches must stay out of public discovery.
+    for (const flag of [
+      "moderation.review", "moderation.integrity", "moderation.escalation",
+      "staff.access", "staff.approvals", "staff.roles", "staff.audit.read",
+      "analytics.collect",
+    ]) {
+      assert.ok(flags.API_MODULES.split(",").includes(flag), flag);
+      assert.ok(!caps.includes(flag), flag);
+    }
     const requireModules = (apiFlags, workerFlags) => {
       for (const flag of apiFlags) assert.ok(caps.includes(flag), flag);
       const workers = flags.WORKER_MODULES.split(",");
@@ -225,6 +234,10 @@ export async function rehearse({
     requireModules(
       ["analytics.reports", "analytics.songs", "analytics.audience", "analytics.referrals", "analytics.releases", "analytics.export"],
       ["analytics.cleanup"],
+    );
+    requireModules(
+      ["moderation.reports", "moderation.appeals", "moderation.evidence", "moderation.rights"],
+      ["moderation.escalation", "moderation.cleanup", "staff.operations"],
     );
     for (const flag of ["profiles.media", "music.artwork"])
       assert.equal(caps.includes(flag), media);
