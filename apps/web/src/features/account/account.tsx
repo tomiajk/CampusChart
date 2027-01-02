@@ -187,7 +187,8 @@ export function AccountPage({
   }
   if (admin)
     return (
-      <article className="personal">
+      <article className="personal adminAccount">
+        <img alt="" src="/chart-192.png" width={64} height={64} />
         <h1>Administrator</h1>
         <AdminDashboardLink />
         <a className="lineCC" href="/staff">

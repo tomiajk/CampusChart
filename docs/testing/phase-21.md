@@ -26,3 +26,21 @@ Add song and owners to an existing release. Run node tests/studio.mjs to
 check recovery from a failed list and the empty state. Run song-links.mjs
 and platforms.mjs under tests for manual versions and profile links.
 Keep the demo-only track matcher available in preview.
+
+## Gold record interface
+
+From apps/web build with npm run build. Regenerate square brand layouts
+from the supplied JPEG with node tests/render-brand.mjs when the logo changes.
+The browser uses the small PNGs. The full source is not a header download.
+
+- Run node tests/record.mjs for empty charts, both 404 paths, following,
+  reduced motion and the administrator account through return to Charts.
+- Run node tests/completeness.mjs to check preview routes, reachable links,
+  minimum control dimensions and axe findings at 320, 768 and 1280 pixels.
+  Use live-charts.mjs for official edition coverage.
+- Run staff.mjs, administration.mjs, operations.mjs, publication.mjs and
+  ranking.mjs under tests for the grouped workspace menu and role workflows.
+  Verify keyboard focus, Escape and touch. Role-specific writes remain
+  protected independently of menu visibility.
+- Run platforms.mjs and song-links.mjs for public profile URLs, provider
+  consent and version management. Provider marks come from Simple Icons.

@@ -1,3 +1,4 @@
+import { Scene } from "../../components/scene";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { following } from "../../services/discovery";
@@ -16,14 +17,11 @@ export default async function Following() {
       {feed === null ? (
         <PreviewFollowing />
       ) : typeof feed === "string" || !feed.length ? (
-        <section className="quiet">
-          <p>
-            {typeof feed === "string"
-              ? feed
-              : "No recent releases from your follows."}
-          </p>
-          <Link href="/explore">Explore music →</Link>
-        </section>
+        <Scene kind="following"
+          title={typeof feed === "string" ? feed : "No recent releases from your follows."}
+          action={<Link href="/explore">Explore music →</Link>}>
+          Follow artists to see their new releases here.
+        </Scene>
       ) : (
         <section>
           <h2>Latest releases</h2>

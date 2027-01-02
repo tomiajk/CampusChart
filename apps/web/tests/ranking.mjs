@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { fixtureServer } from "./fixture-server.mjs";
 import next from "next";
 import { chromium } from "playwright-core";
 delete process.env.CC_API_ORIGIN;
 const app = next({ dev: false });
 await app.prepare();
-const server = createServer(app.getRequestHandler());
+const server = fixtureServer(app.getRequestHandler());
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -45,6 +45,7 @@ try {
     await p.locator("[name=selection]").selectOption("excluded");
     await click(p, "Load results");
     await p.getByText(/Unranked/).waitFor();
+    await p.getByRole("button", { name: "Workspace menu" }).click();
     await p
       .getByRole("navigation", { name: "Staff navigation" })
       .getByText("Ranking integrity")

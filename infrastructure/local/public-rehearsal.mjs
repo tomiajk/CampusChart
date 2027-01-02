@@ -126,7 +126,7 @@ export async function rehearse({
     });
     await page.goto("/");
     await page.getByRole("heading", { name: "Latest charts" }).waitFor();
-    await page.getByText("No matching editions on this page.").waitFor();
+    await page.getByText("No charts published yet").waitFor();
     assert.equal(await page.getByText("Sample data").count(), 0);
     const flags = await page.request.get("/v1/capabilities");
     assert.deepEqual(

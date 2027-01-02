@@ -3,7 +3,7 @@ import { AccountEntry } from "../features/account/entry";
 import { Navigation } from "../components/navigation";
 import { LiveCharts } from "../features/charts/live";
 import Link from "next/link";
-import { ChartNoAxesColumn } from "lucide-react";
+
 import "../styles/global.css";
 import "../styles/analytics.css";
 import "../styles/platforms.css";
@@ -13,8 +13,10 @@ import "../styles/staff.css";
 import "../styles/administration.css";
 import "../styles/notifications.css";
 import "../styles/accessibility.css";
+import "../styles/record.css";
+export const viewport = { themeColor: "#141417" };
 export const metadata = {
-  icons: { apple: "/chart-192.png" },
+  icons: { icon: "/chart-64.png", apple: "/chart-192.png" },
   title: {
     default: "CampusCharts · Music charts",
     template: "%s · CampusCharts",
@@ -37,10 +39,10 @@ export default async function Layout({
         <header>
           <div className="wrap flex items-center justify-between">
             <Link className="brand" href="/">
-              <ChartNoAxesColumn strokeWidth={4} aria-hidden />
+              <img src="/chart-192.png" alt="" width={40} height={40} />
               CampusCharts
             </Link>
-            <Navigation />
+            <Navigation sample={sample} session={session} />
             <AccountEntry sample={sample} session={session} />
           </div>
         </header>

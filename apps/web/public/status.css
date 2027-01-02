@@ -1,0 +1,11 @@
+body{margin:0;background:#f9f7f3;color:#141417;font:16px/1.5 system-ui,sans-serif}
+header{display:flex;align-items:center;height:72px;padding:0 5%;font-size:22px;letter-spacing:-1px;background:#141417}
+a{display:inline-flex;align-items:center;gap:8px;font-weight:750;text-decoration:none;color:white}
+a:focus-visible{outline:3px solid #b87329;outline-offset:4px}
+main{box-sizing:border-box;width:min(92%,900px);margin:7vh auto;padding:clamp(24px,7vw,90px) 18px;border-radius:28px;background:radial-gradient(ellipse at 50% 30%,#fff1dc,transparent 65%),white;border:1px solid #e5dfd7;text-align:center}
+main img{border-radius:50%;box-shadow:0 12px 20px #59310e29,0 0 0 12px #edbf802e,0 0 0 24px #edbf8014;margin:24px auto}
+h1{letter-spacing:-.05em;line-height:1.2;font-size:clamp(26px,5vw,40px);margin:10px auto}
+p{color:#67615e;margin:12px auto 26px;max-width:40ch}
+main a{border-radius:14px;padding:12px 20px;background:#141417}
+main a:hover{background:#443021}
+@media(prefers-reduced-motion:no-preference){main img{animation:spin 1.8s ease-out}@keyframes spin{from{transform:rotate(-220deg)}}}

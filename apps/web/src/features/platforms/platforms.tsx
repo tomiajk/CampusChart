@@ -1,3 +1,5 @@
+import { siSpotify, siApplemusic, siYoutube, siSoundcloud, siAudiomack } from "simple-icons";
+import { ArrowUpRight, Link2, Music2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Bar } from "../account/dashboard";
@@ -7,6 +9,15 @@ import { request, toAccount, AccountError } from "../../services/account";
 import { initial, platforms, profileURL } from "./model";
 import { YouTube } from "./youtube";
 
+const marks = { spotify: siSpotify, apple: siApplemusic, youtube: siYoutube,
+  soundcloud: siSoundcloud, audiomack: siAudiomack };
+function Mark({ provider }: { provider: keyof typeof marks }) {
+  return <span className={"brandMark " + provider} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+      <path d={marks[provider].path} />
+    </svg>
+  </span>;
+}
 const song = "/account/studio/new";
 export function Platforms({
   profile,
@@ -74,53 +85,14 @@ export function Platforms({
   }
   return (
     <div className="narrowCC platformsCC">
-      <Bar title="Connect platforms" />
+      <Bar title="Artist platform links" />
       {sample && <small>Artist demo · Sample data · No live connections</small>}
-      <h1>Artist accounts</h1>
-      <p>
-        <a href="#profile-links">Link an artist profile</a> with its public URL,
-        or <Link href="/account/studio">choose a song in Studio</Link> to add a
-        recording. Neither requires account access or earns chart points.
-      </p>
-      {platforms.map(([key, name, icon]) => (
-        <section className={"providerCC " + key} key={key}>
-          <h2>
-            <b aria-hidden>{icon}</b>
-            {name}
-          </h2>
-          {sample && (key === "youtube" || key === "soundcloud") ? (
-            <Preview
-              provider={key === "youtube" ? "YouTube" : "SoundCloud"}
-              owner={owner}
-              save={savePreview}
-            />
-          ) : key === "youtube" ? (
-            <YouTube />
-          ) : (
-            <>
-              <span className="grantCC">Link only</span>
-              <p>
-                {key === "spotify" || key === "apple"
-                  ? "Track links only. No play or like counts."
-                  : "Account access is unavailable. Paste a track link instead."}
-              </p>
-              <Link className="dashButton" href="/account/studio">
-                Choose a song to link
-              </Link>
-            </>
-          )}
-        </section>
-      ))}
-      <Link className="dashButton blackCC" href={song}>
-        Add song
-      </Link>
-      <Link className="lineCC" href="/account/studio">
-        <span>
-          Platform versions
-          <small>Choose a song to link recordings or check ownership</small>
-        </span>
-        ›
-      </Link>
+      <div className="linkHero">
+        <Link2 size={24} aria-hidden />
+        <h1>Artist accounts</h1>
+        <p>Help listeners find your music across streaming platforms.</p>
+        <a href="#profile-links">Link an artist profile <ArrowUpRight size={16} /></a>
+      </div>
       <h2 id="profile-links" tabIndex={-1}>
         Public profile links
       </h2>
@@ -135,7 +107,7 @@ export function Platforms({
       {platforms.map(([key, name, , example]) => {
         const url = owner.streaming?.[key];
         return (
-          <div key={key}>
+          <div className="profileService" key={key}>
             <button
               className="lineCC"
               disabled={busy}
@@ -145,7 +117,8 @@ export function Platforms({
                 say("");
               }}
             >
-              {name}
+              <Mark provider={key} />
+              <span>{name}</span>
               <small>{url ? "Manage" : "＋ Link"}</small>
             </button>
             {editing === key && (
@@ -191,6 +164,29 @@ export function Platforms({
         );
       })}
       {!editing && message && <p role="status">{message}</p>}
+      <div className="songAccess">
+        <Music2 aria-hidden />
+        <h2>Song links</h2>
+        <p>Open a song in Studio to add streaming links or check ownership. Links do not affect chart points.</p>
+        <Link className="dashButton blackCC" href="/account/studio">Platform versions</Link>
+        <Link className="dashButton" href={song}>Add song</Link>
+      </div>
+      <h2>Account connections</h2>
+      {platforms.filter(([key]) => key === "youtube" || (sample && key === "soundcloud")).map(([key, name]) => (
+        <section className={"providerCC " + key} key={key}>
+          <h2>
+            <Mark provider={key} />
+            {name}
+          </h2>
+          {sample && (key === "youtube" || key === "soundcloud") ? (
+            <Preview
+              provider={key === "youtube" ? "YouTube" : "SoundCloud"}
+              owner={owner}
+              save={savePreview}
+            />
+          ) : <YouTube />}
+        </section>
+      ))}
       <Link href="/account/settings" className="lineCC">
         Account settings ›
       </Link>

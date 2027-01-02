@@ -129,9 +129,9 @@ export default function Artists() {
     }
   }
   return (
-    <main>
+    <article className="personal staffCC staffSingle">
       <StaffNav active="Artist administration" />
-      <section id="staff-content" className="joinForm">
+      <section className="joinForm">
         <h1>Artist administration</h1>
         <h2>Verification requests</h2>
         <p>
@@ -262,6 +262,6 @@ export default function Artists() {
           </p>
         )}
       </section>
-    </main>
+    </article>
   );
 }

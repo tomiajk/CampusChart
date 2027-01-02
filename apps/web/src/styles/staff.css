@@ -50,7 +50,7 @@
   min-width: 0;
 }
 .staffStats > div:first-child {
-  background: #c6fa51;
+  background: var(--gold);
 }
 .staffStats strong {
   display: block;

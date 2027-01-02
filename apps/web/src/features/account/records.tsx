@@ -1,3 +1,4 @@
+import { Scene } from "../../components/scene";
 import { useState, useEffect } from "react";
 import { z } from "zod";
 import { date, uuid } from "../../lib/charts";
@@ -78,7 +79,7 @@ function Timeline({ artistId }: { artistId?: string }) {
         <p>{data === null ? "Medals unavailable." : "Loading…"}</p>
       ) : (
         <>
-          {!data.items.length && <p>No medals here yet.</p>}
+          {!data.items.length && <Scene compact kind="charts" title="No medals here yet." />}
           {data.items.map((a) => (
             <div key={a.id} className="card">
               <strong>{a.code.replaceAll("_", " ")}</strong>
@@ -211,7 +212,7 @@ function Activity() {
       {!rows ? (
         <p>{rows === null ? "Activity unavailable." : "Loading…"}</p>
       ) : !rows.length ? (
-        <p>No recent activity.</p>
+        <Scene compact kind="following" title="No recent activity." />
       ) : (
         rows.map((row) => (
           <p key={row.id}>

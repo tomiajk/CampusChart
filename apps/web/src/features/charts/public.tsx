@@ -1,4 +1,5 @@
 "use client";
+import { Scene } from "../../components/scene";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { date } from "../../lib/charts";
@@ -67,17 +68,16 @@ export function Current({
         <small>Filters apply to this page of published charts.</small>
       )}
       {!visible.length && (
-        <p role="status">
-          {items.length === 0 && offset === 0
-            ? "No charts have been published yet. The first edition will appear here after review."
-            : "No matching editions on this page."}
-          {(offset > 0 || (items.length > 0 && (school !== "*" || period !== -1 || kind !== "all"))) && (
-            <>
-              {" "}
-              <Link className="underline" href="/">Show all charts</Link>
-            </>
-          )}
-        </p>
+        items.length === 0 && offset === 0 ? (
+          <Scene kind="charts" title="No charts published yet">
+            The first edition will appear here after review.
+          </Scene>
+        ) : (
+          <Scene kind="search" title="No matching editions on this page."
+            action={<Link href="/">Show all charts</Link>}>
+            Clear your filters to browse all published charts.
+          </Scene>
+        )
       )}
       {visible.map((item) => (
         <Link

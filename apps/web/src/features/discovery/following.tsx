@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Scene } from "../../components/scene";
 import { sample, artists } from "../charts/sample";
 import { movement, points } from "../../lib/charts";
 import { Row } from "./row";
@@ -15,12 +15,10 @@ export function PreviewFollowing() {
       {!follows ? (
         <p role="status">Loading follows…</p>
       ) : !rows.length ? (
-        <section className="quiet">
-          <Heart size={32} />
-          <h2>Follow your favourite artists</h2>
-          <p>Follow artists from their profiles to see them here.</p>
-          <Link href="/explore">Explore artists →</Link>
-        </section>
+        <Scene kind="following" title="Follow your favourite artists"
+          action={<Link href="/explore">Explore artists →</Link>}>
+          Follow artists from their profiles to see them here.
+        </Scene>
       ) : (
         <div className="discoverGrid">
           <section>

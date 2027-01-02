@@ -1,3 +1,4 @@
+import { Scene } from "../components/scene";
 export default function Loading() {
-  return <p role="status">Loading…</p>;
+  return <Scene kind="loading" title="Loading…" />;
 }

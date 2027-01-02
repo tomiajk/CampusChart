@@ -1402,3 +1402,16 @@ published edition counts alongside the existing visible catalogue totals.
 Distinguish no submissions from no publications. Preserve independent
 release and ranking decisions. Check an empty database and a separate
 artist submitting through the verified web proxy. See [staging qualification](testing/verified-catalogue.md).
+
+### 2 January 2027 • CampusCharts record identity and staff navigation
+
+Adopt the supplied gold record and waveform on ink for the web identity,
+including the favicon and installed app icons. Keep chart states live.
+Loading, empty, unavailable and missing content should be distinguishable,
+with contextual actions and reduced motion. Use provider marks and keep
+profile links, recording versions and optional channel access distinct.
+
+Show only Charts in the administrator's main navigation. Group staff routes
+in a keyboard-accessible menu and keep role checks on the server. Check the
+dashboard, keyboard focus, compact widths, deep links and role transitions.
+See [frontend checks](testing/phase-21.md).

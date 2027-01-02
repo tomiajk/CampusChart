@@ -3,6 +3,7 @@ import {
   PublicReleases,
   root,
 } from "../studio/library";
+import { Scene } from "../../components/scene";
 import { Recap, Goals } from "./summary";
 import { PrivateRecords } from "./records";
 import { campus } from "../charts/history";
@@ -314,7 +315,7 @@ function Library({ sample, owner }: { sample: boolean; owner: string }) {
               ),
             )
           ) : (
-            <p>Nothing here yet.</p>
+            <Scene compact kind="following" title="Nothing here yet." />
           )}
           {!selected && cursor && (
             <button className="dashButton" onClick={() => open(index)}>

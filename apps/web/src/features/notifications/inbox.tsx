@@ -1,4 +1,6 @@
 "use client";
+import { Scene } from "../../components/scene";
+
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -369,18 +371,10 @@ function List({
       ) : (
         !error &&
         !list.length && (
-          <div className="caughtUp">
-            <Mail />
-            <h2>You’re all caught up</h2>
-            <p>
-              {unread ? "No unread notifications." : "No notifications yet."}
-            </p>
-            {unread && (
-              <button className="dashButton" onClick={() => view(false)}>
-                View all
-              </button>
-            )}
-          </div>
+          <Scene compact kind="following" title="You’re all caught up"
+            action={unread && <button onClick={() => view(false)}>View all</button>}>
+            {unread ? "No unread notifications." : "No notifications yet."}
+          </Scene>
         )
       )}
       {!sample && (

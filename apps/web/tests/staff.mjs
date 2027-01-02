@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { fixtureServer } from "./fixture-server.mjs";
 import next from "next";
 import { chromium } from "playwright-core";
 delete process.env.CC_API_ORIGIN;
 const app = next({ dev: false });
 await app.prepare();
-const server = createServer(app.getRequestHandler());
+const server = fixtureServer(app.getRequestHandler());
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -23,7 +23,14 @@ try {
       hasTouch: width < 500,
     });
     p.setDefaultTimeout(9500);
-    const link = (name) => p.getByRole("link", { name }).click();
+    const link = async (name) => {
+      if (name.test("Cases") || name.test("Appeals")) {
+        const dialog = p.getByRole("dialog", { name: "Staff workspace" });
+        if (!(await dialog.isVisible())) await p.getByRole("button", { name: "Workspace menu" }).click();
+        return dialog.getByRole("link", { name }).click();
+      }
+      await p.getByRole("link", { name }).click();
+    };
     const fits = async () =>
       assert.equal(
         await p.evaluate(() => document.documentElement.scrollWidth),
@@ -54,8 +61,13 @@ try {
       await p.evaluate(() => document.activeElement.id),
       "staff-content",
     );
-    await p.keyboard.press("Shift+Tab");
-    await staff.getByText("Customer support").evaluate((link) => {
+    await p.getByRole("button", { name: "Workspace menu" }).press("Enter");
+    await p.keyboard.press("Tab");
+    await staff.getByText("Administration", { exact: true }).waitFor();
+    assert.equal(await staff.getByRole("link").count(), 21);
+    if (process.env.CC_SCREEN)
+      await p.screenshot({ path: ".next/menu-" + width + ".png" });
+    await staff.getByText("Administration", { exact: true }).evaluate((link) => {
       const rect = link.getBoundingClientRect();
       if (
         !link.matches(":focus-visible") ||

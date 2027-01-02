@@ -16,7 +16,14 @@ try {
   for (const width of [320, 390, 1280]) {
     const p = await browser.newPage({ viewport: { width, height: 850 } });
     p.setDefaultTimeout(12000);
-    const link = (name) => p.getByRole("link", { name, exact: true }).click();
+    const link = async (name) => {
+      if (["Administration", "Roles", "Audit logs"].includes(name)) {
+        await p.getByRole("button", { name: "Workspace menu" }).click();
+        return p.getByRole("navigation", { name: "Staff navigation" })
+          .getByRole("link", { name, exact: true }).click();
+      }
+      await p.getByRole("link", { name, exact: true }).click();
+    };
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
     const fits = async () =>
@@ -174,6 +181,7 @@ try {
     reason: ref,
     csrf: "1",
   });
+  await p.getByRole("button", { name: "Workspace menu" }).click();
   await p.getByRole("link", { name: "Audit logs" }).click();
   await p.getByRole("button", { name: "Next page" }).click();
   await p.getByText(/Older record/).waitFor();

@@ -1,4 +1,6 @@
 "use client";
+import { Users, Mic2, Music2, School, ClipboardList, Hourglass, ShieldCheck,
+  Disc3, Radio, ChartColumn, ArrowUpRight, RefreshCw, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -141,6 +143,14 @@ function Audit({ items }: { items: EventRow[] }) {
     </>
   );
 }
+const metrics = [
+  ["accounts", Users, "Accounts"], ["artists", Mic2, "Artists"],
+  ["songs", Music2, "Public songs"], ["institutions", School, "Campuses"],
+  ["open_cases", ClipboardList, "Open cases"], ["overdue", Hourglass, "Overdue"],
+  ["pending_approvals", ShieldCheck, "Pending approvals"], ["recordings", Disc3, "Recordings"],
+  ["chart_activations", Radio, "Active chart rules"], ["chart_editions", ChartColumn, "Chart editions"],
+] as const;
+
 export function Administration({
   view,
   sample,
@@ -299,7 +309,7 @@ export function Administration({
       <StaffNav active={view} />
       <div className="staffTools">
         <button className="dashButton" disabled={busy} onClick={() => reset()}>
-          Refresh
+          <RefreshCw size={16} /> Refresh
         </button>
         {sample ? (
           <button
@@ -314,7 +324,7 @@ export function Administration({
           </button>
         ) : (
           <button className="dashButton" disabled={busy} onClick={logout}>
-            End staff session
+            <LogOut size={16} /> End staff session
           </button>
         )}
       </div>
@@ -337,10 +347,15 @@ export function Administration({
           ))}
         </div>
       )}
-      {(view === "Roles" || view === "Administration") && (
-        <Link className="lineCC" href="/staff/invitations" prefetch={false}>
-          Accept staff invitation ›
-        </Link>
+      {view === "Roles" && (
+        <>
+          <Link className="lineCC" href="/staff/invitations" prefetch={false}>
+            Accept staff invitation ›
+          </Link>
+          <Link className="lineCC" href="/staff/prepare" prefetch={false}>
+            Prepare for staff access ›
+          </Link>
+        </>
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
@@ -355,20 +370,36 @@ export function Administration({
       {!error && !data && <p role="status">Loading staff records…</p>}
       {data?.snapshot && (
         <>
-          <h2>Platform snapshot</h2>
-          <p>As of {when(data.snapshot.as_of)}</p>
-          <div className="staffStats">
-            {Object.entries(data.snapshot)
-              .filter(([key]) => key !== "as_of")
-              .map(([key, value]) => (
+          <div className="snapshotTitle">
+            <div>
+              <h2>Platform snapshot</h2>
+              <p>As of {when(data.snapshot.as_of)}</p>
+            </div>
+            <img alt="" src="/chart-192.png" width={96} height={96} />
+          </div>
+          <div className="staffStats overviewStats">
+            {metrics.map(([key, Icon, label]) => {
+              const value = data.snapshot?.[key];
+              return value === undefined ? null : (
                 <div key={key}>
-                  <small>{words(key)}</small>
+                  <Icon aria-hidden size={18} />
+                  <small>{label}</small>
                   <strong>{value.toLocaleString()}</strong>
                 </div>
-              ))}
+              );
+            })}
+          </div>
+          <h2>Review queues</h2>
+          <div className="reviewLinks">
+            {[
+              ["Music submissions", "submissions"], ["Artist verification", "artists"],
+              ["Moderation cases", "moderation"], ["Edition review", "charts/review"],
+            ].map(([name, slug]) =>
+              <Link key={slug} prefetch={false} href={"/staff/" + slug}>{name}<ArrowUpRight size={17} /></Link>
+            )}
           </div>
           {data.snapshot.chart_editions === 0 && (
-            <section className="caseBox">
+            <section className="caseBox chartGuide">
               <h3>First chart</h3>
               {data.snapshot.songs === 0 && (
                 <p>
@@ -383,9 +414,7 @@ export function Administration({
                   : "After an eligible period closes, prepare an edition for a different publisher to review."}
               </p>
               <Link href="/staff/submissions">Release review</Link>
-              {" · "}
               <Link href="/staff/ranking">Ranking simulations</Link>
-              {" · "}
               <Link href="/staff/charts">Chart publication</Link>
             </section>
           )}

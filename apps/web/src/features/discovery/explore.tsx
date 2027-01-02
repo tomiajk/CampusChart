@@ -1,4 +1,5 @@
 "use client";
+import { Scene } from "../../components/scene";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Search, TrendingUp } from "lucide-react";
@@ -454,14 +455,10 @@ export function Explore({
         </section>
       )}
       {!groups.length ? (
-        <section role="status" className="quiet">
-          <h2>
-            {data?.message ?? (filtered ? "No matches" : "No highlights yet")}
-          </h2>
-          {filtered && (
-            <button onClick={() => change({}, true)}>Back to Explore</button>
-          )}
-        </section>
+        <Scene compact kind="search"
+          title={data?.message ?? (filtered ? "No matches" : "No highlights yet")}
+          action={filtered && <button onClick={() => change({}, true)}>Back to Explore</button>}
+        />
       ) : (
         <div className="discoverGrid">
           {groups.map(([key, items]) => (

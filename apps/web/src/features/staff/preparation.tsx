@@ -37,7 +37,7 @@ export function Preparation() {
   }, []);
   const seconds = Math.max(0, Math.floor((expires - now) / 1000));
   return (
-    <main className="narrowCC settingsPage">
+    <article className="narrowCC settingsPage">
       <h1>Prepare for staff access</h1>
       <p>
         Use this page only when arranging access with your deployment
@@ -80,6 +80,6 @@ export function Preparation() {
           )}
         </>
       )}
-    </main>
+    </article>
   );
 }

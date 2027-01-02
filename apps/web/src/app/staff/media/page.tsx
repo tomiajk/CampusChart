@@ -2,11 +2,11 @@ import { StaffNav } from "../../../features/staff/nav";
 import { Drafts } from "../../../features/account/media";
 export default function Media() {
   return (
-    <main>
+    <article className="personal staffCC staffSingle">
       <StaffNav active="Profile media" />
-      <div id="staff-content" className="joinForm">
+      <div className="joinForm">
         <Drafts />
       </div>
-    </main>
+    </article>
   );
 }

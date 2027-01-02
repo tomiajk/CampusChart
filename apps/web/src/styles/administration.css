@@ -43,9 +43,9 @@
   gap: 6px;
 }
 .adminCC .accessTabs button[aria-pressed="true"] {
-  background: #c6fa51;
+  background: var(--gold);
   color: #191815;
-  border-color: #c6fa51;
+  border-color: var(--gold);
 }
 .adminCC .staffNote {
   padding-bottom: 6px;

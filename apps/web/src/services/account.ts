@@ -163,6 +163,8 @@ export async function currentIdentity() {
       }
     });
   });
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent("cc:role", { detail: activeRole }));
   if (activeRole === "admin") return "admin" as const;
   if (activeRole === "artist")
     return toAccount(await request("me/profiles/artist"));

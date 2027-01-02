@@ -39,9 +39,9 @@ try {
     assert.equal(response.status(), 200, path);
     await page.locator("body").waitFor();
     // Wait for client-rendered account and staff navigation before sampling anchors.
-    if (path.startsWith("/staff/") || path === "/staff")
+    if (path !== "/staff/prepare" && (path.startsWith("/staff/") || path === "/staff"))
       await page
-        .getByRole("navigation", { name: "Staff navigation" })
+        .getByRole("button", { name: "Workspace menu" })
         .waitFor();
     if (path === "/account")
       await page.locator('a[href="/account/settings"]').first().waitFor();
@@ -55,6 +55,7 @@ try {
       await page.locator(".staffRow").first().waitFor();
     const current = new URL(page.url()).pathname;
     await audit(page, path, errors);
+    console.log("Audited", path);
     if (current !== path) errors.add(path + " redirected to " + current);
     const source = match(current);
     visited.add(source);
