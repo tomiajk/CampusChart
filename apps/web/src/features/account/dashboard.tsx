@@ -251,7 +251,22 @@ function Library({ sample, owner }: { sample: boolean; owner: string }) {
             </button>
           )}
           {!rows ? (
-            <p>{result === null ? "Collection unavailable." : "Loading…"}</p>
+            result === null ? (
+              <p>
+                Collection unavailable.{" "}
+                <button
+                  className="dashButton"
+                  onClick={() => {
+                    set(undefined);
+                    refresh((n) => n + 1);
+                  }}
+                >
+                  Retry collection
+                </button>
+              </p>
+            ) : (
+              <p>Loading…</p>
+            )
           ) : selected ? (
             <fieldset disabled={busy} className="joinForm">
               <legend>Choose up to 30 items</legend>

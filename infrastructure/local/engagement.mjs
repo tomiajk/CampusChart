@@ -140,6 +140,9 @@ export async function checkEngagement({
     assert.equal((await page.request.delete(path, { headers })).status(), 204);
   }
   await goto("/account");
+  // One transient failure must not force the fan to navigate away.
+  await page.route("**/v1/me/library?*", (route) =>
+    route.fulfill({ status: 503, json: {} }), { times: 1 });
   for (const [label, kind, id] of [
     ["Following", "artist", artist],
     ["Liked artists", "artist", artist],
@@ -148,6 +151,7 @@ export async function checkEngagement({
     ["Saved songs", "song", song],
   ]) {
     await page.getByRole("button", { name: new RegExp("^" + label) }).click();
+    if (label === "Following") await button("Retry collection").click();
     await page
       .locator(
         'section[aria-live="polite"] a[href^="/' + kind + "s/" + id + '"]',
