@@ -95,6 +95,9 @@ export const dashboard = z.object({
   open_cases: z.number(),
   overdue: z.number(),
   pending_approvals: z.number(),
+  recordings: z.number().int().nonnegative().optional(),
+  chart_activations: z.number().int().nonnegative().optional(),
+  chart_editions: z.number().int().nonnegative().optional(),
 });
 export const result = z.object({
   id,

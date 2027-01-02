@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { checkStudio, seedReviewer } from "./studio.mjs";
+import { withCollaborator } from "./collaborators.mjs";
+import { randomBytes } from "node:crypto";
 import { checkMedia } from "./media.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -139,6 +142,12 @@ export async function rehearse({
   );
   const base = { CC_IDENTITY_KEY: key, CC_STAFF_ENVIRONMENT: "staging" };
   const media = process.argv.includes("--with-media");
+  const catalogue = process.argv.includes("--catalogue");
+  if (catalogue)
+    assert.ok(
+      media && process.argv.includes("--founder"),
+      "Catalogue requires --with-media --founder",
+    );
   if (media) {
     Object.assign(base, {
       LOCAL_OBJECT_DIR: mkdtempSync(join(dir, "objects-")),
@@ -324,6 +333,18 @@ export async function rehearse({
           await current
             .getByRole("heading", { name: "Platform snapshot" })
             .waitFor();
+          const counts = await (
+            await session.request.get("/v1/staff/dashboard")
+          ).json();
+          for (const field of [
+            "artists",
+            "recordings",
+            "songs",
+            "chart_activations",
+            "chart_editions",
+          ])
+            assert.equal(counts[field], 0, field);
+          await current.getByRole("heading", { name: "First chart" }).waitFor();
           for (const path of [
             "roles",
             "audit",
@@ -368,6 +389,38 @@ export async function rehearse({
           );
         }
         console.log(role + " founder boundary passed");
+      }
+      if (catalogue && role === "artist") {
+        const db = newAdmin();
+        await db.connect();
+        try {
+          const reviewer = randomBytes(32).toString("base64url");
+          await seedReviewer(db, key, reviewer);
+          const options = {
+            browser,
+            origin: site,
+            admin: db,
+            key,
+            initials: "UNILAG",
+          };
+          await withCollaborator(options, (collaborator) =>
+            checkStudio({
+              ...options,
+              collaborator,
+              worker,
+              reviewer,
+              page: current,
+              catalogueOnly: true,
+            }),
+          );
+          assert.equal(
+            (await db.query("select id from music.catalogue")).rowCount,
+            1,
+          );
+          console.log("Verified catalogue publication passed");
+        } finally {
+          await db.end();
+        }
       }
       assert.equal(
         (await session.request.post("/v1/auth/refresh", { headers })).status(),

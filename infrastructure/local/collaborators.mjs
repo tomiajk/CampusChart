@@ -11,7 +11,8 @@ export async function withCollaborator(options, run) {
     const user = await session();
     const institution_id = (
       await admin.query(
-        "select id from membership.institution where initials='LTU'",
+        "select id from membership.institution where initials=$1",
+        [options.initials ?? "LTU"],
       )
     ).rows[0].id;
     const profile = await call(
@@ -42,7 +43,7 @@ export async function withCollaborator(options, run) {
           const res = await page.request.post(
             options.origin + "/v1/" + path + "/submit",
             {
-              headers: { "X-CC-Request": "1" },
+              headers: { Origin: options.origin, "X-CC-Request": "1" },
               data: { version: song.version, declaration: "v1" },
             },
           );

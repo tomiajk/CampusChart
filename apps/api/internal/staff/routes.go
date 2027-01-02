@@ -145,6 +145,9 @@ func (o operation) read(action, id, cursor string) (int, any, error) {
 	case "dashboard":
 		err = o.row(`SELECT jsonb_build_object('as_of',now(),'accounts',(SELECT count(*) FROM identity.account),
  'artists',(SELECT count(*) FROM music.artist),'songs',(SELECT count(*) FROM music.catalogue),
+ 'recordings',(SELECT count(*) FROM music.song),
+ 'chart_activations',(SELECT count(*) FROM charts.activation WHERE effective_from<=now()),
+ 'chart_editions',(SELECT count(*) FROM charts.edition),
  'institutions',(SELECT count(*) FROM membership.institution WHERE retired_at IS NULL),
  'open_cases',(SELECT count(*) FROM moderation.ticket WHERE finalized IS NULL),
  'overdue',(SELECT count(*) FROM moderation.ticket WHERE finalized IS NULL AND due<now()),

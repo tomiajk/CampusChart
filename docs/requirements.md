@@ -1394,3 +1394,11 @@ the active role. Staff entitlements still control each administrative action.
 Check separate founder, artist and fan sessions with the registration
 rehearsal. Verify rejected founder mismatches, retained data, fresh dashboard
 access, denied cross-role requests, independent review and the live chart test.
+
+### 2 January 2027 • Phase 20.9 • First chart readiness
+
+Give authorized dashboard readers the recording, effective activation and
+published edition counts alongside the existing visible catalogue totals.
+Distinguish no submissions from no publications. Preserve independent
+release and ranking decisions. Check an empty database and a separate
+artist submitting through the verified web proxy. See [staging qualification](testing/verified-catalogue.md).

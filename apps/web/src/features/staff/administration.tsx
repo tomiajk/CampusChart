@@ -367,6 +367,28 @@ export function Administration({
                 </div>
               ))}
           </div>
+          {data.snapshot.chart_editions === 0 && (
+            <section className="caseBox">
+              <h3>First chart</h3>
+              {data.snapshot.songs === 0 && (
+                <p>
+                  {data.snapshot.recordings === 0
+                    ? "An artist must submit a recording from a separate artist account."
+                    : "No releases are public yet. Check submissions and scheduled releases."}
+                </p>
+              )}
+              <p>
+                {data.snapshot.chart_activations === 0
+                  ? "A ranking simulation needs independent approval before a chart period starts."
+                  : "After an eligible period closes, prepare an edition for a different publisher to review."}
+              </p>
+              <Link href="/staff/submissions">Release review</Link>
+              {" · "}
+              <Link href="/staff/ranking">Ranking simulations</Link>
+              {" · "}
+              <Link href="/staff/charts">Chart publication</Link>
+            </section>
+          )}
           <Link className="lineCC" prefetch={false} href="/staff/roles">
             Manage roles and permissions ›
           </Link>

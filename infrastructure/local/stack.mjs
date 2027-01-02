@@ -253,6 +253,12 @@ async function main() {
   await run("go", ["run", "./cmd/migrate"], api, {
     MIGRATION_DATABASE_URL: url("postgres", password),
   });
+  // The URL always belongs to the ephemeral cluster initialized above.
+  if (test && process.argv.includes("--catalogue-db")) {
+    return run("go", ["test", "-count=1", "-run",
+      "^Test(Media|Profiles|Music|Integration|Provider|Engagement|Chart|Ranking|Badge|Award)",
+      "./tests/integration"], api, { TEST_DATABASE_URL: url("postgres", password) });
+  }
   if (rehearsal) {
     const { rehearse } = await import(registration ? "./registration.mjs" : interactive ? "./interactive.mjs" : "./public-rehearsal.mjs");
     return rehearse({

@@ -170,7 +170,8 @@ func TestProfiles(t *testing.T) {
 	if body := get(); body["full_name"] != "Owner" || body["biography"] != nil || body["institution_id"] != nil {
 		t.Fatal(body)
 	}
-	f.call(a, "PATCH", fan, jsonMap{"version": 1, "username": "Stale"}, 409)
+	f.call(a, "PATCH", fan, jsonMap{"version": 1, "username": "Stale"}, 403)
+	f.call(a, "PATCH", artist, jsonMap{"version": 1, "username": "Stale"}, 409)
 	next := "D'Prince " + random()[:6]
 	f.call(a, "PATCH", artist, jsonMap{"version": 2, "username": next, "privacy": jsonMap{"full_name": false}}, 200)
 	f.call(a, "PATCH", artist, jsonMap{"version": 3, "username": next + "a"}, 409)

@@ -45,6 +45,7 @@ export async function checkStudio({
   worker,
   collaborator,
   verificationCode,
+  catalogueOnly = false,
 }) {
   const staff = await browser.newContext({
     ignoreHTTPSErrors: true,
@@ -60,7 +61,11 @@ export async function checkStudio({
       sameSite: "Lax",
     },
   ]);
-  const headers = { "X-CC-Request": "1", "X-CC-Reason": "local-release" };
+  const headers = {
+    Origin: origin,
+    "X-CC-Request": "1",
+    "X-CC-Reason": "local-release",
+  };
   async function review(path, data, status = 200) {
     const res = await staff.request.fetch("/v1/staff/" + path, {
       method: data ? "POST" : "GET",
@@ -90,7 +95,15 @@ export async function checkStudio({
   };
   page.setDefaultTimeout(25000);
   page.on("dialog", (dialog) => dialog.accept());
-  await profileLinks({ page, origin, read, mutate, button, verificationCode });
+  if (!catalogueOnly)
+    await profileLinks({
+      page,
+      origin,
+      read,
+      mutate,
+      button,
+      verificationCode,
+    });
   await page.goto(root, { waitUntil: "domcontentloaded" });
   const create = async (title) => {
     await page.locator('a[href="/account/studio/new"]').first().click();
@@ -163,7 +176,7 @@ export async function checkStudio({
     worker,
     id,
   });
-  await providers.beforePublication();
+  if (!catalogueOnly) await providers.beforePublication();
   const publicPath = "songs/" + id;
   await read(publicPath, 404);
   async function schedule(delay) {
@@ -281,10 +294,10 @@ export async function checkStudio({
     await (await page.request.get(artURL + 64)).body(),
     originalCover,
   );
-  await providers.afterPublication();
+  if (!catalogueOnly) await providers.afterPublication();
   await page.goto(root, { waitUntil: "domcontentloaded" });
   const discard = await create("Discarded draft");
-  await providers.conflict(discard);
+  if (!catalogueOnly) await providers.conflict(discard);
   await mutate(
     "DELETE",
     "me/songs/" + discard,
@@ -295,4 +308,5 @@ export async function checkStudio({
   assert.ok(!(await read("me/songs")).some((item) => item.id === discard));
   await staff.close();
   console.log("Studio release lifecycle passed");
+  return id;
 }

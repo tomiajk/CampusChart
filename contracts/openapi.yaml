@@ -3560,6 +3560,9 @@ components:
         open_cases: {type: integer}
         overdue: {type: integer}
         pending_approvals: {type: integer}
+        recordings: {type: integer, minimum: 0, description: All recording rows including drafts}
+        chart_activations: {type: integer, minimum: 0, description: Rule activations effective by the snapshot time}
+        chart_editions: {type: integer, minimum: 0, description: Published editions excluding duplicate revisions}
     MaskedAccount:
       type: object
       additionalProperties: false

@@ -1,0 +1,33 @@
+# Verified catalogue qualification
+
+Run from infrastructure/local after building apps/web. Run these serially
+against the harness's disposable PostgreSQL only.
+
+```sh
+node stack.mjs --test --production-web --catalogue-db
+node stack.mjs --test --production-web --registration --founder --with-media --catalogue
+```
+
+## 20.9 • From verified registration to a release
+
+Use verified.env, the Render API and worker grants, a temporary object directory
+and local email sink. Check the founder's empty dashboard first. A different
+artist signs up, creates a draft, attaches artwork, clears collaborator consent,
+submits and schedules publication with an independent reviewer. Check the
+five public renditions, archive, restore and abandoned upload cleanup.
+A zero chart activation count requires independent approval of a simulation
+before the first eligible period. Follow [publication](../modules/charts.md).
+
+| Component | Verified staging | Disposable run |
+|---|---|---|
+| Web | Next.js proxy and secure session cookies | Production build over loopback HTTPS |
+| API | cc_account_api and verified modules | Same grants and flags, generated session key |
+| Worker | cc_account_worker with delivery and cleanup | Same grants, local sink and explicit worker ticks |
+| Storage | Private R2 credentials on API and worker | Signed requests intercepted locally |
+| Staff | Designated founder with separate staff session | Synthetic founder and independent reviewers |
+
+Render application logs inspected on 2 January 2027 since the R2 rollout
+showed two successful profile media uploads (201) and two successful private
+image reads (200). No artwork POST was observed in that window. Do not infer
+a live release, cross-account identity or cloud cleanup from those events.
+No synthetic release or staff decisions should be written to the shared database.
