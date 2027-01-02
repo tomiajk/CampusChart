@@ -15,7 +15,12 @@ const origin = await listen(server);
 const id = "00000000-0000-4000-8000-000000000001";
 const path = "/editions/" + id;
 const api = createServer((req, res) => {
-  if (req.url === "/v1" + path)
+  if (req.url === "/v1/charts?offset=0")
+    res.end(JSON.stringify({ items: [{
+      id, kind: "song", cadence: "weekly", institution: null, delayed: false,
+      starts_at: "2026-12-20T23:00:00Z", number: 3, reason: "",
+    }] }));
+  else if (req.url === "/v1" + path)
     res.end(
       JSON.stringify({
         kind: "song",
@@ -49,6 +54,12 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   process.env.CC_API_ORIGIN = await listen(api);
   const page = await browser.newPage();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(origin + "/?kind=artist");
+  await page.getByRole("link", { name: "Show all charts" }).click();
+  await page.locator('a[href="' + path + '"]').first().waitFor();
+  await page.goto(origin + "/?kind=obsolete");
+  await page.locator('a[href="' + path + '"]').first().waitFor();
   await page.goto(origin + "/manifest.webmanifest");
   await page.evaluate(async () => {
     localStorage.setItem("cc.offline.charts.v1", "old");

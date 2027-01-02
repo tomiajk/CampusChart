@@ -21,7 +21,8 @@ export function Current({
   const period = periods.findIndex(
     (p) => p.toLowerCase() === params.get("period"),
   );
-  const kind = params.get("kind") || "all";
+  const requested = params.get("kind");
+  const kind = requested === "artist" || requested === "song" ? requested : "all";
   const options = Array.from(
     new Set(items.map((i) => i.institution).filter((s): s is string => !!s)),
   ).map((id) => ({ id, name: names[id] ?? id }));
@@ -70,6 +71,12 @@ export function Current({
           {items.length === 0 && offset === 0
             ? "No charts have been published yet. The first edition will appear here after review."
             : "No matching editions on this page."}
+          {(offset > 0 || (items.length > 0 && (school !== "*" || period !== -1 || kind !== "all"))) && (
+            <>
+              {" "}
+              <Link className="underline" href="/">Show all charts</Link>
+            </>
+          )}
         </p>
       )}
       {visible.map((item) => (
