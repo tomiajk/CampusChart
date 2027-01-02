@@ -876,50 +876,35 @@ sequenceDiagram
 The existing API has no single-target membership read. Large collections
 can require multiple pages. Navigation aborts outstanding lookups.
 
-## Offline chart access
+## Live chart access
 
-Implemented in Phase 18.28. The manifest starts at Charts. Production
-registers the root-scoped worker from `/sw.js`. Serve the static files
-in `apps/web/public` at the origin root alongside Next.js.
+The web server fetches published editions with no-store. The browser retires
+the old reader and removes only its specific snapshot key and cache prefix.
+The replacement sw.js unregisters existing installations without serving
+fetches. A network failure cannot substitute a saved edition.
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser
-    participant S as Service worker
-    participant W as Web origin
-    participant C as Cache Storage
-    participant L as Browser local storage
-    S->>W: Fetch offline.html without credentials at install
-    S->>C: Store static reader in versioned cache
-    B->>S: Navigate to Charts, edition or offline reader
-    S->>W: Fetch navigation
-    alt HTTP response
-        W-->>B: Return response including any HTTP error
-        opt Chart rendered with entries
-            B->>L: Save title, canonical path, time and display rows
-        end
-    else Network failure
-        S->>C: Match static reader
-        C-->>B: Return self-contained reader
-        B->>L: Read recent copies and expire old ones
-        B->>B: Show requested edition or label fallback
+    participant User
+    participant Web
+    participant API
+    User->>Web: Open account
+    Web->>API: GET /v1/me/role
+    alt Administrator
+        Web->>API: Read private staff preparation
+        Web-->>User: Staff workspace and authorized dashboard link
+    else Active artist or fan
+        Web->>API: Load the matching personal profile
+        Web-->>User: Account and role-specific controls
     end
 ```
-
-The worker ignores other routes, subresources, API calls, mutations
-and client-side route data requests. An offline banner links directly
-to the reader. Change the cache version in `public/sw.js` whenever the
-reader changes. Activation waits for previous clients to close, removes
-only obsolete reader caches and claims open clients. Keep the reader
-and writer compatible with the versioned snapshot key.
 
 ## Account workflows after the completion review
 
 The client uses the existing same-origin request helper with private,
 uncached reads. A library return link carries a fixed account origin.
 Only the mounted browser app retains the last owner, group and page
-cursor. Reloading starts a new visit. Private account data stays outside
-the offline reader.
+cursor. Reloading starts a new visit. Private account data is never persisted by the chart viewer.
 
 ```mermaid
 sequenceDiagram

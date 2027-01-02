@@ -183,7 +183,7 @@ export async function checkMembership({ browser, origin, admin, key }) {
     assert.equal(after.institution_id, second);
     assert.equal(after.department_id, "");
     assert.equal(after.artist_id, profile.artist_id);
-    assert.equal((await call(user, fan)).institution_id, first);
+    await call(user, fan, 403);
     const periods = await admin.query(
       "select institution_id,ends_at is null as current,starts_at=lag(ends_at) over(order by starts_at) as adjacent from membership.period where artist_id=$1 order by starts_at",
       [profile.artist_id],

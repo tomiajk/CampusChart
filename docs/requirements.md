@@ -1378,3 +1378,19 @@ prompt for a missing staff cookie. Require both server-provided access flags,
 retain role checks and never replay a write. Verify direct publication,
 founder access, logout and ordinary account rejection with the
 [verified registration and media rehearsal](testing/phase-20-8.md).
+
+### 2 January 2027 • Live editions and exclusive account roles
+
+Supersede Phase 18.28. Published charts require a connection. Do not serve
+an offline reader or persist snapshots. Show an empty publication state when
+the chart directory has no editions. Preserve official period boundaries,
+historical editions and independent publication review.
+
+An account has one active role. Staff access takes priority and excludes
+personal profiles and studio actions. Preserve previous artist records with
+inactive_since and retain private fan details. Active artists use the artist
+profile exclusively. Fan-to-artist conversion and artist deactivation change
+the active role. Staff entitlements still control each administrative action.
+Check separate founder, artist and fan sessions with the registration
+rehearsal. Verify rejected founder mismatches, retained data, fresh dashboard
+access, denied cross-role requests, independent review and the live chart test.

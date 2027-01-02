@@ -28,7 +28,7 @@ import { getDemo, saveDemo } from "./demo";
 import { Portrait } from "../../components/portrait";
 import { VerificationLink } from "./verification-link";
 
-function AdminDashboardLink() {
+export function AdminDashboardLink() {
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
     let active = true;

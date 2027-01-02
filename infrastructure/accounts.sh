@@ -41,7 +41,18 @@ INSERT INTO staff.deployment(environment) VALUES ('staging') ON CONFLICT DO NOTH
 SELECT length(:'founder') > 0 AS provision \gset
 \if :provision
 SET LOCAL campus.founder = :'founder';
+\getenv expected CC_STAGING_FOUNDER_EMAIL
+\if :{?expected}
+SET LOCAL campus.expected_email = :'expected';
+\endif
 \i /app/founder.sql
+SELECT EXISTS(SELECT FROM identity.account WHERE staff AND id=:'founder' AND email_verified_at IS NOT NULL)
+ AND NOT EXISTS(SELECT FROM profiles.artist WHERE account_id=:'founder' AND inactive_since IS NULL) AS isolated \gset
+\if :isolated
+\echo Verified founder is staff-only
+\else
+\quit 1
+\endif
 SELECT EXISTS(SELECT FROM staff.live WHERE founder_direct AND role='owner') AS direct \gset
 \if :direct
 \echo Staging founder direct access ready
@@ -50,6 +61,13 @@ SELECT EXISTS(SELECT FROM staff.live WHERE founder_direct AND role='owner') AS d
 \endif
 \endif
 \endif
+SELECT (SELECT count(*) FROM music.artist) AS eligible_artists,
+ (SELECT count(*) FROM music.song) AS recordings,
+ (SELECT count(*) FROM music.catalogue) AS published_songs,
+ (SELECT count(*) FROM charts.activation) AS activations,
+ (SELECT count(*) FROM charts.proposal) AS proposals,
+ (SELECT count(*) FROM charts.edition) AS editions \gset
+\echo Catalogue artists :eligible_artists recordings :recordings published :published_songs chart activations :activations proposals :proposals editions :editions
 COMMIT;
 SQL
 echo "Account database and role grants committed"

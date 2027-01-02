@@ -86,3 +86,13 @@ Build apps/web. From infrastructure/local run node stack.mjs --test
 - --moderation-only exercises reports, review, enforcement and appeals.
 
 These checks use temporary databases. Keep destructive exercises off Render.
+
+## Staff-only accounts
+
+The verified staging migration accepts CC_STAGING_FOUNDER_EMAIL on the
+migration service as a second check against the verified account selected
+by CC_STAGING_FOUNDER_ID. A mismatch aborts provisioning. The conversion
+preserves old profiles and closes public artist visibility. Check the
+committed transaction and the staff-only confirmation together. Do not
+put personal identifiers in the public repository. Use separate accounts
+for artist submissions and listening. Staff permissions remain scoped.

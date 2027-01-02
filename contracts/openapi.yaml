@@ -2942,6 +2942,23 @@ paths:
           content:
             image/jpeg: {schema: {type: string, format: binary}}
         default: {$ref: '#/components/responses/StaffError'}
+  /v1/me/role:
+    get:
+      operationId: currentAccountRole
+      summary: Return one effective account role without granting staff permissions
+      security: [{Access: []}]
+      responses:
+        "200":
+          description: Private active account role. Unconfigured accounts start in the fan setup flow.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [role]
+                properties:
+                  role: {type: string, enum: [admin, artist, fan]}
+        default: {$ref: '#/components/responses/IdentityError'}
   /v1/me/staff-preparation:
     get:
       operationId: staffPreparation

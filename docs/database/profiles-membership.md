@@ -180,3 +180,10 @@ can be set. Verified artists have neither. Both null on an unverified profile
 means available. The partial index orders pending applications by timestamp
 and artist ID. Existing profile events and staff audit retain decision history.
 The application fields follow the artist row through account deletion.
+
+### Role selection
+
+identity.account.staff selects the administrative account experience. Staff
+conversion marks an active profiles.artist row inactive. The existing
+profiles.owner row retains private fan data. A non-staff account with an
+active artist row uses only its artist profile. No new role table is needed.

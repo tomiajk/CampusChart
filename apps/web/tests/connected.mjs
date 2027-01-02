@@ -110,6 +110,8 @@ export async function connected(page, responses, id, second) {
       slot = slot ? null : 2;
       return route.fulfill({ status: 204 });
     }
+    if (pathname === "/v1/me/role")
+      return send(200, { role: owner ? "artist" : "fan" });
     if (pathname === "/v1/me/profiles/fan")
       return send(200, {
         role: "fan",
@@ -333,7 +335,10 @@ export async function connected(page, responses, id, second) {
   });
   await visit("/explore");
   await page.getByRole("heading", { name: "Explore", exact: true }).waitFor();
-  assert.equal(await page.getByRole("link", { name: /Personal pick/ }).count(), 0);
+  assert.equal(
+    await page.getByRole("link", { name: /Personal pick/ }).count(),
+    0,
+  );
   await visit("/account");
   await press("Add artist profile");
   await press("Cancel artist setup");

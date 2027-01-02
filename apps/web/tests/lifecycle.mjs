@@ -13,6 +13,7 @@ export async function lifecycle(browser, origin, id) {
     const reply = (status, json) => route.fulfill({ status, json });
     if (req.method() !== "GET")
       assert.equal(req.headers()["x-cc-request"], "1");
+    if (path === "/v1/me/role") return reply(200, { role: "fan" });
     if (path === "/v1/me/profiles/fan")
       return deleted
         ? reply(403, {})

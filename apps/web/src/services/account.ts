@@ -40,7 +40,8 @@ export async function request(
       mode: "same-origin",
       redirect: "error",
       cache: "no-store",
-      signal: signal ?? AbortSignal.timeout(body instanceof Blob ? 70000 : 12000),
+      signal:
+        signal ?? AbortSignal.timeout(body instanceof Blob ? 70000 : 12000),
       headers: {
         ...(approvalId &&
         ((method === "POST" &&
@@ -141,25 +142,31 @@ export function toAccount(data: unknown): Account {
     streaming: p.details?.streaming_links,
   };
 }
-async function fan() {
-  return owner.parse(await request("me/profiles/fan"));
+async function role() {
+  return z
+    .object({ role: z.enum(["admin", "artist", "fan"]) })
+    .parse(await request("me/role")).role;
 }
-export async function currentAccount() {
-  const profile = await fan().catch(async (e) => {
+export async function currentIdentity() {
+  const activeRole = await role().catch(async (e) => {
     if (!(e instanceof AccountError) || e.status !== 401 || !navigator.locks)
       throw e;
     // Recheck inside the lock in case a different tab already rotated both cookies.
     return navigator.locks.request("cc-session-refresh", async () => {
       try {
-        return await fan();
+        return await role();
       } catch (error) {
         if (!(error instanceof AccountError) || error.status !== 401)
           throw error;
         await request("auth/refresh", "POST");
-        return fan();
+        return role();
       }
     });
   });
+  if (activeRole === "admin") return "admin" as const;
+  if (activeRole === "artist")
+    return toAccount(await request("me/profiles/artist"));
+  const profile = owner.parse(await request("me/profiles/fan"));
   if (!profile.version) return null;
   if (profile.has_artist === false) return toAccount(profile);
   try {
@@ -181,6 +188,10 @@ export async function currentAccount() {
       return toAccount(profile);
     throw e;
   }
+}
+export async function currentAccount() {
+  const result = await currentIdentity();
+  return result === "admin" ? null : result;
 }
 export const challenge = z.object({ challenge_id: uuid });
 export const loginResult = z.union([

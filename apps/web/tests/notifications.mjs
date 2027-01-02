@@ -130,6 +130,7 @@ try {
     const respond = (json, status = 200) => route.fulfill({ json, status });
     if (req.method() !== "GET")
       assert.equal(req.headers()["x-cc-request"], "1");
+    if (path === "me/role") return respond({ role: "fan" });
     if (path === "me/profiles/fan")
       return respond({
         role: "fan",

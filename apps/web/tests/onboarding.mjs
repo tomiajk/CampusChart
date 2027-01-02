@@ -324,6 +324,8 @@ try {
       }
       if (path === "me/notification-preferences")
         return respond({ version: 1, inbox: {} });
+      if (path === "me/role" && req.method() === "GET")
+        return respond({ role: owner ? role : "fan" });
       if (path === "me/profiles/fan" && req.method() === "GET")
         return respond(owner ? { ...owner, role: "fan" } : body);
       if (owner && path === "me/profiles/" + role) {
@@ -388,12 +390,7 @@ try {
     await p.getByRole("button", { name: "Crop photo" }).click();
     await p.getByRole("button", { name: "Cancel crop" }).click();
     const save = p.getByRole("button", { name: "Save changes" });
-    if (role === "artist") {
-      await save.click();
-      await p.getByText("Send new images for review before saving.").waitFor();
-      await p.getByRole("button", { name: "Send photo for review" }).click();
-      await p.getByRole("button", { name: "Use photo" }).click();
-    }
+    assert.equal(await p.getByText(/for review/i).count(), 0);
     await save.click();
     await p.locator("form [role=alert]").waitFor();
     assert.equal(owner.username, "Fixture");

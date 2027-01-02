@@ -211,7 +211,7 @@ async function main() {
           assert.equal(mail.sender.email, "campuscharts@example.test");
           assert.equal(mail.to.length, 1);
           const recipient = mail.to[0].email;
-          assert.ok(["registration@example.test", "fan@example.test"].includes(recipient) ||
+          assert.ok(["registration@example.test", "fan@example.test","artist@example.test"].includes(recipient) ||
             (process.argv.includes("--with-media") && recipient === "media@example.test"));
           inbox.set(recipient, true);
           assert.match(mail.headers.idempotencyKey, /^[0-9a-f-]{36}$/);
@@ -758,8 +758,7 @@ async function setupProfile(page, role, call) {
   await page.getByRole("heading", { name, exact: true }).waitFor();
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name, exact: true }).waitFor();
-  const fan = await call("/v1/me/profiles/fan", 200);
-  assert.equal(fan.has_artist, role === "artist");
+  assert.equal((await call("/v1/me/role",200)).role,role);
   const persisted = await call(path, 200);
   assert.equal(persisted.institution_id, profile.institution_id);
   assert.equal(persisted.version, profile.version);

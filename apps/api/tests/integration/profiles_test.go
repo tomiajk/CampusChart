@@ -227,8 +227,11 @@ func TestMembership(t *testing.T) {
 	f.call(a, "POST", "/v1/me/transfers", in, 409)
 	f.sql("UPDATE membership.period SET starts_at=now()-interval '2160 hours' WHERE artist_id=$1", id)
 	f.call(a, "POST", "/v1/me/transfers", in, 200)
-	if f.call(a, "GET", fan, nil, 200)["institution_id"] != first {
-		t.Fatal("fan moved")
+	f.call(a, "GET", fan, nil, 403)
+	f.call(a, "PATCH", fan, jsonMap{"version": 3}, 403)
+	var retained string
+	if err := f.p.QueryRow(t.Context(), "SELECT affiliation::text FROM profiles.owner WHERE account_id=$1", a.account).Scan(&retained); err != nil || retained != first {
+		t.Fatal("private affiliation changed")
 	}
 	if f.call(a, "GET", artist, nil, 200)["institution_id"] != second {
 		t.Fatal("artist not moved")

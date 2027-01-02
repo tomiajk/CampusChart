@@ -64,6 +64,9 @@ func (s service) mine(role string) http.HandlerFunc {
 			if e != nil {
 				return 0, nil, e
 			}
+			if role == "fan" && p.artist != "" && p.inactive == nil {
+				return 403, nil, nil
+			}
 			if role == "artist" && p.artist == "" {
 				return 404, nil, nil
 			}

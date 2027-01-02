@@ -65,7 +65,7 @@ func (s *service) edit(role string, create bool) http.HandlerFunc {
 				return 0, nil, e
 			}
 			artist := role == "artist"
-			if p.suspended {
+			if p.suspended || (!artist && p.artist != "" && p.inactive == nil) {
 				return 403, nil, nil
 			}
 			if in.Version == nil || in.Country != nil && *in.Country != "NG" {

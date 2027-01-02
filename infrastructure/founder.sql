@@ -5,6 +5,11 @@ DECLARE
 BEGIN
  PERFORM 1 FROM staff.deployment WHERE environment='staging' FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'staging deployment required'; END IF;
+ -- An optional second identifier prevents a mistaken staging conversion.
+ IF nullif(current_setting('campus.expected_email',true),'') IS NOT NULL AND NOT EXISTS(
+   SELECT FROM identity.account WHERE id=selected AND email_verified_at IS NOT NULL
+   AND lower(email)=lower(current_setting('campus.expected_email'))
+ ) THEN RAISE EXCEPTION 'founder identity mismatch'; END IF;
  IF EXISTS (SELECT FROM staff.staging_founder WHERE account=selected) THEN
    RETURN;
  END IF;
@@ -29,3 +34,12 @@ BEGIN
  FROM staff.entitlement WHERE account=selected;
 END
 $founder$;
+
+-- Preserve the account's profile rows and membership history. Hiding the
+-- artist also removes it from the public catalogue and eligibility views.
+WITH archived AS (
+ UPDATE profiles.artist SET inactive_since=now()
+ WHERE account_id=current_setting('campus.founder')::uuid
+ AND inactive_since IS NULL RETURNING account_id
+)
+UPDATE profiles.owner SET version=version+1 WHERE account_id IN (SELECT account_id FROM archived);

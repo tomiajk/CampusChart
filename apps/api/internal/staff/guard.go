@@ -48,11 +48,35 @@ var uuid = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 // Ordinary requests never inherit the legacy account's staff bit.
 func Register(r chi.Router, base identity.Guard, flags modules.Set, env string) identity.Guard {
 	s := service{flags, env}
+	// Resolve one account role under the same identity lock used by conversions.
+	// Staff permissions remain independent and always require authorization.
+	r.Get("/v1/me/role", func(w http.ResponseWriter, r *http.Request) {
+		base(w, r, func(ctx context.Context, tx pgx.Tx, u identity.Owner) (int, any, error) {
+			if u.Staff {
+				return 200, object{"role": "admin"}, nil
+			}
+			var active bool
+			if flags[modules.Artist] {
+				if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT FROM profiles.artist WHERE account_id=$1 AND inactive_since IS NULL)", u.ID).Scan(&active); err != nil {
+					return 0, nil, err
+				}
+			}
+			if active {
+				return 200, object{"role": "artist"}, nil
+			}
+			return 200, object{"role": "fan"}, nil
+		})
+	})
 	guard := func(w http.ResponseWriter, r *http.Request, action identity.Owned) {
 		base(w, r, func(ctx context.Context, tx pgx.Tx, u identity.Owner) (int, any, error) {
 			pattern := chi.RouteContext(ctx).RoutePattern()
 			privileged := strings.HasPrefix(pattern, "/v1/staff/") || strings.HasPrefix(pattern, "/v1/admin/")
 			if !privileged {
+				// Staff accounts retain identity and security controls but cannot
+				// exercise personal profile, listener or studio authority.
+				if u.Staff && strings.HasPrefix(pattern, "/v1/me/") && pattern != "/v1/me/restore" {
+					return 403, nil, nil
+				}
 				u.Staff = false
 				return action(ctx, tx, u)
 			}

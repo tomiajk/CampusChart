@@ -57,6 +57,9 @@ func Bootstrap(ctx context.Context, pool *pgxpool.Pool, env, owner, admin string
 			if tag.RowsAffected() != 1 {
 				return errors.New("bootstrap requires two verified and recently authenticated accounts")
 			}
+			if _, err = tx.Exec(ctx, "UPDATE profiles.artist SET inactive_since=now() WHERE account_id=$1 AND inactive_since IS NULL", account); err != nil {
+				return err
+			}
 			if provisioned && role == "owner" {
 				// The identity update above invalidates prior sessions and proofs.
 				if _, err = tx.Exec(ctx, "INSERT INTO staff.audit(environment,actor,role,operation,target,reason,request_id,outcome,high_impact) VALUES('staging',$1,'owner','end-founder',$1::uuid::text,'deployment','bootstrap',201,true)", account); err != nil {
@@ -162,6 +165,10 @@ func (o operation) approve(id string, accept bool) (int, any, error) {
 		return 0, nil, err
 	}
 	if err = o.exec("UPDATE identity.account SET staff=true WHERE id=$1", o.ID); err != nil {
+		return 0, nil, err
+	}
+	// Keep former artist data private when a member accepts a staff invitation.
+	if err = o.exec("UPDATE profiles.artist SET inactive_since=now() WHERE account_id=$1 AND inactive_since IS NULL", o.ID); err != nil {
 		return 0, nil, err
 	}
 	if err = o.exec(`INSERT INTO staff.principal(account,environment) VALUES($1,$2) ON CONFLICT(account)

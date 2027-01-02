@@ -1,6 +1,6 @@
 "use client";
 import { Platforms } from "../platforms/platforms";
-import { Dashboard } from "./dashboard";
+import { AdminDashboardLink, Dashboard } from "./dashboard";
 import { Edit } from "./edit";
 import { Settings } from "./settings";
 import { Verification } from "./verification";
@@ -9,7 +9,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   AccountError,
   challenge,
-  currentAccount,
+  currentIdentity,
   request,
 } from "../../services/account";
 import { getDemo, saveDemo } from "./demo";
@@ -136,6 +136,7 @@ export function AccountPage({
 }) {
   const router = useRouter();
   const [profile, show] = useState<Account | null>();
+  const [admin, setAdmin] = useState(false);
   const [addingArtist, addArtist] = useState(false);
   const [denied, setDenied] = useState(false);
   const [notice, say] = useState("");
@@ -149,9 +150,11 @@ export function AccountPage({
       if (saved?.active) show(account.parse(saved));
       else router.replace("/sign-in");
     } else
-      currentAccount()
+      currentIdentity()
         .then((result) => {
-          if (active) show(result);
+          if (!active) return;
+          if (result === "admin") setAdmin(true);
+          else show(result);
         })
         .catch((e) => {
           if (!active) return;
@@ -182,6 +185,20 @@ export function AccountPage({
       wait(false);
     }
   }
+  if (admin)
+    return (
+      <article className="personal">
+        <h1>Administrator</h1>
+        <AdminDashboardLink />
+        <a className="lineCC" href="/staff">
+          Staff workspace
+        </a>
+        <button className="dashButton" disabled={busy} onClick={logout}>
+          Sign out
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </article>
+    );
   if (profile === null || (profile && addingArtist))
     return (
       <div className="narrowCC">

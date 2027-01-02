@@ -67,8 +67,33 @@ export async function rehearse({
       await admin.query("UPDATE staff.deployment SET environment='production'");
       await assert.rejects(admin.query(seed), /staging deployment required/);
       await admin.query("UPDATE staff.deployment SET environment='staging'");
+      await admin.query(
+        "select set_config('campus.expected_email','different@example.test',false)",
+      );
+      await assert.rejects(admin.query(seed), /founder identity mismatch/);
+      await admin.query(
+        "select set_config('campus.expected_email','registration@example.test',false)",
+      );
+      await admin.query(
+        "insert into profiles.owner(account_id,username,name_key) values($1,'PriorProfile','priorprofile')",
+        [selected],
+      );
+      await admin.query(
+        "insert into profiles.artist(account_id,details) values($1,'{}')",
+        [selected],
+      );
       await admin.query(seed);
       await admin.query(seed);
+      assert.equal(
+        (
+          await admin.query(
+            "select 1 from profiles.artist a join profiles.owner o using(account_id) where account_id=$1 and inactive_since is not null and o.version=2",
+            [selected],
+          )
+        ).rowCount,
+        1,
+      );
+      await admin.query("select set_config('campus.expected_email','',false)");
       assert.equal(
         (await admin.query("select * from staff.live where founder_direct"))
           .rowCount,
@@ -223,20 +248,22 @@ export async function rehearse({
     const schools = first.items.concat(last.items);
     assert.equal(new Set(schools.map((s) => s.id)).size, 48);
     assert.equal(new Set(schools.map((s) => s.state)).size, 37);
-    for (const role of ["artist", "fan"]) {
-      const session =
-        role === "artist"
-          ? ctx
-          : await browser.newContext({
-              baseURL: site,
-              ignoreHTTPSErrors: true,
-              userAgent: "CampusCharts Local Fan Fixture/1.0",
-            });
-      const current = role === "artist" ? page : await session.newPage();
+    const founder = process.argv.includes("--founder");
+    for (const role of founder
+      ? ["admin", "artist", "fan"]
+      : ["artist", "fan"]) {
+      const firstLogin = role === (founder ? "admin" : "artist");
+      const email = firstLogin ? address : role + "@example.test";
+      const session = firstLogin
+        ? ctx
+        : await browser.newContext({
+            baseURL: site,
+            ignoreHTTPSErrors: true,
+            userAgent: "CampusCharts Local " + role + " Fixture/1.0",
+          });
+      const current = firstLogin ? page : await session.newPage();
       await current.goto("/sign-up");
-      await current
-        .locator("input[name=contact]")
-        .fill(role === "artist" ? address : "fan@example.test");
+      await current.locator("input[name=contact]").fill(email);
       await current.getByRole("button", { name: /Get email code/ }).click();
       const field = current.locator("input[name=code]");
       await field.waitFor();
@@ -245,37 +272,53 @@ export async function rehearse({
         401,
       );
       await worker();
-      const code = inbox.get(role === "artist" ? address : "fan@example.test");
+      const code = inbox.get(email);
       assert.ok(code && code.length === 6);
       await field.fill(code);
       await current
         .getByRole("button", { name: "Verify and continue" })
         .click();
       await current.waitForURL("**/account");
-      assert.equal(
-        (await session.request.get("/v1/me/profiles/fan")).status(),
-        200,
-      );
-      await setupProfile(current, role, async (path, status) => {
-        const res = await session.request.get(path);
-        assert.equal(res.status(), status, path);
-        return res.json();
-      });
+      if (process.argv.includes("--founder") && role === "admin") {
+        await current.getByRole("heading", { name: "Administrator" }).waitFor();
+        for (const path of [
+          "profiles/fan",
+          "profiles/artist",
+          "songs",
+          "library",
+          "media",
+        ])
+          assert.equal(
+            (await session.request.get("/v1/me/" + path)).status(),
+            403,
+            path,
+          );
+      } else {
+        assert.equal(
+          (await session.request.get("/v1/me/profiles/fan")).status(),
+          200,
+        );
+        await setupProfile(current, role, async (path, status) => {
+          const res = await session.request.get(path);
+          assert.equal(res.status(), status, path);
+          return res.json();
+        });
+      }
       if (process.argv.includes("--founder")) {
         const prep = await (
           await session.request.get("/v1/me/staff-preparation")
         ).json();
-        assert.equal(prep.founder_direct, role === "artist");
-        assert.equal(prep.dashboard_access, role === "artist");
+        assert.equal(prep.founder_direct, role === "admin");
+        assert.equal(prep.dashboard_access, role === "admin");
         const dashboardLink = current.getByRole("link", {
           name: /Admin Dashboard/,
         });
-        if (role === "fan") assert.equal(await dashboardLink.count(), 0);
+        if (role !== "admin") assert.equal(await dashboardLink.count(), 0);
         assert.equal(
           (await session.request.get("/v1/staff/dashboard")).status(),
           403,
         );
-        if (role === "artist") {
+        if (role === "admin") {
           await dashboardLink.click();
           await current.waitForURL("**/staff/admin");
           await current
