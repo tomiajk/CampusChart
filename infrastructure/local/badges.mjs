@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { profileFixture } from "./profile-fixture.mjs";
 import { seedSession } from "./studio.mjs";
 
 // Match TestAwardReplay. Model future weeks without changing sealed rule dates.
@@ -55,6 +56,9 @@ export async function checkBadges({
   worker,
   rows,
   institution,
+  artistEmail = "artist@example.com",
+  fanEmail = "fan@example.com",
+  verified = false,
 }) {
   async function context(id, userAgent) {
     const ctx = await browser.newContext({
@@ -89,7 +93,8 @@ export async function checkBadges({
   const {
     rows: [local],
   } = await admin.query(
-    "select s.id song,s.artist,a.account_id owner,s.metadata->>'version_type' version from music.catalogue s join music.artist a on a.id=s.artist join identity.account u on a.account_id=u.id where u.email='artist@example.com'",
+    "select s.id song,s.artist,a.account_id owner,s.metadata->>'version_type' version from music.catalogue s join music.artist a on a.id=s.artist join identity.account u on a.account_id=u.id where u.email=$1",
+    [artistEmail],
   );
   if (!process.argv.includes("--charts-only"))
     assert.ok(local, "Expected the onboarded artist's public release");
@@ -174,15 +179,15 @@ export async function checkBadges({
     console.log("Release, owner pin and public medal galleries passed");
     const {
       rows: [{ id }],
-    } = await admin.query(
-      "select id from identity.account where email='fan@example.com'",
-    );
+    } = await admin.query("select id from identity.account where email=$1", [
+      fanEmail,
+    ]);
     // Use the same fan fixture as onboarding. Headless agents are ineligible.
     const fan = await context(id, "CampusCharts Local Fan Fixture/1.0");
     const saves = async (song, method = "PUT") => {
       const res = await fan.request.fetch("/v1/me/library/save/song/" + song, {
         method,
-        headers: { "X-CC-Request": "1" },
+        headers: { Origin: origin, "X-CC-Request": "1" },
       });
       assert.equal(res.status(), 204);
     };
@@ -236,6 +241,68 @@ export async function checkBadges({
     first.items.find((a) => a.code === triple).id,
   );
   assert.ok(restored.items.every((a) => !a.slot));
+  await worker();
+  assert.deepEqual(await read(artistPath), restored);
+  console.log("Award correction, restoration and duplicate replay passed");
+  if (verified) {
+    const { session, contexts } = profileFixture(
+      { admin, key, browser, origin },
+      "award-review",
+    );
+    const award = restored.items.find((a) => a.code === triple);
+    const visible = async () =>
+      (await read(artistPath)).items.some((a) => a.id === award.id);
+    async function decide(
+      ctx,
+      action,
+      status,
+      approval,
+      reason = "Disputed podium evidence",
+    ) {
+      const res = await ctx.request.post(
+        "/v1/staff/awards/" + award.id + "/" + action,
+        {
+          headers: {
+            Origin: origin,
+            "X-CC-Request": "1",
+            "X-CC-Reason": "CASE-AWARD",
+            ...(approval ? { "X-CC-Approval": approval } : {}),
+          },
+          data: { reason },
+        },
+      );
+      assert.equal(res.status(), status, action + " returned " + res.status());
+      if (status === 202) return (await res.json()).approval_id;
+    }
+    try {
+      const firstReviewer = await session("awards"),
+        secondReviewer = await session("awards");
+      const approval = await decide(firstReviewer, "revoke", 202);
+      assert.ok(approval);
+      await decide(firstReviewer, "revoke", 409, approval);
+      await decide(
+        secondReviewer,
+        "revoke",
+        409,
+        approval,
+        "Different evidence",
+      );
+      assert.ok(await visible());
+      await decide(secondReviewer, "revoke", 204, approval);
+      await worker();
+      assert.equal(await visible(), false);
+      await decide(secondReviewer, "reconsider", 403);
+      await decide(firstReviewer, "reconsider", 204);
+      assert.equal(await visible(), false);
+      await worker();
+      assert.ok(await visible());
+      assert.equal(count(await read(artistPath), triple), 1);
+      console.log(
+        "Independent award revocation and worker reconsideration passed",
+      );
+    } finally {
+      for (const ctx of contexts) await ctx.close();
+    }
+  }
   await guest.close();
-  console.log("Award correction and restoration passed");
 }

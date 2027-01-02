@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { fixtureServer } from "./fixture-server.mjs";
 import next from "next";
 import { chromium } from "playwright-core";
 delete process.env.CC_API_ORIGIN;
 const app = next({ dev: false });
 await app.prepare();
-const server = createServer(app.getRequestHandler());
+const server = fixtureServer(app.getRequestHandler());
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -90,11 +90,14 @@ try {
   const p = await browser.newPage();
   p.setDefaultTimeout(9000);
   const id = "00000000-0000-4000-8000-000000000011";
-  let badge;
+  let badge, available = false;
   await p.route("**/v1/**", (route) => {
     const req = route.request();
     assert.equal(req.method(), "GET");
     const path = new URL(req.url()).pathname;
+    if (path === "/v1/me/artist-verification" && available)
+      return route.fulfill({ json: { state: "verified" } });
+    if (path === "/v1/me/role") return route.fulfill({ json: { role: "artist" } });
     if (path.startsWith("/v1/me/profiles/"))
       return route.fulfill({
         json: {
@@ -119,7 +122,10 @@ try {
   await p.reload();
   await p.getByText("Verified artist", { exact: true }).waitFor();
   await p.getByRole("link", { name: "Artist verification" }).click();
-  await p.getByText(/applications are currently unavailable/).waitFor();
+  await p.getByText(/Could not confirm your request/).waitFor();
+  available = true;
+  await p.getByRole("button", { name: "Check again" }).click();
+  await p.getByRole("status").filter({ hasText: "Verified artist" }).waitFor();
   assert.equal(
     await p.getByRole("button", { name: "Simulate approval" }).count(),
     0,

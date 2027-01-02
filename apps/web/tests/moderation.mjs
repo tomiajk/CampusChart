@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { fixtureServer } from "./fixture-server.mjs";
 import next from "next";
 import { chromium } from "playwright-core";
 delete process.env.CC_API_ORIGIN;
 const app = next({ dev: false });
 await app.prepare();
-const server = createServer(app.getRequestHandler());
+const server = fixtureServer(app.getRequestHandler());
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -114,6 +114,7 @@ try {
     const req = route.request(),
       key = new URL(req.url()).pathname.slice(4);
     const respond = (json) => route.fulfill({ json });
+    if (key === "me/role") return respond({ role: "artist" });
     if (key.startsWith("me/profiles/"))
       return respond({
         role: key.endsWith("artist") ? "artist" : "fan",

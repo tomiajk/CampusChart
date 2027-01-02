@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { fixtureServer } from "./fixture-server.mjs";
 import next from "next";
 import { chromium } from "playwright-core";
 delete process.env.CC_API_ORIGIN;
 const app = next({ dev: false });
 await app.prepare();
-const server = createServer(app.getRequestHandler());
+const server = fixtureServer(app.getRequestHandler());
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -104,6 +104,7 @@ try {
           "integrations.song_links",
         ],
       });
+    if (key === "me/role") return reply({ role: "artist" });
     if (key.startsWith("me/profiles/"))
       return reply({
         role: key.endsWith("artist") ? "artist" : "fan",

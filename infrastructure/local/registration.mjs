@@ -3,6 +3,7 @@ import { checkStudio, seedReviewer } from "./studio.mjs";
 import { withCollaborator } from "./collaborators.mjs";
 import { randomBytes } from "node:crypto";
 import { checkEngagement, checkExclusions } from "./engagement.mjs";
+import { checkBadges } from "./badges.mjs";
 import { checkCharts } from "./charts.mjs";
 import { checkMedia } from "./media.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -458,8 +459,21 @@ export async function rehearse({
       const db = newAdmin();
       await db.connect();
       try {
-        const options = { browser, origin: site, admin: db, key, worker, verified: true };
-        await checkCharts(options);
+        const options = {
+          browser,
+          origin: site,
+          admin: db,
+          key,
+          worker,
+          verified: true,
+        };
+        const chart = await checkCharts(options);
+        await checkBadges({
+          ...options,
+          ...chart,
+          artistEmail: "artist@example.test",
+          fanEmail: "fan@example.test",
+        });
       } finally {
         await db.end();
       }

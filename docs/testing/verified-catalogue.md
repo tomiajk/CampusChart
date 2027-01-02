@@ -67,3 +67,16 @@ edition stays public until approval, then confirm lower units, the same
 edition ID, revision two and a single archive row. Read both live boards
 and history in the browser. The worker calculates scores. Publication
 requires a distinct reviewer after period close and is never backdated.
+
+## 20.13 • Award eligibility and corrections
+
+Use the same release and corrected edition. Check the artist's first release,
+public medals and the fan's private collector milestone after three distinct
+saves. Pin an award and verify its removal after disqualification. Restore
+eligibility and check that the same award returns without a stale pin.
+Replay the worker and compare collections to detect duplicates.
+
+For staff revocation and reconsideration, reject self-approval and changes
+to the approved reason. Require a second authorized reviewer. Confirm the
+award stays hidden until reconsideration and worker processing restore it
+exactly once. All changes use disposable accounts and local storage.
